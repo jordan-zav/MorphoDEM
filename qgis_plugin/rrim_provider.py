@@ -4,6 +4,7 @@ import os
 
 from .mdem_curvature_algorithm import MDEMCurvatureAlgorithm
 from .mdem_geomorphons_algorithm import MDEMGeomorphonsAlgorithm
+from .mdem_geomorphons_los_algorithm import MDEMGeomorphonsLOSAlgorithm
 from .mdem_suite_benchmark_algorithm import MDEMSuiteBenchmarkAlgorithm
 from .mdem_suite_benchmark_batch_algorithm import MDEMSuiteBenchmarkBatchAlgorithm
 from .mdem_suite_compute_algorithm import MDEMSuiteComputeAlgorithm
@@ -11,6 +12,8 @@ from .mdem_suite_compute_batch_algorithm import MDEMSuiteComputeBatchAlgorithm
 from .mdem_tpi_twi_algorithm import MDEMTPITWIAlgorithm
 from .rrim_algorithm import RRIMGenerator
 from .rrim_rgb_composer import RRIMRGBComposer
+from .method_algorithm import MDEMMethodAlgorithm
+from .recipe_algorithm import MDEMRecipeAlgorithm
 
 
 class RRIMProvider(QgsProcessingProvider):
@@ -28,17 +31,24 @@ class RRIMProvider(QgsProcessingProvider):
 
         # Paper-backed geomorphometry blocks requested.
         self.addAlgorithm(MDEMGeomorphonsAlgorithm())
+        self.addAlgorithm(MDEMGeomorphonsLOSAlgorithm())
         self.addAlgorithm(MDEMCurvatureAlgorithm())
         self.addAlgorithm(MDEMTPITWIAlgorithm())
+        self.addAlgorithm(MDEMRecipeAlgorithm())
+        from .suite_imports import ensure_suite_importable
+        ensure_suite_importable()
+        from pymorphodem.methods import METHODS
+        for method in METHODS:
+            self.addAlgorithm(MDEMMethodAlgorithm(method))
 
     def id(self):
         return "morphodem_rrim_suite"
 
     def name(self):
-        return "MorphoDEM RRIM Suite"
+        return "MorphoDEM"
 
     def longName(self):
-        return "MorphoDEM RRIM Suite"
+        return "MorphoDEM — Terrain Analysis"
 
     def icon(self):
         return QIcon(

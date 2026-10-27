@@ -1,25 +1,16 @@
-# MorphoDEM Standalone Program
+# Standalone compatibility interface
 
-Programa standalone (fuera de QGIS) para correr la suite de MorphoDEM.
+QGIS is the primary MorphoDEM desktop interface. See the project README and
+QGIS plugin guide for the workbench, ZIP installation and Processing tools.
 
-## GUI directa
+The standalone GUI is retained for existing users and environments without
+QGIS. It shares the 32-method core rather than maintaining separate numerical
+implementations. Launch it with morphodem-gui or run_standalone_gui.bat from a
+configured environment. The separate morphodem-standalone command provides
+compute-batch and benchmark-batch.
 
-- Doble click en `run_standalone_gui.bat`
-- o terminal: `morphodem-gui`
-
-## Métodos (GUI Compute)
-
-- RRIM: `rrim_baseline`, `rrim_multiscale`, `rrim_anisotropic`, `rrim_anisotropic_multiscale`, `rrim_structural`, `rrim_plus`
-- Geomorfometría general: `slope`, `aspect`, `hillshade`, `curvature_profile`, `curvature_plan`, `curvature_mean`, `tpi`, `tri`, `wetness_proxy`
-
-## Comandos
-
-- `compute-batch`
-- `benchmark-batch`
-
-## Ejemplos
-
-```bash
-morphodem-standalone compute-batch --dem-dir data/dems --out-dir outputs --recursive --method rrim_plus --save-debug
-morphodem-standalone benchmark-batch --dem-dir data/dems --out-dir benchmarks/batch --recursive
-```
+The primary pymorphodem CLI and Python API support portable recipe automation.
+No new standalone installer has been produced. Method, memory and validation
+limits are the same as in the shared core. See the development guide for Python
+package setup; installing the QGIS ZIP does not install standalone command entry
+points into another Python environment.
