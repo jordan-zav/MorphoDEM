@@ -1,134 +1,70 @@
+<p align="center"><a href="README.md">English</a> · <strong>Español</strong></p>
+
+<div align="center">
+  <img src="docs/images/morphodem_logo.png" alt="Logo de MorphoDEM" width="112">
+
 # MorphoDEM
 
-<img src="docs/images/morphodem_logo.png" alt="Logotipo de MorphoDEM" width="96">
+**Banco de trabajo de relieve, micro-relieve y geomorfometría para QGIS**
 
-**Análisis del terreno y visualización multiescala del relieve en QGIS.**
+53 métodos de terreno · 64 herramientas Processing · NumPy puro · Cero dependencias extra · API Python y CLI headless
 
-[English](README.md) | Español
+[![Release v1.0.1](https://img.shields.io/github/v/release/jordan-zav/MorphoDEM?color=E06647&label=release)](https://github.com/jordan-zav/MorphoDEM/releases/latest)
+[![QGIS 3.28+](https://img.shields.io/badge/QGIS-3.28%2B-589632?logo=qgis&logoColor=white)](https://plugins.qgis.org/plugins/morphodem/)
+[![Métodos: 53](https://img.shields.io/badge/m%C3%A9todos-53-1f6feb)](#catálogo-de-métodos-53)
+[![Dependencias: NumPy + GDAL](https://img.shields.io/badge/deps-NumPy%20%2B%20GDAL-0f766e)](#instalación)
+[![Licencia: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-334155)](LICENSE)
 
-MorphoDEM, anteriormente MorphoDEM, es un complemento de QGIS para explorar modelos digitales
-de elevación (DEM). Selecciona una capa del proyecto, prepara productos del
-terreno, guarda una receta y añade los resultados al mapa. Un mismo núcleo Python
-alimenta el panel, Processing, la API y la automatización por terminal.
+</div>
 
-**Complemento QGIS 1.0.0, candidato local · Núcleo 0.1.0 · GPL-3.0-or-later**
+> [!NOTE]
+> **MorphoDEM** reemplaza a [**QGIS-RRIM**](https://github.com/jordan-zav/QGIS-RRIM) (ahora deprecado), integrando el generador y compositor RGB de RRIM clásico por bloques dentro del propio workbench. Está enfocado en morfología y visualización de micro-relieve; no compite con suites dedicadas de hidrología como GRASS o Whitebox.
 
-![Panel histórico de MorphoDEM 0.5.0 con un DEM sintético](docs/images/qgis_workbench_0.5.0.png)
+<p align="center">
+  <img src="docs/images/newark_30m_vs_1m.jpg" alt="Newark Octagon Earthworks: mismo sitio de 1 x 1 km a 30 m Copernicus GLO-30 vs. 1 m USGS 3DEP LiDAR" width="100%">
+  <br>
+  <sub>Exactamente la misma área de 1 × 1 km en <b>Newark Octagon Earthworks</b> (Ohio, EE. UU. · EPSG:32617). Arriba: 30 m Copernicus GLO-30 (34 × 34 px). Abajo: 1 m USGS 3DEP LiDAR (1000 × 1000 px).</sub>
+</p>
+
+## Por qué MorphoDEM
+
+- **Cero dependencias extra:** funciona con **NumPy** puro y el **GDAL** que ya trae QGIS — sin Numba, sin binarios externos y sin instalar nada adicional.
+- **Headless y reutilizable:** el mismo núcleo numérico alimenta el **panel de QGIS**, **Processing (64 herramientas)**, la **API Python** y la **CLI**, fácil de integrar en flujos fuera de QGIS.
+- **Recetas reproducibles:** JSON portátil (`morphodem-recipe 1.0`) ejecutable de forma idéntica desde QGIS, API y CLI con manifiestos.
+- **Integridad de `NoData` y grilla:** protección en `curvature_plan` casi plano (`g < 1e-6 → 0.0`), rayos detenidos en `NoData` para aperturas/SVF/ASVF, espaciado rectangular respetado en derivadas y RRIM, y cero fugas de `NoData` en pendiente/RGB del RRIM clásico.
+
+## Galería (1 m USGS 3DEP LiDAR)
+
+<p align="center">
+  <img src="docs/images/newark_octagon_panel.jpg" alt="Panel de 12 productos MorphoDEM en Newark Octagon Earthworks" width="100%">
+  <br>
+  <sub><b>Newark Octagon Earthworks</b> (Ohio, Patrimonio UNESCO) · 12 productos a 1 m/px en NumPy puro.</sub>
+</p>
+
+<p align="center">
+  <img src="docs/images/cahokia_mounds_panel.jpg" alt="Panel de 12 productos MorphoDEM en Cahokia Monks Mound" width="100%">
+  <br>
+  <sub><b>Cahokia Mounds — Monks Mound</b> (Illinois, Patrimonio UNESCO) · 12 productos a 1 m/px en NumPy puro.</sub>
+</p>
+
+## Catálogo de métodos (53)
+
+| Grupo | Escala ideal | Métodos |
+| --- | --- | --- |
+| **Visualización de micro-relieve** (estilo RVT, NumPy puro) | 0,25–5 m | `local_dominance`, `anisotropic_svf`, `hillshade_pca`, `msrm`, `vat`, `slrm` (gaussiano circular), `lrm_hesse` (cruces por cero) |
+| **Geomorfometría** | Todas las escalas | `slope`, `aspect`, `northness`, `eastness`, `hillshade`, `multidirectional_hillshade`, `positive_openness`, `negative_openness`, `openness_difference`, `sky_view_factor`, `curvature_profile`, `curvature_plan`, `curvature_mean`, `curvature_tangential`, `curvature_gaussian`, `tpi`, `dev`, `mstp`, `tri`, `tri_riley`, `vrm`, `elevation_std`, `local_relief`, `surface_area_ratio`, `wetness_proxy` |
+| **Formas del terreno** | 1–30 m | `geomorphons` (10 clases con leyenda automática en QGIS), `geomorphon_ternary` |
+| **RRIM clásico y compuestos experimentales** | 0,25–30 m | Generador y compositor RGB clásico por bloques (Chiba et al. 2008). Siete variantes heredadas del núcleo (`rrim_baseline`, `rrim_multiscale`, `rrim_anisotropic`, `rrim_anisotropic_multiscale`, `rrim_structural`, `rrim_structural_multiscale`, `rrim_plus`) se mantienen etiquetadas como **compuestos visuales experimentales**. |
+| **Hidrología morfológica** (grilla completa en memoria) | 10–90 m | `fill_depressions`, `flow_direction_d8`, `flow_accumulation_d8`, `flow_length_d8`, `drainage_basins_d8`, `twi_d8`, `flow_accumulation_mfd`, `twi_mfd`, `spi_d8`, `sti_d8`, `hand`, `stream_order_strahler` |
 
 ## Instalación
 
-Instala el ZIP de MorphoDEM mediante **Complementos → Administrar e instalar
-complementos → Instalar a partir de ZIP** en QGIS. Actívalo y abre **Ráster →
-MorphoDEM → MorphoDEM** o su botón de barra de herramientas.
+- **Repositorio de plugins de QGIS:** una vez aprobado, busca **MorphoDEM Workbench** en *Complementos → Administrar e instalar complementos* ([plugins.qgis.org/plugins/morphodem](https://plugins.qgis.org/plugins/morphodem/)).
+- **ZIP desde GitHub Release:** descarga la última versión en [Releases](https://github.com/jordan-zav/MorphoDEM/releases/latest) e instálala con *Instalar a partir de ZIP*.
+- **API Python y CLI headless:** conserva el nombre interno de paquete `pymorphodem` por compatibilidad (`pip install -e .` y comando `pymorphodem`). Consulta [docs/AUTOMATIZACION.md](docs/AUTOMATIZACION.md).
 
-Si tienes las fuentes en lugar de un ZIP, genera uno desde la raíz del
-repositorio con Python 3.10 o posterior:
+## Validación y licencia
 
-    python scripts/build_qgis_plugin.py --out-dir dist/qgis
-
-Instala el ZIP generado, no una compresión de todo el repositorio. El paquete
-incluye el núcleo Python, guías en ambos idiomas, esquema y ejemplos de recetas.
-El empaquetador usa la biblioteca estándar de Python y no compila Rust.
-Los ZIP generados son archivos locales excluidos de Git.
-
-El complemento utiliza NumPy y GDAL de QGIS. Rasterio es opcional: el adaptador
-GDAL nativo realiza el I/O cuando falta Rasterio. No instala dependencias ni
-cambia el intérprete de QGIS. Reinicia QGIS al sustituir una versión de MorphoDEM
-que ya estuviera cargada.
-
-El rango declarado es **QGIS 3.28–3.x**. La integración se ha comprobado en
-**QGIS 3.44.12, Windows y Python 3.12**. Faltan ensayos en otras plataformas y
-versiones. El candidato 1.0.0 está pendiente de revisión manual y publicación.
-
-## Empezar con un DEM
-
-1. Añade al proyecto un DEM local de una banda, con CRS proyectado, grilla norte
-   arriba y las mismas unidades horizontales y de elevación.
-2. Selecciónalo en el panel y elige un método y sus parámetros.
-3. Pulsa **Add product** para cada resultado deseado. Cada producto utiliza el
-   DEM original; la lista no encadena derivadas.
-4. Elige la carpeta de salida y pulsa **Run and add layers**.
-5. Revisa las capas, metadatos y **Run log**. Las clases geomorphon reciben una
-   leyenda categorizada.
-
-Cada ejecución del panel crea una carpeta con GeoTIFF, metadatos y manifiestos
-JSON. Los productos completados se conservan ante fallo o cancelación. Esta se
-usa puntos cooperativos en bloques, direcciones y recorridos hidrológicos.
-Los productos interrumpidos se guardan aparte y no sustituyen un destino completo anterior.
-
-## Herramientas
-
-| Familia | Productos incluidos |
-| --- | --- |
-| Visualización del relieve | Generador y compositor RGB de RRIM clásico; siete variantes RRIM experimentales |
-| Microrrelieve (NumPy) | Dominancia local, factor de visión del cielo anisotrópico, PCA de sombreados, modelo de relieve multiescala y visualización para topografía arqueológica |
-| Iluminación y apertura | Sombreado clásico y multidireccional, aperturas positiva y negativa, diferencia de aperturas y factor de visión del cielo |
-| Derivadas del terreno | Pendiente, aspecto, norte y este del aspecto, razón de área superficial y curvaturas de perfil, plana, media, tangencial y gaussiana |
-| Contexto local | TPI, DEV, desviación estándar de elevación, VRM, relieve local, TRI de Riley y proxy de humedad |
-| Formas del terreno | Diez geomorphons por líneas de visión, patrones canónicos y un modelo simplificado heredado separado |
-| Hidrología adicional | Relleno, acumulación y TWI D8/MFD, dirección, cuencas por salida, longitud, SPI y STI D8 |
-
-El cat?logo incluye SLRM gaussiano, LRM de Hesse con interpolaci?n local en
-cruces por cero, MSTP de tres escalas con signo, HAND y orden de Strahler D8.
-
-Processing ofrece **64 herramientas**, incluidos los 53 métodos compartidos como algoritmos
-individuales y 11 herramientas de suite, bloques, RRIM clásico, benchmarks y
-recetas. Funcionan en lotes y Model Designer. Se conservan los identificadores
-previos y los índices de los primeros 43 métodos.
-
-## Automatizar el mismo flujo
-
-Una receta JSON funciona en el panel, Processing, la CLI y la API. Se siguen
-leyendo las recetas antiguas del panel y las recomendaciones por objetivo.
-Por ejemplo, en la consola Python de QGIS con MorphoDEM activado:
-
-    import processing
-
-    result = processing.run("morphodem_rrim_suite:run_recipe", {
-        "INPUT_DEM": "/ruta/al/dem.tif",
-        "RECIPE": "/ruta/a/terreno.json",
-        "OUT_DIR": "/ruta/a/resultados/corrida_001",
-    })
-
-Usa una carpeta nueva por ejecución. La [guía de automatización](docs/AUTOMATIZACION.md)
-explica Python, CLI, formatos anteriores, cancelación, manifiestos y ejemplos.
-
-## Estado científico y límites
-
-- Las ventanas y escalas están en píxeles. No se deducen ni convierten unidades
-  de elevación: comprueba que coincidan con las horizontales.
-- Los productos locales usan bloques con márgenes. RRIM experimental utiliza
-  normalización global e intermedios conservados. La hidrología todavía carga
-  el DEM completo, incluso si se pide un tamaño de bloque.
-- Las siete variantes RRIM del núcleo son composiciones experimentales con
-  gradientes que usan el espaciado del DEM y ventanas en píxeles para los estadísticos
-  focales. El generador y el compositor clásicos son herramientas separadas.
-- Las curvaturas de perfil, plana y media devuelven cero en celdas válidas casi planas.
-  NoData detiene los rayos de apertura y visión del cielo. STI exige metros.
-- Geomorphons implementa la comparación básica documentada, no todas las
-  opciones de GRASS. El modo básico se comparó con GRASS 8.5 sobre un DEM público;
-  esa comprobación no demuestra exactitud de campo ni equivalencia de todas las opciones.
-
-La suite y las regresiones se registran en [Estado](docs/STATUS.md), con **9 pruebas Rust opcionales omitidas**
-por falta de la extensión en ese árbol. QGIS real se comprobó con un perfil
-aislado y Qt fuera de pantalla. El smoke sintético de 1.0.0 cubre las 64 herramientas
-y recetas comunes. Los ensayos previos usaron un DEM público y comparaciones
-independientes con GDAL y GRASS.
-RRIM clásico conserva la grilla y escribe RGB con máscara directamente, sin
-renderizar un PNG mediante layout. Estos controles no equivalen a validación de campo.
-
-Hillshade PCA requiere el DEM completo. Las otras cuatro visualizaciones de microrrelieve admiten bloques con solape.
-
-## Documentación y desarrollo
-
-- [Guía del complemento en español](qgis_plugin/README.es.md)
-- [Automatización y recetas](docs/AUTOMATIZACION.md)
-- [Método geomorphon y clases](docs/GEOMORPHONS.es.md)
-- [Memoria, bloques e hidrología adicional](docs/ESCALABILIDAD_Y_HIDROLOGIA.md)
-- [Desarrollo y empaquetado, en inglés](docs/DEVELOPMENT.md)
-- [Índice en español](docs/README.es.md) · [English documentation](docs/README.md)
-
-QGIS es la interfaz principal de escritorio. La API y la CLI se mantienen para
-automatización; la GUI independiente queda como compatibilidad secundaria.
-Rust acelera algunos kernels del paquete Python opcional. Consulta
-[LICENSE](LICENSE) para la licencia del software.
+- Plataforma ensayada: **QGIS 3.44.12 en Windows** (`221` pytest aprobadas, `9` opcionales de Rust omitidas, `0` fallidas; `0` hallazgos en Bandit, Flake8 y detect-secrets).
+- Licencias de datos de ejemplo: **USGS 3DEP 1 m LiDAR** (dominio público) y **Copernicus DEM GLO-30** (`© DLR / Airbus / ESA`, AWS Open Data).
+- Código bajo **GPL-3.0-or-later**. Ver [LICENSE](LICENSE).
