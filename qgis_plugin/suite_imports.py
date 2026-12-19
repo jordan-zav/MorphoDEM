@@ -15,10 +15,8 @@ def ensure_suite_importable() -> None:
     try:
         import pymorphodem  # noqa: F401
         return
-    except Exception:
-        pass
-
-    repo_root = plugin_dir.parent
-    repo_root_str = str(repo_root)
-    if repo_root_str not in sys.path:
-        sys.path.insert(0, repo_root_str)
+    except ImportError:
+        repo_root = plugin_dir.parent
+        repo_root_str = str(repo_root)
+        if repo_root_str not in sys.path:
+            sys.path.insert(0, repo_root_str)

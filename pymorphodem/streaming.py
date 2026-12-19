@@ -33,7 +33,7 @@ class RasterStages:
                 raise ValueError("DEM must have exactly one raster band")
             self.profile = src.profile.copy()
             self.height, self.width = src.height, src.width
-        parent = scratch_dir or os.environ.get("DEVRESOURCES_SESSION") or tempfile.gettempdir()
+        parent = scratch_dir or os.environ.get("MORPHODEM_SESSION_DIR") or tempfile.gettempdir()
         Path(parent).mkdir(parents=True, exist_ok=True)
         self.root = Path(tempfile.mkdtemp(prefix="morphodem_rrim_", dir=parent))
         self.profile.update(driver="GTiff", count=1, dtype="float32", nodata=np.nan,
