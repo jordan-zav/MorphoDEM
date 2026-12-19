@@ -6,6 +6,7 @@ import math
 
 import numpy as np
 from osgeo import gdal
+from .rrim_raster import atomic_raster_output, check_canceled, check_raster_write, require_north_up
 
 
 def _direction_offsets(radius, num_directions, pixel_width, pixel_height):
@@ -61,6 +62,7 @@ def _calculate_openness(dem_array, radius, num_directions, pixel_width, pixel_he
     total_directions = max(len(directions), 1)
 
     for direction_index, offsets in enumerate(directions, start=1):
+        check_canceled(feedback)
         max_horizon = np.full(dem_array.shape, -np.inf, dtype=np.float64)
         valid_samples = np.zeros(dem_array.shape, dtype=bool)
 
@@ -87,55 +89,56 @@ def _calculate_openness(dem_array, radius, num_directions, pixel_width, pixel_he
     return openness
 
 
-def compute_openness_raster(input_path, output_path, radius=10, num_directions=16, invert=False, feedback=None):
+def compute_openness_raster(input_path, output_path, radius=10, num_directions=16, invert=False, feedback=None, block_size=512):
+    """Windowed evaluation with true-edge halos; preserves the original sampling."""
+    if not all(isinstance(v, int) and v > 0 for v in (radius, num_directions, block_size)):
+        raise ValueError("Radius, directions and block size must be positive integers")
+    check_canceled(feedback)
+    require_north_up(input_path)
     dataset = gdal.Open(input_path, gdal.GA_ReadOnly)
     if dataset is None:
         raise RuntimeError(f"Could not open DEM: {input_path}")
 
     band = dataset.GetRasterBand(1)
-    array = band.ReadAsArray().astype(np.float64)
     nodata_value = band.GetNoDataValue()
-    if nodata_value is not None:
-        array[array == nodata_value] = np.nan
-
-    if invert:
-        array *= -1.0
 
     geotransform = dataset.GetGeoTransform()
     pixel_width = abs(geotransform[1]) if geotransform else 1.0
     pixel_height = abs(geotransform[5]) if geotransform and geotransform[5] != 0 else pixel_width
 
-    openness = _calculate_openness(
-        array,
-        radius=radius,
-        num_directions=num_directions,
-        pixel_width=pixel_width,
-        pixel_height=pixel_height,
-        feedback=feedback,
-    )
-
-    driver = gdal.GetDriverByName("GTiff")
-    output = driver.Create(
-        output_path,
-        dataset.RasterXSize,
-        dataset.RasterYSize,
-        1,
-        gdal.GDT_Float32,
-        options=["COMPRESS=LZW", "TILED=YES"],
-    )
-    if output is None:
-        raise RuntimeError(f"Could not create openness raster: {output_path}")
-
-    output.SetGeoTransform(dataset.GetGeoTransform())
-    output.SetProjection(dataset.GetProjection())
-
-    out_band = output.GetRasterBand(1)
-    out_band.WriteArray(openness)
-    out_band.SetNoDataValue(np.nan)
-    out_band.FlushCache()
-
-    output.FlushCache()
-    output = None
-    dataset = None
-
+    width, height = dataset.RasterXSize, dataset.RasterYSize
+    inputs = [input_path, *(dataset.GetFileList() or [])]
+    with atomic_raster_output(output_path, inputs, feedback) as temporary:
+        output = out_band = None
+        try:
+            output = gdal.GetDriverByName("GTiff").Create(
+                temporary, width, height, 1, gdal.GDT_Float32,
+                options=["COMPRESS=LZW", "TILED=YES", "BIGTIFF=IF_SAFER"],
+            )
+            if output is None:
+                raise RuntimeError(f"Could not create openness raster: {output_path}")
+            check_raster_write(output.SetGeoTransform(geotransform), "write openness grid")
+            check_raster_write(output.SetProjection(dataset.GetProjection()), "write openness CRS")
+            out_band = output.GetRasterBand(1)
+            out_band.SetNoDataValue(np.nan)
+            for y in range(0, height, block_size):
+                for x in range(0, width, block_size):
+                    check_canceled(feedback)
+                    cols, rows = min(block_size, width-x), min(block_size, height-y)
+                    left, top = max(0, x-radius), max(0, y-radius)
+                    right, bottom = min(width, x+cols+radius), min(height, y+rows+radius)
+                    args = (left, top, right-left, bottom-top)
+                    array = band.ReadAsArray(*args).astype(np.float64)
+                    valid = (band.GetMaskBand().ReadAsArray(*args) != 0) & np.isfinite(array)
+                    if nodata_value is not None:
+                        valid &= array != nodata_value
+                    array[~valid] = np.nan
+                    if invert:
+                        array *= -1
+                    result = _calculate_openness(array, radius, num_directions, pixel_width, pixel_height, feedback)
+                    tile = result[y-top:y-top+rows, x-left:x-left+cols]
+                    check_raster_write(out_band.WriteArray(tile, x, y), "write openness block")
+            check_raster_write(output.FlushCache(), "flush openness")
+        finally:
+            out_band = output = None
     return output_path

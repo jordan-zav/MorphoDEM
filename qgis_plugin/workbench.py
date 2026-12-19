@@ -25,18 +25,23 @@ from qgis.gui import QgsMapLayerComboBox
 from .suite_imports import ensure_suite_importable
 
 ensure_suite_importable()
-from pymorphodem.methods import METHODS
+from pymorphodem.methods import (
+    HYDROLOGY_METHODS as HYDROLOGY, METHODS, RELIEF_DESCRIPTIONS, RELIEF_LABELS,
+    RELIEF_METHODS, WINDOW_METHODS,
+)
+from pymorphodem.recipes import RELIEF_PARAMETERS
+from .relief_parameters import RELIEF_FIELDS
 from pymorphodem.recipes import (
     create_recipe, execute_recipe, normalize_recipe,
     load_recipe as load_recipe_file, save_recipe as save_recipe_file,
 )
 
 PREFIX = "morphodem_rrim_suite:"
-HYDROLOGY = {"fill_depressions", "flow_accumulation_d8", "twi_d8", "flow_direction_d8",
-             "drainage_basins_d8", "flow_length_d8", "flow_accumulation_mfd", "twi_mfd"}
 
 
 def method_label(method):
+    if method in RELIEF_LABELS:
+        return RELIEF_LABELS[method]
     return method.replace("rrim", "RRIM").replace("tpi", "TPI").replace("tri", "TRI").replace("_", " ")
 
 
@@ -89,7 +94,7 @@ class ProductTask(QgsTask):
 
 class MorphoDEMDock(QDockWidget):
     def __init__(self, iface):
-        super().__init__("MorphoDEM — Terrain Workbench", iface.mainWindow())
+        super().__init__("MorphoDEM", iface.mainWindow())
         self.iface, self.task = iface, None
         self.recipe_context = {}
         self.setObjectName("MorphoDEMTerrainWorkbench")
@@ -120,7 +125,10 @@ class MorphoDEMDock(QDockWidget):
         selector = QGroupBox("2 · Terrain products")
         select_layout = QVBoxLayout(selector)
         self.category = QComboBox()
-        self.category.addItems(["Geomorphometry", "RRIM", "Terrain forms", "Hydrology (additional)", "All methods"])
+        self.category.addItems([
+            "Geomorphometry", "RRIM (experimental visual composites)", "Terrain forms",
+            "Hydrology (additional)", "All methods", "Relief visualization",
+        ])
         self.method = QComboBox()
         select_layout.addWidget(self.category)
         select_layout.addWidget(self.method)
@@ -142,6 +150,23 @@ class MorphoDEMDock(QDockWidget):
         for label, widget in (("Window (pixels)", self.window), ("Scales (pixels)", self.scales),
                               ("Azimuth(s), degrees", self.azimuth), ("Block size; 0 = whole DEM", self.tile_size),
                               ("Geomorphon flatness (°)", self.flatness), ("Inner steps to skip", self.skip)):
+            parameter_form.addRow(label, widget)
+        self.relief_widgets = {}
+        for key, (_, label, value_type, default, minimum) in RELIEF_FIELDS.items():
+            if value_type is str:
+                widget = QLineEdit(default)
+            elif value_type is int:
+                widget = QSpinBox()
+                widget.setRange(minimum, 2147483647 if key == "stream_threshold" else 4095)
+                widget.setValue(default)
+            else:
+                widget = QDoubleSpinBox()
+                widget.setDecimals(6)
+                lower = -360.0 if minimum is None else minimum
+                upper = 90.0 if key == "altitude_deg" else 360.0 if minimum is None else 1000000.0
+                widget.setRange(lower, upper)
+                widget.setValue(default)
+            self.relief_widgets[key] = widget
             parameter_form.addRow(label, widget)
         self.weights = {}
         for name, value in (("directional_weight", .5), ("anisotropy_weight", .35),
@@ -176,8 +201,9 @@ class MorphoDEMDock(QDockWidget):
                       "<p>Horizontal and vertical units must match. Windows are in pixels. NoData is preserved.</p>"
                       "<p>RRIM variants are experimental compositions, not independently validated reproductions of classic RRIM. "
                       "Hydrology is an additional toolset and currently uses the whole DEM in memory.</p>"
-                      "<p>Runs use a background QGIS task. Cancellation stops before the next product; "
-                      "the current product finishes first. Completed outputs and logs are retained.</p>"
+                      "<p>Runs use a background QGIS task. Cancellation is cooperative at tile, direction "
+                      "and hydrology checkpoints. Completed outputs and logs are retained; incomplete files "
+                      "are not loaded as results. Full-grid calculations have a configurable memory preflight.</p>"
                       "<p>Processing tools also work with QGIS batch jobs and Model Designer. "
                       "Use the classic RRIM generator and RGB composer for the existing colour workflow.</p>")
         self.tabs.addTab(guide, "Guide")
@@ -207,11 +233,12 @@ class MorphoDEMDock(QDockWidget):
         self.method.clear()
         category = self.category.currentIndex()
         for method in METHODS:
-            visible = (category == 4 or (category == 0 and method not in HYDROLOGY and
+            visible = (category == 4 or (category == 0 and method not in HYDROLOGY | RELIEF_METHODS and
                        not method.startswith("rrim_") and not method.startswith("geomorphon")) or
                        (category == 1 and method.startswith("rrim_")) or
                        (category == 2 and method.startswith("geomorphon")) or
-                       (category == 3 and method in HYDROLOGY))
+                       (category == 3 and method in HYDROLOGY) or
+                       (category == 5 and method in RELIEF_METHODS))
             if visible:
                 self.method.addItem(method_label(method), method)
 
@@ -221,21 +248,23 @@ class MorphoDEMDock(QDockWidget):
         method = self.method.currentData() or ""
         if method in HYDROLOGY:
             self.method_info.setText("Additional hydrology tool: loads the full DEM. Block size does not bound RAM.")
+        elif method in RELIEF_METHODS:
+            self.method_info.setText(RELIEF_DESCRIPTIONS[method])
         elif method.startswith("rrim_"):
-            self.method_info.setText("Experimental RRIM composition. Global normalization uses retained scratch rasters.")
+            self.method_info.setText("Experimental visual composite. Use the Classic RRIM generator for the classic workflow.")
         elif method.startswith("geomorphon"):
             self.method_info.setText("Line-of-sight terrain forms. Window is a pixel diameter; NoData limits the search.")
         else:
             self.method_info.setText("Terrain derivative from the original DEM. Review resolution and elevation units.")
         widgets = {
-            self.window: method.startswith("rrim_") or method.startswith("geomorphon") or
-                         method in {"tpi", "tri", "local_relief", "wetness_proxy", "positive_openness", "negative_openness", "sky_view_factor"},
+            self.window: method in WINDOW_METHODS - {"local_dominance", "msrm"},
             self.scales: method.endswith("multiscale"),
-            self.azimuth: "anisotropic" in method or "structural" in method or method == "rrim_plus",
-            self.tile_size: method not in HYDROLOGY,
+            self.azimuth: method.startswith("rrim_anisotropic") or "structural" in method or method == "rrim_plus",
+            self.tile_size: method not in HYDROLOGY | {"hillshade_pca"},
+            **{widget: key in RELIEF_PARAMETERS.get(method, {}) for key, widget in self.relief_widgets.items()},
             self.flatness: method.startswith("geomorphon"),
             self.skip: method.startswith("geomorphon"),
-            **{widget: ("anisotropic" in method if key == "directional_weight" else method == "rrim_plus")
+            **{widget: (method.startswith("rrim_anisotropic") if key == "directional_weight" else method == "rrim_plus")
                for key, widget in self.weights.items()},
         }
         for widget, visible in widgets.items():
@@ -257,12 +286,21 @@ class MorphoDEMDock(QDockWidget):
                       azimuth_deg=self.azimuth.text(), tile_size=self.tile_size.value(),
                       flatness_deg=self.flatness.value(), geomorphon_skip=self.skip.value(),
                       **{key: widget.value() for key, widget in self.weights.items()})
-        product = dict(method=self.method.currentData(), parameters=params)
+        method = self.method.currentData()
+        for key in RELIEF_PARAMETERS.get(method, {}):
+            widget = self.relief_widgets[key]
+            params[key] = ([int(token) for token in widget.text().split(",") if token.strip()]
+                           if key == "scales" else widget.value())
+        product = dict(method=method, parameters=params)
         validate_recipe(dict(format="morphodem-workbench", version=1, products=[product]))
         return product
 
     def append_product(self, product):
-        item = QListWidgetItem(f"{method_label(product['method'])} · window {product['parameters']['window']} px")
+        method = product["method"]
+        label = method_label(method)
+        if method in WINDOW_METHODS - {"local_dominance", "msrm"}:
+            label += f" · window {product['parameters']['window']} px"
+        item = QListWidgetItem(label)
         item.setData(Qt.UserRole, product)
         item.setToolTip(json.dumps(product["parameters"], indent=2))
         self.product_list.addItem(item)
@@ -321,7 +359,7 @@ class MorphoDEMDock(QDockWidget):
             if self.task is not None:
                 return
             layer = self.layer_combo.currentLayer()
-            if layer is None or not layer.isValid() or layer.bandCount() != 1:
+            if layer is None or not layer.isValid():
                 raise ValueError("Select a valid single-band DEM from the project.")
             if layer.crs().isGeographic() or not layer.crs().isValid():
                 raise ValueError("Reproject the DEM to a suitable projected CRS first.")
@@ -347,7 +385,7 @@ class MorphoDEMDock(QDockWidget):
     def cancel_run(self):
         if self.task is not None:
             self.task.cancel()
-            self.log.append("Cancellation requested; finishing the current product.")
+            self.log.append("Cancellation requested; stopping at the next safe checkpoint.")
 
     def task_finished(self, task, result):
         for output in task.outputs:

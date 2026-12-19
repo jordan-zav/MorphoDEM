@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
+from cli.morphodem_cli import add_relief_options
 from pymorphodem.methods import METHODS
 from pymorphodem.api import compute_rrim_batch
 from pymorphodem.benchmark import run_benchmark_batch
@@ -32,8 +33,9 @@ def build_parser() -> argparse.ArgumentParser:
     compute_batch.add_argument("--window", type=int, default=9)
     compute_batch.add_argument("--flatness-deg", type=float, default=1.0, help="Geomorphon flatness angle in degrees")
     compute_batch.add_argument("--geomorphon-skip", type=int, default=0, help="Geomorphon inner ray steps to skip")
-    compute_batch.add_argument("--scales", default="5,15,45")
-    compute_batch.add_argument("--azimuth", type=float, default=45.0)
+    compute_batch.add_argument("--scales", help="Comma-separated windows (MSRM and MSTP: 5,11,21; multiscale RRIM: 5,15,45)")
+    compute_batch.add_argument("--azimuth", type=float, help="Azimuth in degrees (ASVF and VAT: 315; other methods: 45)")
+    add_relief_options(compute_batch)
     compute_batch.add_argument("--directional-weight", type=float, default=0.6)
     compute_batch.add_argument("--anisotropy-weight", type=float, default=0.3)
     compute_batch.add_argument("--roughness-weight", type=float, default=0.25)
@@ -61,15 +63,19 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.command == "compute-batch":
+        azimuth = args.azimuth
+        if azimuth is None and args.method not in {"anisotropic_svf", "vat"}:
+            azimuth = 45.0
         outputs, manifest = compute_rrim_batch(
             dem_dir=args.dem_dir,
             out_dir=args.out_dir,
             method=args.method,
             pattern=args.pattern,
             recursive=args.recursive,
-            scales=_parse_scales(args.scales),
+            scales=None if args.scales is None else _parse_scales(args.scales),
+            stream_threshold=args.stream_threshold,
             window=args.window,
-            azimuth_deg=args.azimuth,
+            azimuth_deg=azimuth,
             directional_weight=args.directional_weight,
             anisotropy_weight=args.anisotropy_weight,
             roughness_weight=args.roughness_weight,
@@ -78,6 +84,11 @@ def main(argv: list[str] | None = None) -> int:
             scratch_dir=args.scratch_dir,
             flatness_deg=args.flatness_deg,
             geomorphon_skip=args.geomorphon_skip,
+            min_radius=args.min_radius,
+            max_radius=args.max_radius,
+            directions=args.directions,
+            altitude_deg=args.altitude_deg,
+            z_factor=args.z_factor,
             tile_size=args.tile_size,
         )
         print(f"Computed files: {len(outputs)}")

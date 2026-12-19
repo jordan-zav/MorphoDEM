@@ -4,10 +4,21 @@ from standalone_app.main import build_parser as standalone_parser
 
 
 def test_original_qgis_method_indices_remain_compatible_with_saved_models():
-    assert METHODS[:6] == (
-        "rrim_baseline", "rrim_multiscale", "rrim_anisotropic",
-        "rrim_anisotropic_multiscale", "rrim_structural", "rrim_plus",
+    assert len(METHODS) == len(set(METHODS)) == 53
+    assert METHODS[:43] == (
+        "rrim_baseline", "rrim_multiscale", "rrim_anisotropic", "rrim_anisotropic_multiscale",
+        "rrim_structural", "rrim_plus", "rrim_structural_multiscale", "slope",
+        "aspect", "hillshade", "multidirectional_hillshade", "positive_openness",
+        "negative_openness", "sky_view_factor", "curvature_profile", "curvature_plan",
+        "curvature_mean", "tpi", "tri", "wetness_proxy",
+        "local_relief", "tri_riley", "fill_depressions", "flow_accumulation_d8",
+        "twi_d8", "geomorphons", "geomorphon_ternary", "flow_direction_d8",
+        "drainage_basins_d8", "flow_length_d8", "flow_accumulation_mfd", "twi_mfd",
+        "curvature_tangential", "curvature_gaussian", "northness", "eastness", "vrm",
+        "dev", "elevation_std", "surface_area_ratio", "openness_difference", "spi_d8", "sti_d8",
     )
+    assert METHODS[43:48] == ("local_dominance", "anisotropic_svf", "hillshade_pca", "msrm", "vat")
+    assert METHODS[48:] == ("slrm", "lrm_hesse", "mstp", "hand", "stream_order_strahler")
 
 
 def test_every_catalogue_method_is_available_in_both_command_interfaces():

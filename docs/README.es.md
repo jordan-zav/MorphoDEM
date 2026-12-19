@@ -4,7 +4,7 @@
 
 Empieza por el [README en español](../README.es.md). QGIS es la interfaz principal
 de escritorio; la CLI y el núcleo compartido permiten automatización. La versión
-0.5.1 es experimental, con 32 métodos y 43 herramientas de Processing.
+1.0.0 es un candidato local, con 53 métodos y 64 herramientas de Processing.
 
 ## Guías para usuarios
 

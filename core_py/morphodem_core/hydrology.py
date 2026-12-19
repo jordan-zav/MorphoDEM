@@ -12,6 +12,7 @@ import heapq
 import math
 
 import numpy as np
+from .execution import checkpoint
 
 OFFSETS = ((-1, 0), (-1, 1), (0, 1), (1, 1),
            (1, 0), (1, -1), (0, -1), (-1, -1))
@@ -28,14 +29,20 @@ def _priority_flood(dem: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     seen = ~valid.copy()
     parents = np.full(values.size, -1, dtype=np.int64)
     queue: list[tuple[float, int]] = []
-    for r, c in zip(*np.nonzero(valid)):
+    for iteration, (r, c) in enumerate(zip(*np.nonzero(valid))):
+        if iteration % 1024 == 0:
+            checkpoint()
         boundary = r == 0 or c == 0 or r == rows - 1 or c == cols - 1
         if not boundary:
             boundary = any(not valid[r + dr, c + dc] for dr, dc in OFFSETS)
         if boundary:
             seen[r, c] = True
             heapq.heappush(queue, (float(values[r, c]), int(r * cols + c)))
+    iteration = 0
     while queue:
+        if iteration % 1024 == 0:
+            checkpoint()
+        iteration += 1
         elevation, index = heapq.heappop(queue)
         r, c = divmod(index, cols)
         for dr, dc in OFFSETS:
@@ -64,6 +71,8 @@ def _d8_network(dem: np.ndarray, cell_size: tuple[float, float]):
     receiver = np.full(filled.size, -1, dtype=np.int64)
     valid = np.isfinite(filled).ravel()
     for index in np.flatnonzero(valid):
+        if index % 1024 == 0:
+            checkpoint()
         r, c = divmod(int(index), cols)
         best_slope = 0.0
         for dr, dc in OFFSETS:
@@ -92,10 +101,13 @@ def flow_accumulation_d8(
     return _accumulate(filled, receiver, valid)
 
 
-def _accumulate(filled, receiver, valid):
-    order = _topological_order(receiver, valid)
+def _accumulate(filled, receiver, valid, *, order=None):
+    if order is None:
+        order = _topological_order(receiver, valid)
     accumulation = valid.astype(np.float64)
     for index in order:
+        if index % 1024 == 0:
+            checkpoint()
         target = receiver[index]
         if target >= 0:
             accumulation[target] += accumulation[index]
@@ -110,6 +122,8 @@ def _topological_order(receiver, valid):
     queue = deque(int(i) for i in np.flatnonzero(valid & (indegree == 0)))
     order = []
     while queue:
+        if len(order) % 1024 == 0:
+            checkpoint()
         index = queue.popleft()
         order.append(index)
         target = receiver[index]
@@ -122,6 +136,63 @@ def _topological_order(receiver, valid):
     return order
 
 
+def _stream_network(dem, cell_size, stream_threshold):
+    if (isinstance(stream_threshold, (bool, np.bool_))
+            or not isinstance(stream_threshold, (int, np.integer)) or stream_threshold < 1):
+        raise ValueError("stream_threshold must be an integer >= 1")
+    filled, receiver, valid = _d8_network(dem, cell_size)
+    order = _topological_order(receiver, valid)
+    counts = _accumulate(filled, receiver, valid, order=order).ravel()
+    return filled, receiver, valid, order, counts >= stream_threshold
+
+
+def hand(dem: np.ndarray, *, cell_size=(1.0, 1.0), stream_threshold=50) -> np.ndarray:
+    """Height above the first D8 stream cell reached on the Priority-Flood DEM.
+
+    Stream cells have at least stream_threshold contributing cells including
+    themselves and have zero height. Heights use DEM elevation units. NoData
+    and valid cells whose flow path never reaches a stream both return NaN.
+    """
+    filled, receiver, _, order, streams = _stream_network(dem, cell_size, stream_threshold)
+    elevations = filled.ravel()
+    stream_elevation = np.where(streams, elevations, np.nan)
+    for iteration, index in enumerate(reversed(order)):
+        if iteration % 1024 == 0:
+            checkpoint()
+        target = receiver[index]
+        if target >= 0 and not streams[index]:
+            stream_elevation[index] = stream_elevation[target]
+    return np.maximum(elevations - stream_elevation, 0.).reshape(filled.shape).astype(np.float32)
+
+
+def stream_order_strahler(dem: np.ndarray, *, cell_size=(1.0, 1.0), stream_threshold=50) -> np.ndarray:
+    """Strahler order on the filled D8 network above the contributing-cell threshold.
+
+    Headwaters have order 1. Two or more incoming streams of the highest
+    order increment it by one. Valid non-stream cells are 0 and NoData is NaN.
+    """
+    filled, receiver, valid, order, streams = _stream_network(dem, cell_size, stream_threshold)
+    highest = np.zeros(receiver.size, dtype=np.int32)
+    ties = np.zeros(receiver.size, dtype=np.uint8)
+    result = np.zeros(receiver.size, dtype=np.float32)
+    for iteration, index in enumerate(order):
+        if iteration % 1024 == 0:
+            checkpoint()
+        if not streams[index]:
+            continue
+        current = max(1, int(highest[index]) + int(ties[index] >= 2))
+        result[index] = current
+        target = receiver[index]
+        if target >= 0:
+            if current > highest[target]:
+                highest[target] = current
+                ties[target] = 1
+            elif current == highest[target]:
+                ties[target] += 1
+    result[~valid] = np.nan
+    return result.reshape(filled.shape)
+
+
 def twi_d8(
     dem: np.ndarray, *, cell_size: tuple[float, float] = (1.0, 1.0),
 ) -> np.ndarray:
@@ -131,14 +202,31 @@ def twi_d8(
     Slope is measured on the filled surface, with a tangent floor of 1e-6.
     Horizontal and vertical units must match. This is a D8 variant, not SAGA MFD.
     """
+    area, tangent = _d8_area_and_slope(dem, cell_size)
+    return np.log(area / np.maximum(tangent, 1e-6)).astype(np.float32)
+
+
+def _d8_area_and_slope(dem: np.ndarray, cell_size: tuple[float, float]):
     from .terrain import _safe_gradient
 
     filled, receiver, valid = _d8_network(dem, cell_size)
     accumulation = _accumulate(filled, receiver, valid)
     gy, gx = _safe_gradient(filled, cell_size=cell_size)
-    tangent = np.maximum(np.hypot(gy, gx), 1e-6)
     dy, dx = cell_size
-    return np.log(accumulation * math.sqrt(dx * dy) / tangent).astype(np.float32)
+    return accumulation * math.sqrt(dx * dy), np.hypot(gy, gx)
+
+
+def spi_d8(dem: np.ndarray, *, cell_size=(1.0, 1.0)) -> np.ndarray:
+    """Log D8 stream power index, ln(max(specific area ? slope tangent, 1e-6))."""
+    area, tangent = _d8_area_and_slope(dem, cell_size)
+    return np.log(np.maximum(area * tangent, 1e-6)).astype(np.float32)
+
+
+def sti_d8(dem: np.ndarray, *, cell_size=(1.0, 1.0)) -> np.ndarray:
+    """Dimensionless D8 sediment transport index, with elevations and spacing in metres."""
+    area, tangent = _d8_area_and_slope(dem, cell_size)
+    sine = tangent / np.hypot(1, tangent)
+    return ((area / 22.13)**0.6 * (sine / 0.0896)**1.3).astype(np.float32)
 
 
 def d8_drainage_products(dem: np.ndarray, *, cell_size=(1.0, 1.0)):
@@ -160,6 +248,8 @@ def d8_drainage_products(dem: np.ndarray, *, cell_size=(1.0, 1.0)):
     offset_codes = {offset: code for code, offset in enumerate(OFFSETS, 1)}
     dy, dx = cell_size
     for index in reversed(order):
+        if index % 1024 == 0:
+            checkpoint()
         target = receiver[index]
         if target < 0:
             continue
@@ -190,6 +280,8 @@ def _mfd_accumulate(filled, parents, cell_size, *, exponent=1.1):
     indegree = np.zeros(filled.size, dtype=np.int64)
     distances = [math.hypot(dr * dy, dc * dx) for dr, dc in OFFSETS]
     for index in np.flatnonzero(valid):
+        if index % 1024 == 0:
+            checkpoint()
         r, c = divmod(int(index), cols)
         slopes = np.zeros(8)
         for k, (dr, dc) in enumerate(OFFSETS):
@@ -210,6 +302,8 @@ def _mfd_accumulate(filled, parents, cell_size, *, exponent=1.1):
     queue = deque(int(i) for i in np.flatnonzero(valid & (indegree == 0)))
     processed = 0
     while queue:
+        if processed % 1024 == 0:
+            checkpoint()
         index = queue.popleft()
         processed += 1
         r, c = divmod(index, cols)

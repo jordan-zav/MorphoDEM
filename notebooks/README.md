@@ -11,7 +11,7 @@ From a source checkout with the notebook dependencies and a Python kernel:
 The notebooks optional dependency group includes nbclient, nbformat, ipykernel
 and plotting/raster dependencies. Installing the full Python package through
 Maturin also builds Rust; see the development guide for the source-only route.
-On configured workstations, run through DEVRESOURCES_RUN.cmd.
+Execute in the project Python environment with rasterio and matplotlib installed.
 
 Every execution retains a unique output directory. Generated artifacts are
 excluded from normal source distribution. These are analytical/synthetic checks,

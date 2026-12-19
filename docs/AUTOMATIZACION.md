@@ -64,9 +64,9 @@ Activa MorphoDEM y ejecuta en la consola Python de QGIS:
     import processing
 
     result = processing.run("morphodem_rrim_suite:run_recipe", {
-        "INPUT_DEM": "D:/datos/dem.tif",
-        "RECIPE": "D:/recetas/terreno.json",
-        "OUT_DIR": "D:/resultados/corrida_001",
+        "INPUT_DEM": "/ruta/al/dem.tif",
+        "RECIPE": "/ruta/a/terreno.json",
+        "OUT_DIR": "/ruta/a/resultados/corrida_001",
     })
     print(result["MANIFEST"])
 
@@ -111,7 +111,10 @@ La API pública también expone load_recipe y normalize_recipe. Esta última
 devuelve una copia validada con valores predeterminados y no crea archivos.
 Para integración en una aplicación, execute_recipe admite progress como función
 que recibe un porcentaje y cancelled como función que devuelve un booleano.
-La cancelación se comprueba entre productos: el kernel actual termina primero.
+La cancelación se comprueba entre productos y en puntos cooperativos del cálculo:
+bloques, direcciones y recorridos hidrológicos. Una operación nativa en curso
+puede terminar antes de responder. Las salidas interrumpidas se conservan como
+archivos de etapa separados y no sustituyen un producto completo anterior.
 
 recommend sigue devolviendo su estructura histórica para mantener los programas
 existentes. save_recipe la transforma al formato común; execute_recipe y el panel
@@ -130,6 +133,18 @@ azimut 45 y pesos directional=0.6, anisotropy=0.3 y structural=0.2. Al comparar
 una llamada directa con una receta, fija los parámetros explícitamente. Las
 interfaces comparten motor numérico, pero no todos sus valores iniciales de GUI.
 run_recipe usa los valores del archivo.
+
+### Parámetros de microrrelieve inspirados en RVT
+
+Dominancia local usa min_radius y max_radius (10 y 20 píxeles). Dominancia local,
+ASVF, PCA y VAT aceptan directions (16). ASVF y VAT usan window // 2 como radio
+y azimuth_deg=315. PCA y VAT aceptan altitude_deg=45 y z_factor=1. MSRM conserva
+las unidades de elevación y usa escalas impares (scales=[5, 11, 21]). PCA necesita
+todo el DEM.
+
+Los comandos compute y compute-batch aceptan --min-radius, --max-radius,
+--directions, --altitude-deg y --z-factor. Usa --azimuth en ASVF/VAT y --scales en MSRM.
+
 
 ## Resultados, errores y conservación
 
@@ -158,7 +173,7 @@ atribuirse automáticamente a todas las funciones de cómputo de bajo nivel.
 Se leen morphodem-workbench versión 1 y recomendaciones schema_version 1.0;
 los archivos nuevos se escriben como morphodem-recipe 1.0. Otros formatos o
 versiones se rechazan. Los nombres de métodos y sus identificadores Processing
-previos se conservan. La nueva herramienta eleva el proveedor a 43 algoritmos.
+previos se conservan. El proveedor incluye 64 herramientas, con los 53 métodos del catálogo compartido.
 
 La automatización no cambia los límites científicos: RRIM sigue siendo
 experimental, geomorphons implementa el modo básico documentado y la hidrología

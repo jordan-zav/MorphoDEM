@@ -13,7 +13,7 @@ rasterio = get_backend()
 Window = rasterio.windows.Window
 
 from core_py.morphodem_core.io import raster_cell_size, read_dem, write_raster
-from pymorphodem.methods import GLOBAL_METHODS, METHODS
+from pymorphodem.methods import GLOBAL_METHODS, METHODS, RELIEF_METHODS, WINDOW_METHODS
 
 
 def compute_tiled(
@@ -24,13 +24,19 @@ def compute_tiled(
     tile_size: int = 1024,
     window: int = 9,
     scales: Iterable[int] | None = None,
-    azimuth_deg: float | Iterable[float] | str = 0.0,
+    azimuth_deg: float | Iterable[float] | str | None = None,
     directional_weight: float = 0.5,
     anisotropy_weight: float = 0.35,
     roughness_weight: float = 0.25,
     structural_weight: float = 0.15,
     flatness_deg: float = 1.0,
     geomorphon_skip: int = 0,
+    min_radius: int = 10,
+    max_radius: int = 20,
+    directions: int = 16,
+    altitude_deg: float = 45.0,
+    z_factor: float = 1.0,
+    stream_threshold: int = 50,
     scratch_dir: str | Path | None = None,
 ) -> tuple[list[int], dict]:
     """Compute local products with halos; global methods explicitly use full memory.
@@ -50,6 +56,8 @@ def compute_tiled(
         raise ValueError("Input DEM and output raster must be different files")
     window += int(window % 2 == 0)
     scales = None if scales is None else list(scales)
+    if azimuth_deg is None:
+        azimuth_deg = 315.0 if method in {"anisotropic_svf", "vat"} else 0.0
     from core_py.morphodem_core.rrim import _parse_azimuths
     azimuth_deg = _parse_azimuths(azimuth_deg)
     parameters = dict(
@@ -57,17 +65,23 @@ def compute_tiled(
         directional_weight=directional_weight, anisotropy_weight=anisotropy_weight,
         roughness_weight=roughness_weight, structural_weight=structural_weight,
         flatness_deg=flatness_deg, geomorphon_skip=geomorphon_skip,
+        min_radius=min_radius, max_radius=max_radius, directions=directions,
+        altitude_deg=altitude_deg, z_factor=z_factor, stream_threshold=stream_threshold,
     )
     if method.startswith("rrim_"):
         from pymorphodem.streaming import compute_rrim_streamed
         return compute_rrim_streamed(
             input_path, output_path, method=method, tile_size=tile_size, window=window,
-            scales=scales, azimuth_deg=azimuth_deg, directional_weight=directional_weight,
+            scales=scales, azimuth_deg=azimuth_deg,
+            directional_weight=directional_weight,
             anisotropy_weight=anisotropy_weight, roughness_weight=roughness_weight,
             structural_weight=structural_weight,
             scratch_dir=scratch_dir,
         )
     if method in GLOBAL_METHODS:
+        from core_py.morphodem_core.execution import guard_full_grid
+        with rasterio.open(input_path) as dataset:
+            guard_full_grid((dataset.height, dataset.width))
         warnings.warn(
             f"{method} requires global context: using full DEM in memory; "
             "tile_size does not bound memory for this method.",
@@ -81,9 +95,15 @@ def compute_tiled(
         metadata.update(processing_mode="full_grid_fallback", requested_tile_size=tile_size)
         return used_scales, metadata
 
-    if method.startswith("curvature_"):
-        pad = 2  # Two successive gradient operators.
-    elif method in {"slope", "aspect", "hillshade", "multidirectional_hillshade", "tri_riley"}:
+    if method in RELIEF_METHODS & WINDOW_METHODS or method == "mstp":
+        from pymorphodem.streaming import relief_halo
+        pad = relief_halo(method, window=window, scales=scales, max_radius=max_radius)
+    elif method == "vrm":
+        pad = window // 2 + 1  # Window of normals, each with a one-cell gradient.
+    elif method.startswith("curvature_") or method in {
+        "slope", "aspect", "hillshade", "multidirectional_hillshade", "tri_riley",
+        "northness", "eastness", "surface_area_ratio",
+    }:
         pad = 1
     else:
         pad = window // 2
@@ -102,6 +122,8 @@ def compute_tiled(
         with rasterio.open(output_path, "w", **profile) as dst:
             for ty in range(0, src.height, tile_size):
                 for tx in range(0, src.width, tile_size):
+                    from core_py.morphodem_core.execution import checkpoint
+                    checkpoint()
                     tile_w = min(tile_size, src.width - tx)
                     tile_h = min(tile_size, src.height - ty)
                     rx, ry = max(0, tx - pad), max(0, ty - pad)

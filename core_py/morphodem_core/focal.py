@@ -3,18 +3,19 @@
 from __future__ import annotations
 
 import numpy as np
+from .execution import checkpoint
 
 
-def local_stat(values: np.ndarray, window: int, statistic: str) -> np.ndarray:
+def local_stat(values: np.ndarray, window: int, statistic: str, *, use_rust: bool = True) -> np.ndarray:
     if values.ndim != 2 or not values.size:
         raise ValueError("Input must be a non-empty 2D array")
     if not isinstance(window, (int, np.integer)) or window < 3:
         raise ValueError("window must be an integer >= 3")
     window += int(window % 2 == 0)
-    arr = np.asarray(values, dtype=np.float32)
+    arr = np.asarray(values, dtype=np.float32 if use_rust else np.float64)
     if statistic not in {"mean", "std", "relief"}:
         raise ValueError("Unknown local statistic")
-    if np.isfinite(arr).all():
+    if use_rust and np.isfinite(arr).all():
         try:
             from pymorphodem import morphodem_core_rs
         except ImportError:
@@ -26,6 +27,8 @@ def local_stat(values: np.ndarray, window: int, statistic: str) -> np.ndarray:
     out = np.empty_like(arr)
     # A strided view per row bounds temporary storage and avoids Python pixel loops.
     for row in range(arr.shape[0]):
+        if row % 32 == 0:
+            checkpoint()
         blocks = np.lib.stride_tricks.sliding_window_view(
             padded[row:row + window], (window, window),
         )[0]

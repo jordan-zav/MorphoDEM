@@ -28,7 +28,7 @@ def test_streamed_rrim_matches_full_grid_across_tiles_and_edges(tmp_path, method
     ) as dst:
         dst.write(dem, 1)
     kwargs = dict(method=method, window=5, scales=[3, 7], azimuth_deg=[0, 37, 90])
-    expected, expected_scales, _ = compute_rrim_array(dem, **kwargs)
+    expected, expected_scales, _ = compute_rrim_array(dem, cell_size=(3, 2), **kwargs)
     compute_rrim(source, target, tile_size=6, **kwargs)
     actual, profile = read_dem(target)
     np.testing.assert_allclose(actual, expected, equal_nan=True, atol=3e-6, rtol=3e-6)
@@ -36,6 +36,8 @@ def test_streamed_rrim_matches_full_grid_across_tiles_and_edges(tmp_path, method
     metadata = json.loads(target.with_suffix(".tif.meta.json").read_text())
     assert metadata["scales"] == expected_scales
     params = metadata["parameters"]
+    assert params["spacing_policy"] == "physical_cell_size"
+    assert params["cell_size"] == [3, 2]
     assert params["processing_mode"] == "windowed_global_normalization"
     assert max(params["max_read_shape"]) <= 6 + 7 // 2 * 2
     manifest = json.loads(Path(params["pipeline_manifest"]).read_text())

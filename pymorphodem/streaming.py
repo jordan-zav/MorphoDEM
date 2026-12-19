@@ -45,6 +45,8 @@ class RasterStages:
     def windows(self):
         for y in range(0, self.height, self.tile_size):
             for x in range(0, self.width, self.tile_size):
+                from core_py.morphodem_core.execution import checkpoint
+                checkpoint()
                 yield x, y, min(self.tile_size, self.width - x), min(self.tile_size, self.height - y)
 
     def evaluate(self, key, inputs, operation, *, halo=0, target=None):
@@ -111,6 +113,31 @@ class RasterStages:
         return path
 
 
+def relief_halo(method, *, window, scales, max_radius):
+    if method == "lrm_hesse":
+        return window  # IDW radius, crossing endpoint, and Gaussian radius.
+    if method == "mstp":
+        from core_py.morphodem_core.local_models import DEFAULT_MSTP_SCALES
+        windows = DEFAULT_MSTP_SCALES if scales is None else scales
+        if len(windows) != 3 or any(
+            not isinstance(size, (int, np.integer)) or size < 3 or size % 2 == 0 for size in windows
+        ):
+            raise ValueError("MSTP scales must contain exactly three odd integer windows >= 3")
+        return max(windows) // 2
+    """Overlap for a local microrelief product before trimming each tile."""
+    if method == "local_dominance":
+        from core_py.morphodem_core.rvt import _integer
+        _integer(max_radius, "max_radius", 1)
+        return max_radius
+    if method == "msrm":
+        from core_py.morphodem_core.rvt import DEFAULT_MSRM_SCALES
+        windows = DEFAULT_MSRM_SCALES if scales is None else scales
+        if not windows or any(not isinstance(s, (int, np.integer)) or s < 3 or s % 2 == 0 for s in windows):
+            raise ValueError("MSRM scales must contain odd integer windows >= 3")
+        return max(windows) // 2
+    return window // 2  # ASVF and VAT horizons also cover VAT's one-cell gradient.
+
+
 def compute_rrim_streamed(input_path, output_path, *, method, tile_size=1024,
                           window=9, scales=None, azimuth_deg=0., directional_weight=0.5,
                           anisotropy_weight=0.35, roughness_weight=0.25,
@@ -151,7 +178,7 @@ def compute_rrim_streamed(input_path, output_path, *, method, tile_size=1024,
     point = graph.evaluate
 
     def slope():
-        return norm(point("slope", [source], rrim._slope_deg, halo=1))
+        return norm(point("slope", [source], lambda a: rrim._slope_deg(a, cell_size=cell_size), halo=1))
 
     def baseline(size):
         relief = norm(point(("relief", size), [source], lambda a: rrim._local_relief(a, size), halo=size // 2))
@@ -161,7 +188,8 @@ def compute_rrim_streamed(input_path, output_path, *, method, tile_size=1024,
         def operation(arr):
             if not azimuths:
                 return np.zeros_like(arr)
-            return np.max(np.stack([rrim._directional_gradient_response(arr, a) for a in azimuths]), axis=0)
+            responses = [rrim._directional_gradient_response(arr, a, cell_size=cell_size) for a in azimuths]
+            return np.max(np.stack(responses), axis=0)
         return norm(point("directional", [source], operation, halo=1))
 
     def anisotropic(size, weight):
@@ -169,8 +197,8 @@ def compute_rrim_streamed(input_path, output_path, *, method, tile_size=1024,
                      lambda a, b: (1 - weight) * a + weight * b)
 
     def structure(size):
-        gx = point("gx", [source], lambda a: _safe_gradient(a)[1], halo=1)
-        gy = point("gy", [source], lambda a: _safe_gradient(a)[0], halo=1)
+        gx = point("gx", [source], lambda a: _safe_gradient(a, cell_size=cell_size)[1], halo=1)
+        gy = point("gy", [source], lambda a: _safe_gradient(a, cell_size=cell_size)[0], halo=1)
         moments = []
         for name, inputs, operation in (
             ("xx", [gx], lambda a: a * a), ("xy", [gx, gy], lambda a, b: a * b),
@@ -206,10 +234,13 @@ def compute_rrim_streamed(input_path, output_path, *, method, tile_size=1024,
                 result = point("multiscale", layers, lambda *items: np.mean(np.stack(items), axis=0)) if multiscale else layers[0]
             point("output", [result, source], lambda a, dem: np.where(np.isfinite(dem), a, np.nan), target=output_path)
         manifest = graph.manifest(method=method, status="complete")
+    except InterruptedError as exc:
+        graph.manifest(method=method, status="cancelled", error=str(exc))
+        raise
     except Exception as exc:
         graph.manifest(method=method, status="failed", error=str(exc))
         raise
-    params = {"window": window, "cell_size": list(cell_size), "spacing_policy": "legacy_unit_pixel",
+    params = {"window": window, "cell_size": list(cell_size), "spacing_policy": "physical_cell_size",
               "processing_mode": "windowed_global_normalization", "tile_size": tile_size,
               "scratch_dir": str(graph.root), "pipeline_manifest": str(manifest),
               "stages": len(graph.nodes), "max_read_shape": graph.max_read_shape}

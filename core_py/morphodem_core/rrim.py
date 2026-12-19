@@ -62,21 +62,22 @@ def _local_mean(values: Array, window: int) -> Array:
     return local_stat(values, window, "mean")
 
 
-def _slope_deg(dem: Array) -> Array:
-    from .terrain import _safe_gradient
-    gy, gx = _safe_gradient(dem)
-    slope = np.arctan(np.sqrt(gx * gx + gy * gy))
-    return np.degrees(slope).astype(np.float32)
+def _slope_deg(dem: Array, *, cell_size=(1.0, 1.0)) -> Array:
+    from .terrain import slope_deg
+    return slope_deg(dem, cell_size=cell_size)
 
 
-def _directional_gradient_response(dem: Array, azimuth_deg: float) -> Array:
-    try:
-        from pymorphodem import morphodem_core_rs
-        return morphodem_core_rs.directional_gradient_response_rs(dem.astype(np.float32), float(azimuth_deg))
-    except ImportError:
-        pass
+def _directional_gradient_response(dem: Array, azimuth_deg: float, *, cell_size=(1.0, 1.0)) -> Array:
+    """Absolute directional derivative. The Rust kernel assumes unit spacing."""
+    if tuple(cell_size) == (1.0, 1.0):
+        try:
+            from pymorphodem import morphodem_core_rs
+        except ImportError:
+            pass
+        else:
+            return morphodem_core_rs.directional_gradient_response_rs(dem.astype(np.float32), float(azimuth_deg))
     from .terrain import _safe_gradient
-    gy, gx = _safe_gradient(dem)
+    gy, gx = _safe_gradient(dem, cell_size=cell_size)
     theta = math.radians(float(azimuth_deg) % 360.0)
     ux = math.cos(theta)
     uy = math.sin(theta)
@@ -85,11 +86,11 @@ def _directional_gradient_response(dem: Array, azimuth_deg: float) -> Array:
 
 
 def _structural_tensor_signal(
-    dem: Array, window: int, azimuth_deg: float | Iterable[float] | str
+    dem: Array, window: int, azimuth_deg: float | Iterable[float] | str, *, cell_size=(1.0, 1.0)
 ) -> tuple[Array, Array, Array]:
     """Return structural signal, coherence, and dominant orientation (deg)."""
     from .terrain import _safe_gradient
-    gy, gx = _safe_gradient(dem)
+    gy, gx = _safe_gradient(dem, cell_size=cell_size)
 
     jxx = _local_mean(gx * gx, window)
     jxy = _local_mean(gx * gy, window)
@@ -123,24 +124,25 @@ def _tensor_from_moments(jxx: Array, jxy: Array, jyy: Array, azimuth_deg):
     return structural, coherence.astype(np.float32), orientation_deg
 
 
-def rrim_baseline(dem: Array, window: int = 9, alpha: float = 0.6) -> Array:
+def rrim_baseline(dem: Array, window: int = 9, alpha: float = 0.6, *, cell_size=(1.0, 1.0)) -> Array:
+    """Blend normalized pixel-window relief and slope using physical (dy, dx)."""
     _validate_dem(dem)
     window = _ensure_odd_window(window)
     if not (0.0 <= alpha <= 1.0):
         raise ValueError("alpha must be between 0 and 1")
 
     relief = _normalize(_local_relief(dem, window=window))
-    slope = _normalize(_slope_deg(dem))
+    slope = _normalize(_slope_deg(dem, cell_size=cell_size))
     beta = 1.0 - alpha
     return (alpha * relief + beta * slope).astype(np.float32)
 
 
-def rrim_multiscale(dem: Array, scales: Iterable[int]) -> Array:
+def rrim_multiscale(dem: Array, scales: Iterable[int], *, cell_size=(1.0, 1.0)) -> Array:
     _validate_dem(dem)
     valid_scales = [int(s) for s in scales]
     if not valid_scales:
         raise ValueError("at least one scale is required")
-    layers = [rrim_baseline(dem, window=_ensure_odd_window(s)) for s in valid_scales]
+    layers = [rrim_baseline(dem, window=_ensure_odd_window(s), cell_size=cell_size) for s in valid_scales]
     return np.mean(np.stack(layers, axis=0), axis=0).astype(np.float32)
 
 
@@ -150,16 +152,17 @@ def rrim_anisotropic(
     window: int = 9,
     azimuth_deg: float | Iterable[float] | str = 0.0,
     directional_weight: float = 0.5,
+    cell_size=(1.0, 1.0),
 ) -> Array:
     _validate_dem(dem)
     window = _ensure_odd_window(window)
     if not (0.0 <= directional_weight <= 1.0):
         raise ValueError("directional_weight must be between 0 and 1")
 
-    baseline = rrim_baseline(dem, window=window)
+    baseline = rrim_baseline(dem, window=window, cell_size=cell_size)
     azimuths = _parse_azimuths(azimuth_deg)
     directional_responses = [
-        _directional_gradient_response(dem, azimuth_deg=az)
+        _directional_gradient_response(dem, azimuth_deg=az, cell_size=cell_size)
         for az in azimuths
     ]
     if not directional_responses:
@@ -175,6 +178,7 @@ def rrim_anisotropic_multiscale(
     scales: Iterable[int],
     azimuth_deg: float | Iterable[float] | str = 0.0,
     directional_weight: float = 0.5,
+    cell_size=(1.0, 1.0),
 ) -> Array:
     _validate_dem(dem)
     valid_scales = [int(s) for s in scales]
@@ -187,6 +191,7 @@ def rrim_anisotropic_multiscale(
             window=_ensure_odd_window(s),
             azimuth_deg=azimuth_deg,
             directional_weight=directional_weight,
+            cell_size=cell_size,
         )
         for s in valid_scales
     ]
@@ -198,10 +203,11 @@ def rrim_structural(
     *,
     window: int = 9,
     azimuth_deg: float | Iterable[float] | str = 0.0,
+    cell_size=(1.0, 1.0),
 ) -> Array:
     _validate_dem(dem)
     window = _ensure_odd_window(window)
-    structural, _, _ = _structural_tensor_signal(dem, window=window, azimuth_deg=azimuth_deg)
+    structural, _, _ = _structural_tensor_signal(dem, window=window, azimuth_deg=azimuth_deg, cell_size=cell_size)
     return structural
 
 
@@ -210,6 +216,7 @@ def rrim_structural_multiscale(
     *,
     scales: Iterable[int],
     azimuth_deg: float | Iterable[float] | str = 0.0,
+    cell_size=(1.0, 1.0),
 ) -> Array:
     """Fuse structure-tensor responses across local analysis scales.
 
@@ -226,6 +233,7 @@ def rrim_structural_multiscale(
             dem,
             window=_ensure_odd_window(scale),
             azimuth_deg=azimuth_deg,
+            cell_size=cell_size,
         )
         for scale in valid_scales
     ]
@@ -240,6 +248,7 @@ def rrim_plus_components(
     anisotropy_weight: float = 0.35,
     roughness_weight: float = 0.25,
     structural_weight: float = 0.15,
+    cell_size=(1.0, 1.0),
 ) -> dict[str, Array]:
     _validate_dem(dem)
     window = _ensure_odd_window(window)
@@ -249,10 +258,10 @@ def rrim_plus_components(
         raise ValueError("sum of anisotropy_weight, roughness_weight, structural_weight must be <= 1")
 
     base_weight = 1.0 - anisotropy_weight - roughness_weight - structural_weight
-    baseline = rrim_baseline(dem, window=window)
-    anisotropic = rrim_anisotropic(dem, window=window, azimuth_deg=azimuth_deg, directional_weight=0.7)
+    baseline = rrim_baseline(dem, window=window, cell_size=cell_size)
+    anisotropic = rrim_anisotropic(dem, window=window, azimuth_deg=azimuth_deg, directional_weight=0.7, cell_size=cell_size)
     roughness = _normalize(_local_std(dem, window=window))
-    structural, coherence, orientation_deg = _structural_tensor_signal(dem, window=window, azimuth_deg=azimuth_deg)
+    structural, coherence, orientation_deg = _structural_tensor_signal(dem, window=window, azimuth_deg=azimuth_deg, cell_size=cell_size)
 
     composite = _normalize(
         base_weight * baseline
@@ -280,6 +289,7 @@ def rrim_plus(
     anisotropy_weight: float = 0.35,
     roughness_weight: float = 0.25,
     structural_weight: float = 0.15,
+    cell_size=(1.0, 1.0),
 ) -> Array:
     return rrim_plus_components(
         dem,
@@ -288,4 +298,5 @@ def rrim_plus(
         anisotropy_weight=anisotropy_weight,
         roughness_weight=roughness_weight,
         structural_weight=structural_weight,
+        cell_size=cell_size,
     )["composite"]

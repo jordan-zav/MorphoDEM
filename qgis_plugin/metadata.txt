@@ -2,18 +2,33 @@
 name=MorphoDEM
 qgisMinimumVersion=3.28
 qgisMaximumVersion=3.99
-description=Terrain workbench, multiscale geomorphometry and RRIM inside QGIS
-about=Dockable DEM product workbench with background processing, reusable recipes, styled landforms and named Processing algorithms. Includes the shared Python core and uses native GDAL when Rasterio is absent. Experimental RRIM variants and optional hydrological tools retain documented limits.
-version=0.5.1
+description=MorphoDEM terrain workbench with 53 DEM methods and 64 Processing tools
+about=Dockable DEM product workbench with background processing, reusable recipes, styled landforms, 53 terrain methods and 64 Processing tools.
+    Includes a near-flat plan curvature safeguard and preserves source NoData in classic RRIM slope and normalized slope.
+    Includes SLRM, Hesse LRM, MSTP, HAND and Strahler stream order in pure NumPy. QGIS supplies NumPy and GDAL.
+    Local 1.0.0 release candidate tested on QGIS 3.44.12 on Windows. The declared 3.28–3.99 range is broader than the tested platform.
+    Seven RRIM variants remain experimental. Global hydrology retains the documented full-grid memory limits.
+changelog=1.0.0 (local release candidate)
+    - Renamed MorphoDEM to MorphoDEM and updated the icon and bilingual documentation.
+    - 53 methods and 64 Processing tools. Added Local Dominance, Anisotropic Sky-View Factor, Hillshade PCA, MSRM and VAT, plus SLRM, Hesse LRM, MSTP, HAND and Strahler stream order in pure NumPy.
+    - Set plan curvature to zero below squared gradient 1e-6 and restored the source NoData mask in classic RRIM slope outputs.
+    - Tested platform: QGIS 3.44.12 on Windows. Seven RRIM variants remain experimental, and global hydrology retains the documented full-grid memory limits.
+    0.5.2
+    - Preserved rectangular grids, CRS and masks in classic RRIM. Added direct RGB composition and cooperative cancellation checks.
+    0.5.1
+    - Added reusable recipes shared by the workbench, Processing, Python API and CLI.
+    0.5.0
+    - Made QGIS the primary desktop interface with a dockable workbench, background tasks and styled results.
+version=1.0.0
 author=Jordan Zavaleta
 email=jordanzav@gisgeo.dev
-repository=
-tracker=
-homepage=
-experimental=True
+repository=https://github.com/jordan-zav/MorphoDEM
+tracker=https://github.com/jordan-zav/MorphoDEM/issues
+homepage=https://github.com/jordan-zav/MorphoDEM
+experimental=False
 deprecated=False
 hasProcessingProvider=yes
 icon=icon.png
 category=Raster
-tags=RRIM,geomorphometry,terrain,DEM,benchmark,geomorphons,curvature,TPI,TWI
+tags=MorphoDEM,DEM,terrain,geomorphometry,relief visualization,RVT,RRIM,archaeology,geomorphons,hydrology
 license=GPL-3.0-or-later

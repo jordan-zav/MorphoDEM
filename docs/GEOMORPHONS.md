@@ -90,8 +90,9 @@ profile and offscreen Qt; it tested the algorithms and a categorized layer.
 The source suite also contains adapter tests using substituted host APIs.
 
 Extended correction, threshold-relaxation distance, anglev2/anglev2_distance
-and additional geometry metrics are not implemented. Independent comparisons
-with GRASS/Whitebox executables and field reference data remain pending. Do not
+and additional geometry metrics are not implemented. Basic anglev1 forms matched
+GRASS 8.5 on 114,302 interior cells of the public DEM (search 4, skip 0, flatness
+1 degree) on 6 November 2026. Broader executable and field comparisons remain pending. Do not
 interpret implementation consistency as complete GRASS output equivalence.
 
 ## Implementation references

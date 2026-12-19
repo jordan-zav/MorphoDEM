@@ -2,6 +2,8 @@
 
 English | [Español](ESCALABILIDAD_Y_HIDROLOGIA.md)
 
+Local Dominance, ASVF, MSRM and VAT use block halos. Hillshade PCA needs the full grid and its memory estimate grows with the number of directions.
+
 MorphoDEM focuses on geomorphometry and relief visualization. The hydrological
 methods already present remain an additional toolset with different memory
 requirements. A block-size setting is not a universal RAM limit.
@@ -30,7 +32,7 @@ Batch tools the scratch directory can be selected. The dock uses the normal
 session/system temporary location for RRIM stages.
 
 Scratch storage can grow to several times the input size. Each run has a unique
-stage directory under the selected scratch root, DevResources session or system
+stage directory under the selected scratch root, local session session or system
 temporary directory. Stages and pipeline.json are retained for review. The
 pipeline manifest records operation inputs/outputs, halos, global ranges,
 largest read window and complete/failed status.
@@ -39,11 +41,17 @@ The Rasterio path requests a 32 MiB GDAL cache during streamed evaluation. The
 native GDAL fallback deliberately preserves QGIS's existing global cache settings.
 Neither path promises an exact process-wide memory ceiling.
 
-Streaming does not change RRIM's scientific convention. The core compositions
-retain legacy unit-pixel components; equivalent block processing does not prove
-equivalence to classical RRIM.
+Both streaming and full-array RRIM use rectangular cell spacing for gradients.
+Local statistics use pixel windows and the seven compositions remain experimental.
 
 ## Additional hydrology
+
+Full-grid file computation has a conservative estimate of 512 bytes per cell,
+with a default 1024 MiB budget configured through MORPHODEM_MEMORY_LIMIT_MB.
+A rejected job is not converted to tiled hydrology. Review available RAM before
+raising the value; this is not an exact process RSS bound. Cooperative checkpoints
+allow cancellation during flood filling and routing. Interrupted products have
+separate staging names and do not replace a completed destination.
 
 | Method | Convention |
 | --- | --- |
@@ -55,6 +63,8 @@ equivalence to classical RRIM.
 | flow_length_d8 | Downstream distance to the outlet, in CRS horizontal units |
 | flow_accumulation_mfd | Fractional contributing-cell count, including the cell itself |
 | twi_mfd | TWI using the multiple-flow contributing area |
+| spi_d8 | Log stream power index from D8 specific area and filled-DEM slope |
+| sti_d8 | Dimensionless sediment transport index from the same area and slope, using metres |
 
 Routing uses Priority-Flood depression filling. D8 chooses the steepest
 descending neighbor; MFD weights descending neighbors by slope to power 1.1 and

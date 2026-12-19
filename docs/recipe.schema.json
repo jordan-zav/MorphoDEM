@@ -20,6 +20,21 @@
         "type": "object",
         "required": ["method"],
         "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {"properties": {"method": {"const": "mstp"}}},
+            "then": {"properties": {"parameters": {"properties": {
+              "scales": {
+                "minItems": 3, "maxItems": 3, "default": [5, 11, 21],
+                "items": {"not": {"multipleOf": 2}}
+              }
+            }}}}
+          },
+          {
+            "if": {"properties": {"method": {"enum": ["hand", "stream_order_strahler"]}}},
+            "else": {"properties": {"parameters": {"properties": {"stream_threshold": false}}}}
+          }
+        ],
         "properties": {
           "method": {"enum": [
             "rrim_baseline", "rrim_multiscale", "rrim_anisotropic",
@@ -30,7 +45,11 @@
             "tpi", "tri", "wetness_proxy", "local_relief", "tri_riley",
             "fill_depressions", "flow_accumulation_d8", "twi_d8", "geomorphons",
             "geomorphon_ternary", "flow_direction_d8", "drainage_basins_d8",
-            "flow_length_d8", "flow_accumulation_mfd", "twi_mfd"
+            "flow_length_d8", "flow_accumulation_mfd", "twi_mfd",
+            "curvature_tangential", "curvature_gaussian", "northness", "eastness", "vrm",
+            "dev", "elevation_std", "surface_area_ratio", "openness_difference", "spi_d8", "sti_d8",
+            "local_dominance", "anisotropic_svf", "hillshade_pca", "msrm", "vat",
+            "slrm", "lrm_hesse", "mstp", "hand", "stream_order_strahler"
           ]},
           "role": {"type": "string"},
           "rationale": {"type": "string"},
@@ -44,6 +63,12 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "min_radius": {"type": "integer", "minimum": 1, "default": 10},
+        "max_radius": {"type": "integer", "minimum": 1, "default": 20},
+        "directions": {"type": "integer", "minimum": 2, "default": 16},
+        "altitude_deg": {"type": "number", "exclusiveMinimum": 0, "maximum": 90, "default": 45},
+        "z_factor": {"type": "number", "exclusiveMinimum": 0, "default": 1},
+        "stream_threshold": {"type": "integer", "minimum": 1, "default": 50},
         "window": {"type": "integer", "minimum": 3, "default": 9},
         "scales": {"type": "array", "minItems": 1, "items": {"type": "integer", "minimum": 3}, "default": [5, 15, 45]},
         "azimuth_deg": {"anyOf": [{"type": "number"}, {"type": "string"}, {"type": "array", "items": {"type": "number"}}], "default": 0},

@@ -48,7 +48,7 @@ class RRIMProvider(QgsProcessingProvider):
         return "MorphoDEM"
 
     def longName(self):
-        return "MorphoDEM — Terrain Analysis"
+        return "MorphoDEM"
 
     def icon(self):
         return QIcon(

@@ -3,8 +3,7 @@
 English | [Español](README.es.md)
 
 Start with the [project README](../README.md). QGIS is the primary desktop
-interface; the shared Python core and CLI support automation. Plugin 0.5.1 is
-experimental, with 32 core methods and 43 Processing tools.
+interface; the shared Python core and CLI support automation. Plugin 1.0.0 is a local candidate with 53 shared methods and 64 Processing tools.
 
 ## User documentation
 

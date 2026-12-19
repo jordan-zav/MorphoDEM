@@ -14,6 +14,7 @@ from qgis.core import (
 )
 from qgis.PyQt.QtGui import QIcon
 
+from .relief_parameters import add_relief_parameters, relief_parameters
 from .suite_imports import ensure_suite_importable
 
 
@@ -77,6 +78,7 @@ class MDEMSuiteComputeBatchAlgorithm(QgsProcessingAlgorithm):
         self.addParameter(QgsProcessingParameterString(self.SCRATCH_DIR, "Temporary raster directory (optional)", defaultValue="", optional=True))
         self.addParameter(QgsProcessingParameterNumber(self.FLATNESS, "Geomorphon flatness (degrees)", QgsProcessingParameterNumber.Double, defaultValue=1.0, minValue=0.000001, maxValue=89.999999))
         self.addParameter(QgsProcessingParameterNumber(self.GEOMORPHON_SKIP, "Geomorphon inner steps to skip", QgsProcessingParameterNumber.Integer, defaultValue=0, minValue=0))
+        add_relief_parameters(self)
         self.addParameter(QgsProcessingParameterBoolean(self.SAVE_DEBUG, "Save RRIM++ debug intermediates", defaultValue=False))
 
     def processAlgorithm(self, parameters, context, feedback):
@@ -89,6 +91,7 @@ class MDEMSuiteComputeBatchAlgorithm(QgsProcessingAlgorithm):
         method = _suite_methods()[self.parameterAsEnum(parameters, self.METHOD, context)]
         scales_raw = self.parameterAsString(parameters, self.SCALES, context)
         scales = [int(x.strip()) for x in scales_raw.split(",") if x.strip()]
+        relief = relief_parameters(self, method, parameters, context)
 
         ensure_suite_importable()
         from pymorphodem.api import compute_rrim_batch
@@ -99,9 +102,9 @@ class MDEMSuiteComputeBatchAlgorithm(QgsProcessingAlgorithm):
             method=method,
             pattern=self.parameterAsString(parameters, self.PATTERN, context),
             recursive=self.parameterAsBool(parameters, self.RECURSIVE, context),
-            scales=scales,
+            scales=relief.pop("scales", scales),
             window=self.parameterAsInt(parameters, self.WINDOW, context),
-            azimuth_deg=self.parameterAsDouble(parameters, self.AZIMUTH, context),
+            azimuth_deg=relief.pop("azimuth_deg", self.parameterAsDouble(parameters, self.AZIMUTH, context)),
             directional_weight=self.parameterAsDouble(parameters, self.DIRECTIONAL_WEIGHT, context),
             anisotropy_weight=self.parameterAsDouble(parameters, self.ANISOTROPY_WEIGHT, context),
             roughness_weight=self.parameterAsDouble(parameters, self.ROUGHNESS_WEIGHT, context),
@@ -111,6 +114,7 @@ class MDEMSuiteComputeBatchAlgorithm(QgsProcessingAlgorithm):
             scratch_dir=(self.parameterAsString(parameters, self.SCRATCH_DIR, context) or None),
             flatness_deg=self.parameterAsDouble(parameters, self.FLATNESS, context),
             geomorphon_skip=self.parameterAsInt(parameters, self.GEOMORPHON_SKIP, context),
+            **relief,
         )
 
         feedback.pushInfo(f"Computed files: {len(outputs)}")

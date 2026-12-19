@@ -2,7 +2,17 @@
 
 [English](SCALABILITY.md) | Español
 
-Estado: 26 de octubre de 2026. Catálogo compartido de 32 métodos.
+Dominancia local, ASVF, MSRM y VAT usan bloques con solape. PCA de sombreados requiere toda la cuadrícula y su estimación de memoria crece con el número de direcciones.
+
+Candidato local 1.0.0. Catálogo compartido de 53 métodos.
+
+En 0.5.2 se añade una prevalidación conservadora de memoria para la grilla
+completa: 512 bytes por celda, con 1024 MiB por defecto configurables mediante
+MORPHODEM_MEMORY_LIMIT_MB. La hidrología sigue requiriendo contexto global;
+esta comprobación no la convierte en un algoritmo por bloques ni impone un
+límite exacto a la RAM del proceso. Hay puntos cooperativos de cancelación en
+relleno y enrutamiento. Los productos interrumpidos se guardan como etapas
+separadas y no sustituyen un destino completo anterior.
 
 ## RRIM con normalización global por ventanas
 
@@ -28,18 +38,17 @@ Un tile_size de cero sigue ejecutando el cálculo completo en memoria.
 
 Los intermedios ocupan espacio en disco por cada etapa, que puede ser varias
 veces el tamaño del DEM. Se crean en un directorio único dentro de scratch-dir,
-de la sesión DevResources o del directorio temporal del sistema. Se conservan
+de la sesión local session o del directorio temporal del sistema. Se conservan
 para revisión, sin limpieza automática. pipeline.json registra las etapas,
 rangos de normalización, entradas, salidas, tamaño máximo de lectura y estado.
 Los metadatos finales identifican windowed_global_normalization y enlazan ese
 manifiesto. Un fallo conserva el manifiesto como failed y no se presenta como
 ejecución completa.
 
-La convención científica de RRIM no ha cambiado: píxel unitario en sus
-componentes y composición experimental interna. Procesamiento equivalente por
-ventanas no demuestra equivalencia con el producto RRIM clásico.
+Las composiciones experimentales RRIM usan el espaciado rectangular para los
+gradientes y ventanas en píxeles para los estadísticos focales.
 
-## Cinco métodos hidrológicos adicionales
+## Métodos hidrológicos adicionales
 
 | Método | Producto y convención |
 | --- | --- |
@@ -48,6 +57,8 @@ ventanas no demuestra equivalencia con el producto RRIM clásico.
 | flow_length_d8 | Distancia acumulada aguas abajo hasta la salida, en unidades horizontales del CRS |
 | flow_accumulation_mfd | Número fraccionario de celdas contribuyentes, incluida la propia |
 | twi_mfd | Índice de humedad topográfica con área de flujo múltiple |
+| spi_d8 | Logaritmo de la potencia de corriente D8 sobre el DEM rellenado |
+| sti_d8 | Índice adimensional de transporte de sedimentos D8, con unidades de entrada en metros |
 
 Todas las rutas usan Priority-Flood para rellenar depresiones. En D8 se conserva
 la regla de pendiente máxima. En flujo múltiple se distribuye el aporte entre
@@ -115,9 +126,9 @@ entre el backend Python y el nativo en presencia de ventanas con NoData.
 
 Comandos reproducibles en este entorno:
 
-- DEVRESOURCES_RUN.cmd python scripts/execute_validation_notebook.py --out-dir benchmarks/out/scientific_validation
-- DEVRESOURCES_RUN.cmd python scripts/build_qgis_plugin.py --out-dir dist/qgis
-- DEVRESOURCES_RUN.cmd powershell -NoProfile -ExecutionPolicy Bypass -File scripts/validate_package.ps1
+- python scripts/execute_validation_notebook.py --out-dir benchmarks/out/scientific_validation
+- python scripts/build_qgis_plugin.py --out-dir dist/qgis
+- powershell -NoProfile -ExecutionPolicy Bypass -File scripts/validate_package.ps1
 
 El extra notebooks de pyproject.toml declara las dependencias del ejecutor del
 notebook. Cada ejecución conserva un directorio nuevo con la copia ejecutada,

@@ -11,6 +11,8 @@ from collections.abc import Callable
 from copy import deepcopy
 from pathlib import Path
 
+from core_py.morphodem_core.local_models import DEFAULT_MSTP_SCALES
+from core_py.morphodem_core.rvt import DEFAULT_MSRM_SCALES
 from pymorphodem.api import compute_rrim
 from pymorphodem.methods import METHODS
 from pymorphodem.validation import inspect_dem, sha256_file
@@ -20,6 +22,18 @@ SCHEMA_VERSION = "1.0"
 DEFAULT_PARAMETERS = dict(window=9, scales=[5, 15, 45], azimuth_deg=0., tile_size=0,
                           flatness_deg=1., geomorphon_skip=0, directional_weight=.5,
                           anisotropy_weight=.35, roughness_weight=.25, structural_weight=.15)
+
+
+RELIEF_PARAMETERS = {
+    "local_dominance": dict(min_radius=10, max_radius=20, directions=16),
+    "anisotropic_svf": dict(directions=16, azimuth_deg=315.0),
+    "hillshade_pca": dict(directions=16, altitude_deg=45.0, z_factor=1.0),
+    "msrm": dict(scales=list(DEFAULT_MSRM_SCALES)),
+    "mstp": dict(scales=list(DEFAULT_MSTP_SCALES)),
+    "hand": dict(stream_threshold=50),
+    "stream_order_strahler": dict(stream_threshold=50),
+    "vat": dict(directions=16, azimuth_deg=315.0, altitude_deg=45.0, z_factor=1.0),
+}
 
 
 def _integer(value, name, minimum):
@@ -68,13 +82,15 @@ def normalize_recipe(recipe: dict) -> dict:
         supplied = entry.get("parameters", {})
         if not isinstance(supplied, dict):
             raise ValueError("Product parameters must be an object")
-        unknown = set(supplied) - DEFAULT_PARAMETERS.keys()
+        method = entry["method"]
+        relief_defaults = RELIEF_PARAMETERS.get(method, {})
+        unknown = set(supplied) - DEFAULT_PARAMETERS.keys() - relief_defaults.keys()
         if unknown:
             raise ValueError(f"Unsupported recipe parameters: {sorted(unknown)}")
-        params = deepcopy(DEFAULT_PARAMETERS)
+        params = deepcopy(DEFAULT_PARAMETERS | relief_defaults)
         params.update(deepcopy(supplied))
         if params["scales"] is None:  # Legacy recommendation recipes allowed null.
-            params["scales"] = deepcopy(DEFAULT_PARAMETERS["scales"])
+            params["scales"] = deepcopy(relief_defaults.get("scales", DEFAULT_PARAMETERS["scales"]))
         _integer(params["window"], "window", 3)
         _integer(params["tile_size"], "tile_size", 0)
         _integer(params["geomorphon_skip"], "geomorphon_skip", 0)
@@ -85,7 +101,21 @@ def normalize_recipe(recipe: dict) -> dict:
         for name in ("directional_weight", "anisotropy_weight", "roughness_weight", "structural_weight"):
             _number(params[name], name, 0, 1)
         _number(params["flatness_deg"], "flatness_deg", 0, 90, exclusive=True)
-        method = entry["method"]
+        if "directions" in params:
+            _integer(params["directions"], "directions", 2 if method == "hillshade_pca" else 4)
+        if method == "local_dominance":
+            _integer(params["min_radius"], "min_radius", 1)
+            _integer(params["max_radius"], "max_radius", params["min_radius"])
+        if method in {"hillshade_pca", "vat"}:
+            _number(params["altitude_deg"], "altitude_deg", 0, 90)
+            _number(params["altitude_deg"], "altitude_deg", 0, math.inf, exclusive=True)
+            _number(params["z_factor"], "z_factor", 0, math.inf, exclusive=True)
+        if method in {"msrm", "mstp"} and any(scale % 2 == 0 for scale in params["scales"]):
+            raise ValueError(f"Recipe {method.upper()} scales must be odd")
+        if method == "mstp" and len(params["scales"]) != 3:
+            raise ValueError("Recipe MSTP requires exactly three scales")
+        if "stream_threshold" in params:
+            _integer(params["stream_threshold"], "stream_threshold", 1)
         if method == "rrim_plus" and sum(params[name] for name in (
             "anisotropy_weight", "roughness_weight", "structural_weight"
         )) > 1:
@@ -103,6 +133,8 @@ def normalize_recipe(recipe: dict) -> dict:
             raise ValueError("Recipe azimuth_deg must contain finite angles") from error
         if method == "hillshade" and angles and not 0 <= angles[0] < 360:
             raise ValueError("Recipe hillshade azimuth must be in [0, 360)")
+        if method in {"anisotropic_svf", "vat"} and len(angles) != 1:
+            raise ValueError(f"Recipe {method} requires a single azimuth")
         params["azimuth_deg"] = angles[0] if len(angles) == 1 else angles
         role, rationale = entry.get("role", "unspecified"), entry.get("rationale", "")
         if not isinstance(role, str) or not isinstance(rationale, str):
@@ -186,7 +218,9 @@ def _execute_recipe(recipe, *, dem_path, out_dir, compute, cancelled=None, progr
             if cancelled is not None and cancelled():
                 report["status"] = "cancelled"
                 break
-            produced = compute(dem_path=dem_path, out_path=path, method=entry["method"], **entry["parameters"])
+            from core_py.morphodem_core.execution import execution_scope
+            with execution_scope(cancelled):
+                produced = compute(dem_path=dem_path, out_path=path, method=entry["method"], **entry["parameters"])
             outputs.append(Path(produced))
             records.append(dict(method=entry["method"], role=entry["role"], rationale=entry["rationale"],
                                 parameters=entry["parameters"], output=str(produced),
@@ -197,6 +231,8 @@ def _execute_recipe(recipe, *, dem_path, out_dir, compute, cancelled=None, progr
             report["status"] = "complete"
         if sha256_file(dem_path) != source_info["sha256"]:
             raise RuntimeError("Input DEM changed while the recipe was running; outputs require review")
+    except InterruptedError as error:
+        report.update(status="cancelled", error=str(error))
     except Exception as error:
         report.update(status="failed", error=str(error))
         raise

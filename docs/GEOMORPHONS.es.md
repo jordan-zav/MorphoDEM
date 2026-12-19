@@ -88,7 +88,9 @@ umbrales, salto interior, NoData y equivalencia entre bloques y DEM completo.
 Además de las pruebas de adaptadores con API anfitriona sustituida, se ejecutó
 QGIS 3.44.12 real en Windows con perfil aislado y Qt fuera de pantalla. Se
 comprobaron los algoritmos y una capa categorizada. Sigue pendiente una sesión
-manual completa y la comparación científica independiente.
+manual completa. El 6 de noviembre de 2026, el modo básico anglev1 coincidió con
+GRASS 8.5 en las 114.302 celdas interiores comparadas del DEM público, con radio
+de 4 celdas, salto 0 y umbral de 1 grado. No implica equivalencia de otras opciones.
 
 No se implementan corrección extendida de formas, distancias de relajación del
 umbral, comparación anglev2/anglev2_distance ni métricas geométricas adicionales.

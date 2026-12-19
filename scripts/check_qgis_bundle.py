@@ -1,0 +1,27 @@
+"""Verify ZIP integrity and byte agreement with the current source tree."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import zipfile
+
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument("bundle",type=Path)
+args=parser.parse_args()
+repo=Path(__file__).resolve().parents[1]
+prefix="morphodem_rrim_suite/"
+with zipfile.ZipFile(args.bundle) as archive:
+    assert archive.testzip() is None
+    manifest=json.loads(archive.read(prefix+"bundle_manifest.json"))
+    for item in manifest["files"]:
+        data=archive.read(item["path"])
+        assert hashlib.sha256(data).hexdigest()==item["sha256"],item["path"]
+        relative=item["path"][len(prefix):]
+        if relative.startswith("vendor/"):source=repo/relative[len("vendor/"):]
+        elif relative.startswith("examples/"):source=repo/"examples/automation"/relative[len("examples/"):]
+        elif relative in ("AUTOMATION.md","AUTOMATIZACION.md","recipe.schema.json"):source=repo/"docs"/relative
+        elif relative=="LICENSE":source=repo/relative
+        else:source=repo/"qgis_plugin"/relative
+        assert data==source.read_bytes(),str(source)
+print(json.dumps(dict(status="pass",files=len(manifest["files"]),
+    bundle=str(args.bundle),sha256=hashlib.sha256(args.bundle.read_bytes()).hexdigest()),indent=2))

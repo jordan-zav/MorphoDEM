@@ -24,7 +24,7 @@ class MDEMRecipeAlgorithm(QgsProcessingAlgorithm):
     def shortHelpString(self):
         return ("Run a JSON recipe exported by the panel, CLI or Python API. Legacy formats "
                 "are accepted. Every product uses the original DEM. Existing outputs are "
-                "rejected; choose a fresh folder. Cancellation stops between products. "
+                "rejected; choose a fresh folder. Cancellation uses cooperative computation checkpoints. "
                 "The JSON manifest records hashes, completed products and status.")
 
     def initAlgorithm(self, config=None):

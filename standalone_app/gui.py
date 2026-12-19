@@ -7,7 +7,7 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
-from pymorphodem.methods import METHODS
+from pymorphodem.methods import METHODS, RELIEF_DESCRIPTIONS, RELIEF_LABELS
 from pymorphodem.api import compute_rrim, compute_rrim_batch
 from pymorphodem.benchmark import run_benchmark_batch, run_benchmark_suite
 
@@ -83,9 +83,11 @@ _EXTRA_HELP = {
     "flow_accumulation_d8": "Acumulacion D8 en celdas contribuyentes, incluida la propia.",
     "twi_d8": "Humedad topografica D8 con area contribuyente y pendiente fisica.",
 }
+_EXTRA_HELP.update(RELIEF_DESCRIPTIONS)
 _known_methods = {item["key"] for item in METHOD_DEFS}
 METHOD_DEFS.extend(
-    {"key": key, "name": key.replace("_", " ").title(), "help": _EXTRA_HELP[key]}
+    {"key": key, "name": RELIEF_LABELS.get(key, key.replace("_", " ").title()),
+     "help": _EXTRA_HELP.get(key, "Terrain product from the input DEM.")}
     for key in METHODS if key not in _known_methods
 )
 METHOD_NAME_TO_KEY = {item["name"]: item["key"] for item in METHOD_DEFS}
@@ -150,9 +152,9 @@ class MorphoDEMGUI(tk.Tk):
 
     def _build_common_method_controls(self, parent: ttk.Frame, start_row: int) -> dict[str, tk.Variable]:
         method_var = tk.StringVar(value=METHOD_NAMES[0])
-        scales_var = tk.StringVar(value="5,15,45")
+        scales_var = tk.StringVar()
         window_var = tk.StringVar(value="9")
-        azimuth_var = tk.StringVar(value="45")
+        azimuth_var = tk.StringVar()
         directional_weight_var = tk.StringVar(value="0.6")
         anisotropy_weight_var = tk.StringVar(value="0.3")
         roughness_weight_var = tk.StringVar(value="0.25")
@@ -177,9 +179,9 @@ class MorphoDEMGUI(tk.Tk):
 
         for i, (label, var) in enumerate(
             [
-                ("Scales", scales_var),
+                ("Scales (blank: method default)", scales_var),
                 ("Window", window_var),
-                ("Azimuth", azimuth_var),
+                ("Azimuth (blank: method default)", azimuth_var),
                 ("Directional Weight", directional_weight_var),
                 ("Anisotropy Weight", anisotropy_weight_var),
                 ("Roughness Weight", roughness_weight_var),
@@ -250,13 +252,18 @@ class MorphoDEMGUI(tk.Tk):
         controls = self._build_common_method_controls(frame, 3)
 
         def run_compute() -> None:
+            method = self._selected_method_key(controls["method"].get())
+            scales = controls["scales"].get().strip()
+            azimuth = controls["azimuth"].get().strip()
+            if not azimuth and method not in {"anisotropic_svf", "vat"}:
+                azimuth = "45"
             result = compute_rrim(
                 dem_path=dem_var.get(),
                 out_path=out_var.get(),
-                method=self._selected_method_key(controls["method"].get()),
-                scales=self._parse_scales(controls["scales"].get()),
+                method=method,
+                scales=self._parse_scales(scales) if scales else None,
                 window=int(controls["window"].get()),
-                azimuth_deg=self._parse_azimuth(controls["azimuth"].get()),
+                azimuth_deg=self._parse_azimuth(azimuth) if azimuth else None,
                 directional_weight=float(controls["directional_weight"].get()),
                 anisotropy_weight=float(controls["anisotropy_weight"].get()),
                 roughness_weight=float(controls["roughness_weight"].get()),
@@ -293,15 +300,20 @@ class MorphoDEMGUI(tk.Tk):
         controls = self._build_common_method_controls(frame, 3)
 
         def run_compute_batch() -> None:
+            method = self._selected_method_key(controls["method"].get())
+            scales = controls["scales"].get().strip()
+            azimuth = controls["azimuth"].get().strip()
+            if not azimuth and method not in {"anisotropic_svf", "vat"}:
+                azimuth = "45"
             outputs, manifest = compute_rrim_batch(
                 dem_dir=dem_dir_var.get(),
                 out_dir=out_dir_var.get(),
-                method=self._selected_method_key(controls["method"].get()),
+                method=method,
                 pattern=pattern_var.get(),
                 recursive=recursive_var.get(),
-                scales=self._parse_scales(controls["scales"].get()),
+                scales=self._parse_scales(scales) if scales else None,
                 window=int(controls["window"].get()),
-                azimuth_deg=self._parse_azimuth(controls["azimuth"].get()),
+                azimuth_deg=self._parse_azimuth(azimuth) if azimuth else None,
                 directional_weight=float(controls["directional_weight"].get()),
                 anisotropy_weight=float(controls["anisotropy_weight"].get()),
                 roughness_weight=float(controls["roughness_weight"].get()),

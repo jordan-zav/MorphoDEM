@@ -39,19 +39,18 @@ def test_compute_rrim_batch_with_mocks(tmp_path: Path, monkeypatch):
     dem_dir = tmp_path / "dems"
     out_dir = tmp_path / "out"
     dem_dir.mkdir(parents=True, exist_ok=True)
-    (dem_dir / "a.tif").write_bytes(b"x")
-    (dem_dir / "b.tiff").write_bytes(b"x")
-
     fake_dem = np.arange(100, dtype=np.float32).reshape(10, 10)
-
-    def fake_read_dem(path):
-        return fake_dem, {"driver": "GTiff", "count": 1}
+    import rasterio
+    from rasterio.transform import from_origin
+    for name in ("a.tif", "b.tiff"):
+        with rasterio.open(dem_dir/name,"w",driver="GTiff",height=10,width=10,count=1,
+                           dtype="float32",crs="EPSG:32614",transform=from_origin(0,100,1,1)) as ds:
+            ds.write(fake_dem,1)
 
     def fake_write_raster(path, data, profile):
         Path(path).parent.mkdir(parents=True, exist_ok=True)
         Path(path).write_bytes(b"fake-raster")
 
-    monkeypatch.setattr(api, "read_dem", fake_read_dem)
     monkeypatch.setattr(api, "write_raster", fake_write_raster)
 
     outputs, manifest = api.compute_rrim_batch(

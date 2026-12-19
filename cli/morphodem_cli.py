@@ -24,6 +24,15 @@ def _parse_azimuth(raw: str) -> float | list[float]:
     return parts
 
 
+def add_relief_options(parser):
+    parser.add_argument("--min-radius", type=int, default=10, help="Local Dominance inner radius (pixels)")
+    parser.add_argument("--max-radius", type=int, default=20, help="Local Dominance outer radius (pixels)")
+    parser.add_argument("--stream-threshold", type=int, default=50, help="Minimum D8 contributing cells for HAND and Strahler streams")
+    parser.add_argument("--directions", type=int, default=16, help="Compass directions for Local Dominance, ASVF, PCA and VAT")
+    parser.add_argument("--altitude-deg", type=float, default=45.0, help="Light altitude for hillshade PCA and VAT")
+    parser.add_argument("--z-factor", type=float, default=1.0, help="Hillshade vertical factor for PCA and VAT")
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="pymorphodem", description="MorphoDEM CLI")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -40,8 +49,9 @@ def build_parser() -> argparse.ArgumentParser:
     compute.add_argument("--window", type=int, default=9, help="Window size (odd, >=3)")
     compute.add_argument("--flatness-deg", type=float, default=1.0, help="Geomorphon flatness angle in degrees")
     compute.add_argument("--geomorphon-skip", type=int, default=0, help="Geomorphon inner ray steps to skip")
-    compute.add_argument("--scales", type=str, default="5,15,45", help="Comma-separated multiscale windows")
-    compute.add_argument("--azimuth", type=str, default="0.0", help="Directional azimuth(s) in degrees (single value or comma-separated values)")
+    compute.add_argument("--scales", help="Comma-separated pixel windows (MSRM and MSTP: 5,11,21; multiscale RRIM: 5,15,45)")
+    add_relief_options(compute)
+    compute.add_argument("--azimuth", help="Azimuth(s) in degrees (ASVF and VAT default to 315)")
     compute.add_argument("--directional-weight", type=float, default=0.5, help="Anisotropic directional weight")
     compute.add_argument("--anisotropy-weight", type=float, default=0.35, help="RRIM++ anisotropy weight")
     compute.add_argument("--roughness-weight", type=float, default=0.25, help="RRIM++ roughness weight")
@@ -64,8 +74,9 @@ def build_parser() -> argparse.ArgumentParser:
     compute_batch.add_argument("--window", type=int, default=9, help="Window size (odd, >=3)")
     compute_batch.add_argument("--flatness-deg", type=float, default=1.0, help="Geomorphon flatness angle in degrees")
     compute_batch.add_argument("--geomorphon-skip", type=int, default=0, help="Geomorphon inner ray steps to skip")
-    compute_batch.add_argument("--scales", type=str, default="5,15,45", help="Comma-separated multiscale windows")
-    compute_batch.add_argument("--azimuth", type=str, default="0.0", help="Directional azimuth(s) in degrees (single value or comma-separated values)")
+    compute_batch.add_argument("--scales", help="Comma-separated pixel windows (MSRM and MSTP: 5,11,21; multiscale RRIM: 5,15,45)")
+    add_relief_options(compute_batch)
+    compute_batch.add_argument("--azimuth", help="Azimuth(s) in degrees (ASVF and VAT default to 315)")
     compute_batch.add_argument("--directional-weight", type=float, default=0.5, help="Anisotropic directional weight")
     compute_batch.add_argument("--anisotropy-weight", type=float, default=0.35, help="RRIM++ anisotropy weight")
     compute_batch.add_argument("--roughness-weight", type=float, default=0.25, help="RRIM++ roughness weight")
@@ -135,8 +146,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.command == "compute":
-        scales = _parse_scales(args.scales)
-        azimuth_val = _parse_azimuth(args.azimuth)
+        scales = None if args.scales is None else _parse_scales(args.scales)
+        azimuth_val = None if args.azimuth is None else _parse_azimuth(args.azimuth)
         out = compute_rrim(
             dem_path=args.dem,
             out_path=args.out,
@@ -152,6 +163,12 @@ def main(argv: list[str] | None = None) -> int:
             scratch_dir=args.scratch_dir,
             flatness_deg=args.flatness_deg,
             geomorphon_skip=args.geomorphon_skip,
+            min_radius=args.min_radius,
+            max_radius=args.max_radius,
+            directions=args.directions,
+            stream_threshold=args.stream_threshold,
+            altitude_deg=args.altitude_deg,
+            z_factor=args.z_factor,
             tile_size=args.tile_size,
         )
         print(f"Generated: {out}")
@@ -159,8 +176,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "compute-batch":
-        scales = _parse_scales(args.scales)
-        azimuth_val = _parse_azimuth(args.azimuth)
+        scales = None if args.scales is None else _parse_scales(args.scales)
+        azimuth_val = None if args.azimuth is None else _parse_azimuth(args.azimuth)
         outputs, manifest = compute_rrim_batch(
             dem_dir=args.dem_dir,
             out_dir=args.out_dir,
@@ -178,6 +195,12 @@ def main(argv: list[str] | None = None) -> int:
             scratch_dir=args.scratch_dir,
             flatness_deg=args.flatness_deg,
             geomorphon_skip=args.geomorphon_skip,
+            min_radius=args.min_radius,
+            max_radius=args.max_radius,
+            directions=args.directions,
+            stream_threshold=args.stream_threshold,
+            altitude_deg=args.altitude_deg,
+            z_factor=args.z_factor,
             tile_size=args.tile_size,
         )
         print(f"Computed files: {len(outputs)}")

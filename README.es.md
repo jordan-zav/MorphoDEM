@@ -1,23 +1,25 @@
 # MorphoDEM
 
+<img src="docs/images/morphodem_logo.png" alt="Logotipo de MorphoDEM" width="96">
+
 **Análisis del terreno y visualización multiescala del relieve en QGIS.**
 
 [English](README.md) | Español
 
-MorphoDEM es un complemento experimental de QGIS para explorar modelos digitales
+MorphoDEM, anteriormente MorphoDEM, es un complemento de QGIS para explorar modelos digitales
 de elevación (DEM). Selecciona una capa del proyecto, prepara productos del
 terreno, guarda una receta y añade los resultados al mapa. Un mismo núcleo Python
 alimenta el panel, Processing, la API y la automatización por terminal.
 
-**Complemento 0.5.1 · Núcleo 0.1.0 · GPL-3.0-or-later**
+**Complemento QGIS 1.0.0, candidato local · Núcleo 0.1.0 · GPL-3.0-or-later**
 
-![Panel de MorphoDEM con un DEM sintético](docs/images/qgis_workbench_0.5.0.png)
+![Panel histórico de MorphoDEM 0.5.0 con un DEM sintético](docs/images/qgis_workbench_0.5.0.png)
 
 ## Instalación
 
 Instala el ZIP de MorphoDEM mediante **Complementos → Administrar e instalar
 complementos → Instalar a partir de ZIP** en QGIS. Actívalo y abre **Ráster →
-MorphoDEM → MorphoDEM Terrain Workbench** o su botón de barra de herramientas.
+MorphoDEM → MorphoDEM** o su botón de barra de herramientas.
 
 Si tienes las fuentes en lugar de un ZIP, genera uno desde la raíz del
 repositorio con Python 3.10 o posterior:
@@ -36,7 +38,7 @@ que ya estuviera cargada.
 
 El rango declarado es **QGIS 3.28–3.x**. La integración se ha comprobado en
 **QGIS 3.44.12, Windows y Python 3.12**. Faltan ensayos en otras plataformas y
-versiones. El complemento aún no se ha enviado al repositorio oficial de QGIS.
+versiones. El candidato 1.0.0 está pendiente de revisión manual y publicación.
 
 ## Empezar con un DEM
 
@@ -51,23 +53,28 @@ versiones. El complemento aún no se ha enviado al repositorio oficial de QGIS.
 
 Cada ejecución del panel crea una carpeta con GeoTIFF, metadatos y manifiestos
 JSON. Los productos completados se conservan ante fallo o cancelación. Esta se
-comprueba entre productos: el cálculo actual termina primero.
+usa puntos cooperativos en bloques, direcciones y recorridos hidrológicos.
+Los productos interrumpidos se guardan aparte y no sustituyen un destino completo anterior.
 
 ## Herramientas
 
 | Familia | Productos incluidos |
 | --- | --- |
 | Visualización del relieve | Generador y compositor RGB de RRIM clásico; siete variantes RRIM experimentales |
-| Iluminación y apertura | Sombreado clásico y multidireccional, aperturas positiva/negativa y sky-view factor |
-| Derivadas del terreno | Pendiente, aspecto y curvaturas de perfil, plana y media |
-| Contexto local | TPI, relieve local, TRI de Riley y proxy de humedad |
+| Microrrelieve (NumPy) | Dominancia local, factor de visión del cielo anisotrópico, PCA de sombreados, modelo de relieve multiescala y visualización para topografía arqueológica |
+| Iluminación y apertura | Sombreado clásico y multidireccional, aperturas positiva y negativa, diferencia de aperturas y factor de visión del cielo |
+| Derivadas del terreno | Pendiente, aspecto, norte y este del aspecto, razón de área superficial y curvaturas de perfil, plana, media, tangencial y gaussiana |
+| Contexto local | TPI, DEV, desviación estándar de elevación, VRM, relieve local, TRI de Riley y proxy de humedad |
 | Formas del terreno | Diez geomorphons por líneas de visión, patrones canónicos y un modelo simplificado heredado separado |
-| Hidrología adicional | Relleno, acumulación y TWI D8/MFD, dirección, cuencas por salida y longitud D8 |
+| Hidrología adicional | Relleno, acumulación y TWI D8/MFD, dirección, cuencas por salida, longitud, SPI y STI D8 |
 
-Processing ofrece **43 herramientas**: los 32 métodos compartidos como algoritmos
+El cat?logo incluye SLRM gaussiano, LRM de Hesse con interpolaci?n local en
+cruces por cero, MSTP de tres escalas con signo, HAND y orden de Strahler D8.
+
+Processing ofrece **64 herramientas**, incluidos los 53 métodos compartidos como algoritmos
 individuales y 11 herramientas de suite, bloques, RRIM clásico, benchmarks y
 recetas. Funcionan en lotes y Model Designer. Se conservan los identificadores
-previos. La orientación principal es geomorfometría y visualización del relieve.
+previos y los índices de los primeros 43 métodos.
 
 ## Automatizar el mismo flujo
 
@@ -78,9 +85,9 @@ Por ejemplo, en la consola Python de QGIS con MorphoDEM activado:
     import processing
 
     result = processing.run("morphodem_rrim_suite:run_recipe", {
-        "INPUT_DEM": "D:/datos/dem.tif",
-        "RECIPE": "D:/recetas/terreno.json",
-        "OUT_DIR": "D:/resultados/corrida_001",
+        "INPUT_DEM": "/ruta/al/dem.tif",
+        "RECIPE": "/ruta/a/terreno.json",
+        "OUT_DIR": "/ruta/a/resultados/corrida_001",
     })
 
 Usa una carpeta nueva por ejecución. La [guía de automatización](docs/AUTOMATIZACION.md)
@@ -94,17 +101,23 @@ explica Python, CLI, formatos anteriores, cancelación, manifiestos y ejemplos.
   normalización global e intermedios conservados. La hidrología todavía carga
   el DEM completo, incluso si se pide un tamaño de bloque.
 - Las siete variantes RRIM del núcleo son composiciones experimentales con
-  convención heredada de píxel unitario. No está validada su equivalencia con
-  RRIM clásico; el generador y compositor clásicos son herramientas separadas.
+  gradientes que usan el espaciado del DEM y ventanas en píxeles para los estadísticos
+  focales. El generador y el compositor clásicos son herramientas separadas.
+- Las curvaturas de perfil, plana y media devuelven cero en celdas válidas casi planas.
+  NoData detiene los rayos de apertura y visión del cielo. STI exige metros.
 - Geomorphons implementa la comparación básica documentada, no todas las
-  opciones de GRASS. Faltan comparaciones ejecutables independientes y de campo.
+  opciones de GRASS. El modo básico se comparó con GRASS 8.5 sobre un DEM público;
+  esa comprobación no demuestra exactitud de campo ni equivalencia de todas las opciones.
 
-La última suite del checkout pasó **162 pruebas**, con **9 pruebas Rust omitidas**
+La suite y las regresiones se registran en [Estado](docs/STATUS.md), con **9 pruebas Rust opcionales omitidas**
 por falta de la extensión en ese árbol. QGIS real se comprobó con un perfil
-aislado y Qt fuera de pantalla, incluidas las 43 herramientas y recetas comunes.
-Son controles sintéticos y de integración, no validación de campo. Consulta el
-[estado y problemas conocidos](docs/STATUS.md), incluido el diagnóstico del
-exportador RGB heredado y los ensayos manuales y de plataformas pendientes.
+aislado y Qt fuera de pantalla. El smoke sintético de 1.0.0 cubre las 64 herramientas
+y recetas comunes. Los ensayos previos usaron un DEM público y comparaciones
+independientes con GDAL y GRASS.
+RRIM clásico conserva la grilla y escribe RGB con máscara directamente, sin
+renderizar un PNG mediante layout. Estos controles no equivalen a validación de campo.
+
+Hillshade PCA requiere el DEM completo. Las otras cuatro visualizaciones de microrrelieve admiten bloques con solape.
 
 ## Documentación y desarrollo
 

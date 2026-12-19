@@ -16,16 +16,19 @@ def raster_cell_size(profile: dict[str, Any], *, method: str) -> tuple[float, fl
     if transform.b != 0 or transform.d != 0 or transform.a <= 0 or transform.e >= 0:
         raise ValueError("DEM must use a north-up, unrotated grid; reproject it first")
     crs = profile.get("crs")
-    physical = method in {
+    physical = method.startswith(("rrim_", "curvature_")) or method in {
         "slope", "aspect", "hillshade", "multidirectional_hillshade",
         "positive_openness", "negative_openness", "sky_view_factor",
-        "curvature_profile", "curvature_plan", "curvature_mean", "wetness_proxy",
-        "flow_accumulation_d8", "twi_d8",
+        "openness_difference", "wetness_proxy", "northness", "eastness", "vrm", "surface_area_ratio",
+        "flow_accumulation_d8", "twi_d8", "spi_d8", "sti_d8", "hand", "stream_order_strahler",
         "geomorphons", "geomorphon_ternary",
+        "local_dominance", "anisotropic_svf", "hillshade_pca", "vat",
         "flow_direction_d8", "drainage_basins_d8", "flow_length_d8", "flow_accumulation_mfd", "twi_mfd",
     }
     if physical and (crs is None or not crs.is_projected):
         raise ValueError("This method requires a projected CRS with matching horizontal/vertical units")
+    if method == "sti_d8" and not np.isclose(crs.linear_units_factor[1], 1.0):
+        raise ValueError("STI requires a projected CRS and elevations in metres")
     return (abs(float(transform.e)), abs(float(transform.a)))
 
 

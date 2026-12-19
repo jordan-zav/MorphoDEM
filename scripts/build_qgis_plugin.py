@@ -57,7 +57,7 @@ def build_plugin(repo_root: Path, out_dir: Path) -> Path:
             "Uses NumPy and GDAL supplied by QGIS; Rasterio is optional.\n"
             "This archive does not install or change interpreter dependencies.\n"
             "Restart QGIS after installation if an older MorphoDEM version was loaded.\n"
-            "Open Raster > MorphoDEM > MorphoDEM Terrain Workbench, or the Processing toolbox.\n"
+            "Open Raster > MorphoDEM > MorphoDEM, or the Processing toolbox.\n"
             "See README.md for validation scope and scientific limitations.\n"
         ))
     return target

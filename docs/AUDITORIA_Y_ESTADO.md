@@ -1,6 +1,42 @@
 ﻿# Auditoría y estado de MorphoDEM
 
-## Estado vigente: recetas comunes y automatización, 0.5.1, 26/10/2026
+## Candidato local 1.0.0, 19/12/2026
+
+El ZIP local de MorphoDEM 1.0.0, anteriormente MorphoDEM, presenta 53 métodos y
+64 herramientas de Processing con el [icono actualizado](images/morphodem_logo.png).
+Conserva el orden de los 48 métodos previos y agrega al final SLRM, LRM de
+Hesse, MSTP, HAND y orden de Strahler, implementados en NumPy. Las curvaturas
+usan derivadas 3×3, los rayos de apertura se detienen ante NoData y los gradientes
+RRIM usan el espaciado de celdas rectangulares. La plataforma ensayada
+es QGIS 3.44.12 en Windows. El rango declarado en los metadatos abarca 3.28–3.99.
+Las siete variantes RRIM siguen siendo experimentales y la hidrología global
+conserva los límites de memoria documentados. La revisión manual y la publicación
+quedan pendientes. [Límites de hidrología](ESCALABILIDAD_Y_HIDROLOGIA.md).
+
+El smoke de 1.0.0 registró 64 herramientas únicas y comparó los 53 métodos
+con el núcleo NumPy en una cuadrícula rectangular con NoData. La suite obtuvo
+221 pruebas aprobadas y 9 omitidas por la extensión Rust opcional.
+
+Sobre un recorte de Copernicus GLO-30 de 500 × 500 celdas (WGS 84 / UTM
+19S, 30 m) se ejecutaron los 53 métodos y el RRIM clásico con composición RGB.
+En ese recorte y en la llanura de pysheds, las dos salidas de pendiente del
+RRIM clásico conservaron todos los NoData del DEM. La curvatura en planta fue
+0 m⁻¹ en las 122 y 3918 vecindades 3×3 válidas con gradiente cuadrático menor
+que 1e−6, respectivamente. Las vecindades interiores incompletas conservaron
+NoData. El alcance de estos ensayos se limita a las copias derivadas y a los
+parámetros ensayados.
+
+La evaluación de preparación del 6 de noviembre utilizó el ZIP 0.5.2.
+[Evaluación 1.0](EVALUACION_1_0_20261106.md).
+
+## Histórico del portado 0.5.2, 06/11/2026
+
+El cierre técnico se documentó en [Portado QGIS 0.5.2](PORTADO_QGIS_0_5_2.md).
+Incluye conservación de grilla en RRIM clásico, RGB directo con máscara, DEM
+público, comparación independiente GDAL/GRASS, memoria y cancelación cooperativa.
+Las secciones siguientes se conservan como evidencia histórica.
+
+## Histórico: recetas comunes y automatización, 0.5.1, 26/10/2026
 
 pymorphodem/recipes.py centraliza creación, carga, normalización, guardado y
 ejecución de recetas. El formato nuevo es morphodem-recipe 1.0. Se leen también
@@ -34,7 +70,7 @@ Paquete vigente:
 SHA-256: 28F4C727079CBB857BDD695F13B710770DB0486AC575AE065523DEA10BE753DD.
 Guía de usuarios: [automatización](AUTOMATIZACION.md).
 Evidencias:
-D:/DevResources/Sessions/MorphoDEM-48c27cf33a/20261026_192619_aaf1e29c23de432584f4ed998c203377/qgis_runtime.
+<local-session-artifacts>
 
 No hubo commit, push ni publicación oficial en esta ampliación. Los límites
 científicos, la prueba manual pendiente y el diagnóstico PNG del compositor
@@ -86,7 +122,7 @@ Paquete comprobado:
 [ZIP QGIS 0.5.0](../dist/qgis/morphodem_rrim_suite_0.5.0_20261027T001047708157Z.zip).
 SHA-256: A764D2BF18B0642F384A3698C6F68EA01C51B2E8B28FD81B38CAB08B502AEAE2.
 Prueba reproducible: scripts/validate_qgis_runtime.py. Evidencias en la sesión
-D:/DevResources/Sessions/MorphoDEM-48c27cf33a/20261026_191046_527b4238c2a34c8ba63fc800b203ede4/qgis_runtime.
+<local-session-artifacts>
 
 Siguen pendientes sesiones manuales completas, otras plataformas/versiones de
 QGIS y validación científica con DEM reales y referencias independientes.
@@ -162,9 +198,9 @@ unidades; no se deducen ni convierten automáticamente las unidades verticales.
 Las ventanas y escalas siguen expresándose en píxeles, no en metros.
 
 RRIM sigue siendo la composición experimental interna basada en rango local y
-pendiente normalizada. Conserva la convención histórica de píxel unitario en sus
-componentes, registrada como legacy_unit_pixel. No se presenta como reproducción
-validada del RRIM clásico ni del producto de Asia Air Survey.
+pendiente normalizada. En 1.0.0, los gradientes de las variantes experimentales
+usan el espaciado de la grilla y los metadatos registran physical_cell_size. La
+comparación con RRIM clásico y el producto de Asia Air Survey queda pendiente.
 
 D8 rellena depresiones antes de enrutar. Los bordes del ráster y de los huecos
 NoData son límites de drenaje abiertos. Los empates entre pendientes positivas
@@ -197,7 +233,7 @@ Resultado de la primera revisión (antes de añadir geomorphons LOS):
 - Revisión de diferencias: sin errores de espacios mediante git diff --check.
 
 Entorno comprobado: Windows, CPython 3.11. Wheel final conservado en
-D:/DevResources/Sessions/MorphoDEM-48c27cf33a/20261025_214013_2c45dc23988d4f5797193010686be60e/wheels/morphodem-0.1.0-cp311-cp311-win_amd64.whl.
+<local-session-artifacts>
 
 Las pruebas cubren planos con solución conocida, orientación cardinal, altura
 solar, TRI analítico, depresión cerrada, conservación del flujo, planos D8,
@@ -250,7 +286,7 @@ cinco adaptadores Processing con I/O real y API QGIS sustituida.
 La sintaxis de todos los paquetes y del plugin también pasa compileall.
 
 Wheel de esta ampliación:
-D:/DevResources/Sessions/MorphoDEM-48c27cf33a/20261025_222553_744a2cc8befe459a82b5ca81443e1e27/wheels/morphodem-0.1.0-cp311-cp311-win_amd64.whl.
+<local-session-artifacts>
 
 Consulte GEOMORPHONS.md para la regla anglev1, sus empates en perfiles planos,
 la política de NoData y las opciones que aún no se implementan. La comparación
@@ -281,7 +317,7 @@ Los cambios se conservan locales; no se ha creado commit ni publicado una versi�
 Paquete wheel compilado e instalado fuera del checkout: 154 pruebas correctas,
 cero omitidas. Los resultados corresponden a Windows y CPython 3.11.
 Wheel:
-D:/DevResources/Sessions/MorphoDEM-48c27cf33a/20261026_100045_0d88b7074cbd466994d4c506e5e829dd/wheels/morphodem-0.1.0-cp311-cp311-win_amd64.whl.
+<local-session-artifacts>
 
 Consulte ESCALABILIDAD_Y_HIDROLOGIA.md para uso, memoria, espacio de disco y
 límites de los nuevos algoritmos. No se ejecutó commit/push ni otro apagado.

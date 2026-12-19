@@ -24,7 +24,7 @@ class MorphoDEMRRIMPlugin:
         self.initProcessing()
         if self.iface is None or self.actions:
             return
-        action = QAction(QIcon(str(Path(__file__).with_name("icon.png"))), "MorphoDEM Terrain Workbench", self.iface.mainWindow())
+        action = QAction(QIcon(str(Path(__file__).with_name("icon.png"))), "MorphoDEM", self.iface.mainWindow())
         action.triggered.connect(self.show_workbench)
         self.iface.addPluginToRasterMenu("MorphoDEM", action)
         self.iface.addToolBarIcon(action)
@@ -54,7 +54,12 @@ class MorphoDEMRRIMPlugin:
         if self.dock is not None:
             self.dock.cancel_run()
             if self.dock.task is not None:
-                self.dock.task.progressChanged.disconnect()
+                # A cancelled worker can outlive the dock during plugin unload.
+                self.dock.task.receiver = lambda: None
+                try:
+                    self.dock.task.progressChanged.disconnect()
+                except TypeError:
+                    pass
             self.iface.removeDockWidget(self.dock)
             self.dock.deleteLater()
             self.dock = None

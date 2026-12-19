@@ -49,7 +49,7 @@ To build a release wheel explicitly:
 
 Validate an installed wheel outside the checkout so imports cannot accidentally
 resolve to source. The Windows helper scripts/validate_package.ps1 performs
-that workflow on the managed DevResources workstation. It requires the local
+that workflow on the managed local session workstation. It requires the local
 launcher and is not a portable prerequisite for plugin users.
 
 ## Checks
@@ -62,15 +62,15 @@ launcher and is not a portable prerequisite for plugin users.
 | Real QGIS runtime | scripts/validate_qgis_runtime.py with QGIS's own Python launcher |
 | Synthetic science notebook | scripts/execute_validation_notebook.py --out-dir benchmarks/out/scientific_validation |
 
-The real-host script requires a fresh DEVRESOURCES_SESSION directory. It builds
+The real-host script requires a fresh MORPHODEM_SESSION_DIR directory. It builds
 and extracts a ZIP into that session, uses an isolated QGIS profile and offscreen
 Qt, and leaves artifacts and a report. It does not activate a plugin in the
 normal user profile. On the configured Windows workstation, run it through:
 
-    .\DEVRESOURCES_RUN.cmd "C:\Program Files\QGIS 3.44.12\bin\python-qgis-ltr.bat" scripts\validate_qgis_runtime.py
+    "<path-to-python-qgis-ltr.bat>" scripts\validate_qgis_runtime.py
 
 Use the installed QGIS launcher's actual path on other machines. On managed
-workstations, use DEVRESOURCES_RUN.cmd for development commands to preserve
+workstations, use for development commands to preserve
 workspace locks, unique temporary directories and build-slot coordination.
 
 ## Maintenance rules

@@ -35,7 +35,7 @@ def test_local_tiles_equal_whole_raster_including_edges_and_nodata(tmp_path, met
     assert np.isnan(actual[8, 9])
 
 
-@pytest.mark.parametrize("method", ["flow_accumulation_d8"])
+@pytest.mark.parametrize("method", ["flow_accumulation_d8", "spi_d8", "sti_d8"])
 def test_global_tiles_use_explicit_equivalent_fallback(tmp_path, method):
     source, full, tiled = (tmp_path / n for n in ("dem.tif", "full.tif", "tile.tif"))
     make_dem(source, np.random.default_rng(3).normal(size=(13, 15)))

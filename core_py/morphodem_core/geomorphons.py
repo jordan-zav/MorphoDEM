@@ -12,6 +12,7 @@ from functools import lru_cache
 import math
 
 import numpy as np
+from .execution import checkpoint
 
 DIRECTIONS = ((-1, 0), (-1, 1), (0, 1), (1, 1),
               (1, 0), (1, -1), (0, -1), (-1, -1))
@@ -88,6 +89,7 @@ def geomorphon_components(
     threshold = math.radians(flatness_deg)
     center_valid = np.isfinite(values)
     for direction, (dr, dc) in enumerate(DIRECTIONS):
+        checkpoint()
         alive = center_valid.copy()
         highest = np.full(values.shape, -np.inf)
         lowest = np.full(values.shape, np.inf)

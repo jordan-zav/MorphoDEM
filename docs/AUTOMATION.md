@@ -54,9 +54,9 @@ In the QGIS Python console with MorphoDEM enabled:
     import processing
 
     result = processing.run("morphodem_rrim_suite:run_recipe", {
-        "INPUT_DEM": "D:/data/dem.tif",
-        "RECIPE": "D:/recipes/terrain.json",
-        "OUT_DIR": "D:/results/run_001",
+        "INPUT_DEM": "/path/to/dem.tif",
+        "RECIPE": "/path/to/terrain.json",
+        "OUT_DIR": "/path/to/results/run_001",
     })
     print(result["MANIFEST"])
 
@@ -106,7 +106,8 @@ arguments without installing a command entry point.
 
 execute_recipe accepts progress, a callable receiving a percentage, and
 cancelled, a callable returning a boolean. Cancellation is checked between
-products, not inside a running kernel. A cancelled run returns completed outputs
+products and at cooperative tile, direction and hydrology checkpoints. A native
+operation may complete before responding. A cancelled run returns completed outputs
 and a manifest marked cancelled; inspect that status before declaring success.
 
 The API function recommend still returns its historical recommendation structure.
@@ -133,6 +134,18 @@ Set parameters explicitly when comparing a direct Processing call with a recipe.
 Every frontend uses the same numerical engine, but initial UI defaults are not
 identical. The run_recipe tool reads the recipe's values.
 
+### RVT-inspired relief parameters
+
+Use min_radius and max_radius (10 and 20 pixels by default) for Local Dominance.
+Set directions for Local Dominance, ASVF, Hillshade PCA and VAT (16 by default).
+ASVF and VAT use window // 2 as search radius and default to azimuth_deg=315.
+PCA and VAT accept altitude_deg=45 and z_factor=1. MSRM uses odd scales
+(default [5, 11, 21]) and preserves elevation units. PCA needs the whole DEM.
+
+The compute and compute-batch CLI commands accept --min-radius, --max-radius,
+--directions, --altitude-deg and --z-factor. Use --azimuth for ASVF/VAT and
+--scales for MSRM. See docs/USER_GUIDE.md in the source checkout for formula details.
+
 ## Files, failures and concurrent jobs
 
 Core products create GeoTIFFs and metadata sidecars. recipe_run_manifest.json
@@ -156,7 +169,7 @@ has the same policy.
 
 The reader accepts portable morphodem-recipe 1.0, morphodem-workbench version 1
 and recommendation schema_version 1.0. New files use the portable format;
-unsupported versions are rejected. Processing currently exposes 43 tools.
+unsupported versions are rejected. Processing exposes 64 tools, including the 53 shared catalogue methods.
 
 Automation does not change method limits. RRIM variants remain experimental,
 geomorphons implements the documented basic rule, and hydrology needs full-grid
