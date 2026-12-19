@@ -9,7 +9,7 @@ parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument("bundle",type=Path)
 args=parser.parse_args()
 repo=Path(__file__).resolve().parents[1]
-prefix="morphodem_rrim_suite/"
+prefix="morphodem/"
 with zipfile.ZipFile(args.bundle) as archive:
     assert archive.testzip() is None
     manifest=json.loads(archive.read(prefix+"bundle_manifest.json"))

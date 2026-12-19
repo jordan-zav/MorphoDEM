@@ -17,7 +17,7 @@ def build_plugin(repo_root: Path, out_dir: Path) -> Path:
                 repo / "core_py" / "morphodem_core" / "rrim.py"]
     if not all(path.is_file() for path in required):
         raise ValueError("Incomplete MorphoDEM repository")
-    package = "morphodem_rrim_suite"
+    package = "morphodem"
     files = []
     for folder, archive_root, extensions in (
         (repo / "qgis_plugin", package, {".py", ".png", ".svg", ".txt", ".md", ".ui", ".qrc"}),
@@ -42,7 +42,7 @@ def build_plugin(repo_root: Path, out_dir: Path) -> Path:
     metadata = configparser.ConfigParser()
     metadata.read(repo / "qgis_plugin/metadata.txt", encoding="utf-8")
     version = metadata["general"]["version"]
-    target = out_dir / f"morphodem_rrim_suite_{version}_{timestamp}.zip"
+    target = out_dir / f"morphodem_{version}_{timestamp}.zip"
     manifest = {"built_at_utc": timestamp, "backend": "python",
                 "runtime_dependencies": ["numpy>=1.24", "GDAL (provided by QGIS)"], "files": []}
     with zipfile.ZipFile(target, "x", compression=zipfile.ZIP_DEFLATED) as archive:
