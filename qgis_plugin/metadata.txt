@@ -2,12 +2,14 @@
 name=MorphoDEM
 qgisMinimumVersion=3.28
 qgisMaximumVersion=3.99
-description=MorphoDEM terrain workbench with 53 DEM methods and 64 Processing tools
-about=Dockable DEM product workbench with background processing, reusable recipes, styled landforms, 53 terrain methods and 64 Processing tools.
-    Includes a near-flat plan curvature safeguard and preserves source NoData in classic RRIM slope and normalized slope.
-    Includes SLRM, Hesse LRM, MSTP, HAND and Strahler stream order in pure NumPy. QGIS supplies NumPy and GDAL.
-    Local 1.0.0 release candidate tested on QGIS 3.44.12 on Windows. The declared 3.28–3.99 range is broader than the tested platform.
-    Seven RRIM variants remain experimental. Global hydrology retains the documented full-grid memory limits.
+description=Relief, micro-relief and geomorphometry workbench for QGIS (53 methods, 64 Processing tools, zero extra dependencies)
+about=MorphoDEM is a QGIS terrain and micro-relief workbench with 53 methods and 64 Processing algorithms running on plain NumPy and the GDAL supplied by QGIS — no Numba, no external binaries, nothing extra to install.
+    Supersedes QGIS-RRIM (now deprecated), which is integrated inside MorphoDEM with direct block-wise classic RRIM RGB generation.
+    Micro-relief visualization (RVT-inspired, pure NumPy): Local Dominance, Sky-View Factor (SVF), Anisotropic SVF, Hillshade PCA, Gaussian SLRM, Hesse LRM, MSRM, MSTP, VAT and Positive/Negative Openness.
+    Geomorphometry and landforms: Slope, Aspect, Northness/Eastness, Curvatures (Profile, Plan, Mean, Tangential, Gaussian), TPI, DEV, TRI, Riley TRI, VRM, Elevation Std, Local Relief, Surface Area Ratio and Geomorphons.
+    Basic morphological hydrology support: Priority-Flood depression filling, D8/MFD flow accumulation, TWI, SPI, STI, HAND and Strahler stream order.
+    Reproducible workflows: Dockable workbench with background tasks and reusable JSON recipes shared across QGIS, Python API and CLI (headless-ready for non-QGIS pipelines).
+    Tested platform: QGIS 3.44.12 on Windows (declared range 3.28-3.99 is broader than tested). Seven legacy RRIM variants remain experimental visual composites. Global hydrology tools keep documented full-grid memory limits.
 changelog=1.0.1
     - Replaced embedded SHA-256 hex strings in bundle_manifest.json with file sizes to clear QGIS Plugin Repository detect-secrets false positives. No numerical or UI changes.
     1.0.0
