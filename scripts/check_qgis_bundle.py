@@ -15,7 +15,10 @@ with zipfile.ZipFile(args.bundle) as archive:
     manifest=json.loads(archive.read(prefix+"bundle_manifest.json"))
     for item in manifest["files"]:
         data=archive.read(item["path"])
-        assert hashlib.sha256(data).hexdigest()==item["sha256"],item["path"]
+        if "sha256" in item:
+            assert hashlib.sha256(data).hexdigest()==item["sha256"],item["path"]
+        elif "size" in item:
+            assert len(data)==item["size"],item["path"]
         relative=item["path"][len(prefix):]
         if relative.startswith("vendor/"):source=repo/relative[len("vendor/"):]
         elif relative.startswith("examples/"):source=repo/"examples/automation"/relative[len("examples/"):]

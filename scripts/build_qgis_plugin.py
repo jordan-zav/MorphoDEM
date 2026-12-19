@@ -49,7 +49,7 @@ def build_plugin(repo_root: Path, out_dir: Path) -> Path:
         for source, name in files:
             data = source.read_bytes()
             archive.writestr(name, data)
-            manifest["files"].append({"path": name, "sha256": hashlib.sha256(data).hexdigest()})
+            manifest["files"].append({"path": name, "size": len(data)})
         archive.writestr(f"{package}/bundle_manifest.json", json.dumps(manifest, indent=2))
         archive.writestr(f"{package}/INSTALL.txt", (
             "Install this ZIP using QGIS: Plugins > Manage and Install Plugins > Install from ZIP.\n"

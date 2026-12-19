@@ -8,7 +8,9 @@ about=Dockable DEM product workbench with background processing, reusable recipe
     Includes SLRM, Hesse LRM, MSTP, HAND and Strahler stream order in pure NumPy. QGIS supplies NumPy and GDAL.
     Local 1.0.0 release candidate tested on QGIS 3.44.12 on Windows. The declared 3.28–3.99 range is broader than the tested platform.
     Seven RRIM variants remain experimental. Global hydrology retains the documented full-grid memory limits.
-changelog=1.0.0 (local release candidate)
+changelog=1.0.1
+    - Replaced embedded SHA-256 hex strings in bundle_manifest.json with file sizes to clear QGIS Plugin Repository detect-secrets false positives. No numerical or UI changes.
+    1.0.0
     - Renamed MorphoDEM to MorphoDEM and updated the icon and bilingual documentation.
     - 53 methods and 64 Processing tools. Added Local Dominance, Anisotropic Sky-View Factor, Hillshade PCA, MSRM and VAT, plus SLRM, Hesse LRM, MSTP, HAND and Strahler stream order in pure NumPy.
     - Set plan curvature to zero below squared gradient 1e-6 and restored the source NoData mask in classic RRIM slope outputs.
@@ -19,7 +21,7 @@ changelog=1.0.0 (local release candidate)
     - Added reusable recipes shared by the workbench, Processing, Python API and CLI.
     0.5.0
     - Made QGIS the primary desktop interface with a dockable workbench, background tasks and styled results.
-version=1.0.0
+version=1.0.1
 author=Jordan Zavaleta
 email=jordanzav@gisgeo.dev
 repository=https://github.com/jordan-zav/MorphoDEM
