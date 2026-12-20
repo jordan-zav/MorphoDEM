@@ -36,10 +36,10 @@ interface; the shared Python core and CLI support automation. Plugin 1.0.1 ships
 | --- | --- |
 | qgis_plugin | Primary desktop UI, QGIS tasks and Processing adapters |
 | pymorphodem | API, method catalogue, recipes, streaming and validation |
-| core_py/morphodem_core | Numerical methods and raster I/O |
+| pymorphodem/core | Numerical methods and raster I/O |
 | core_rs | Optional Rust kernels |
-| cli | Command-line interface |
-| standalone_app | Secondary compatibility UI |
+| pymorphodem/cli | Command-line interface |
+| pymorphodem/app | Secondary compatibility UI |
 | examples/automation | Runnable Python/Processing examples and sample JSON |
 | tests | Numerical and integration checks |
 | notebooks | Reproducible synthetic validation notebook |

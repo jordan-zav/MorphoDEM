@@ -1,6 +1,6 @@
-from cli.morphodem_cli import build_parser
+from pymorphodem.cli.commands import build_parser
 from pymorphodem.methods import METHODS
-from standalone_app.main import build_parser as standalone_parser
+from pymorphodem.app.main import build_parser as standalone_parser
 
 
 def test_original_qgis_method_indices_remain_compatible_with_saved_models():

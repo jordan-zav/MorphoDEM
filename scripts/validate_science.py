@@ -14,9 +14,9 @@ import numpy as np
 import rasterio
 from rasterio.transform import from_origin
 
-from core_py.morphodem_core.hydrology import _priority_flood, _mfd_accumulate
-from core_py.morphodem_core.io import read_dem
-from core_py.morphodem_core.terrain import slope_deg, tri_riley
+from pymorphodem.core.hydrology import _priority_flood, _mfd_accumulate
+from pymorphodem.core.io import read_dem
+from pymorphodem.core.terrain import slope_deg, tri_riley
 from pymorphodem.api import compute_rrim, compute_rrim_array
 
 

@@ -11,8 +11,8 @@ from collections.abc import Callable
 from copy import deepcopy
 from pathlib import Path
 
-from core_py.morphodem_core.local_models import DEFAULT_MSTP_SCALES
-from core_py.morphodem_core.rvt import DEFAULT_MSRM_SCALES
+from pymorphodem.core.local_models import DEFAULT_MSTP_SCALES
+from pymorphodem.core.rvt import DEFAULT_MSRM_SCALES
 from pymorphodem.api import compute_rrim
 from pymorphodem.methods import METHODS
 from pymorphodem.validation import inspect_dem, sha256_file
@@ -124,7 +124,7 @@ def normalize_recipe(recipe: dict) -> dict:
             radius = (params["window"] + int(params["window"] % 2 == 0)) // 2
             if radius < 2 or params["geomorphon_skip"] > radius - 2:
                 raise ValueError("Geomorphon skip must be in [0, radius - 2]; window must be >= 5")
-        from core_py.morphodem_core.rrim import _parse_azimuths
+        from pymorphodem.core.rrim import _parse_azimuths
         try:
             angles = _parse_azimuths(params["azimuth_deg"])
             if not all(math.isfinite(angle) for angle in angles):
@@ -218,7 +218,7 @@ def _execute_recipe(recipe, *, dem_path, out_dir, compute, cancelled=None, progr
             if cancelled is not None and cancelled():
                 report["status"] = "cancelled"
                 break
-            from core_py.morphodem_core.execution import execution_scope
+            from pymorphodem.core.execution import execution_scope
             with execution_scope(cancelled):
                 produced = compute(dem_path=dem_path, out_path=path, method=entry["method"], **entry["parameters"])
             outputs.append(Path(produced))

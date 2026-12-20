@@ -73,12 +73,12 @@ def _window_sum(integral: np.ndarray, r0: int, c0: int, r1: int, c1: int) -> flo
 def local_mean(arr: np.ndarray, window: int) -> np.ndarray:
     from .suite_imports import ensure_suite_importable
     ensure_suite_importable()
-    from core_py.morphodem_core.focal import local_stat
+    from pymorphodem.core.focal import local_stat
     return local_stat(arr, window, "mean")
 
 
 def neighborhood_relief(arr: np.ndarray, window: int) -> np.ndarray:
     from .suite_imports import ensure_suite_importable
     ensure_suite_importable()
-    from core_py.morphodem_core.focal import local_stat
+    from pymorphodem.core.focal import local_stat
     return local_stat(arr, window, "relief")

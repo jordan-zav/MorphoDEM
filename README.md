@@ -72,7 +72,7 @@ The **morphodem_rrim_suite** provider registers 53 individual methods, eight sui
 
 ## Python and CLI
 
-The library imports as **pymorphodem**. The installed console command is **morphodem**. From a source checkout, the equivalent command is **python -m cli.morphodem_cli**. The [development guide](docs/DEVELOPMENT.md) explains raster dependencies and the Rust toolchain for package builds.
+The library imports as **pymorphodem**. The installed console command is **morphodem**. From a source checkout, the equivalent command is **python -m pymorphodem.cli**. The [development guide](docs/DEVELOPMENT.md) explains raster dependencies and the Rust toolchain for package builds.
 
     morphodem validate-recipe --recipe examples/automation/terrain_recipe.json
     morphodem compute --dem dem.tif --out slrm.tif --method slrm --window 31 --tile-size 512

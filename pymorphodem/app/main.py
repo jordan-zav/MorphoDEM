@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from cli.morphodem_cli import add_relief_options
+from pymorphodem.cli.commands import add_relief_options
 from pymorphodem.methods import METHODS
 from pymorphodem.api import compute_rrim_batch
 from pymorphodem.benchmark import run_benchmark_batch

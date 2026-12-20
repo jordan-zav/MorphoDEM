@@ -3,7 +3,7 @@ import pytest
 import rasterio
 from pathlib import Path
 
-from core_py.morphodem_core.io import read_dem
+from pymorphodem.core.io import read_dem
 from pymorphodem.api import compute_rrim
 from pymorphodem.tiling import compute_tiled
 

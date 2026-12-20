@@ -103,7 +103,7 @@ class MDEMSuiteComputeAlgorithm(QgsProcessingAlgorithm):
         if save_debug:
             debug_dir = output + "_debug"
 
-        from core_py.morphodem_core.execution import run_controlled
+        from pymorphodem.core.execution import run_controlled
         result = run_controlled(compute_rrim, cancelled=getattr(feedback, "isCanceled", None),
             dem_path=dem_layer.source(),
             out_path=output,

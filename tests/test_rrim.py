@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from core_py.morphodem_core.rrim import (
+from pymorphodem.core.rrim import (
     rrim_anisotropic,
     rrim_anisotropic_multiscale,
     rrim_baseline,

@@ -1,4 +1,4 @@
-from standalone_app.main import build_parser
+from pymorphodem.app.main import build_parser
 
 
 def test_standalone_parser_builds():

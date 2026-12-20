@@ -66,7 +66,7 @@ def run(args, app):
     from pymorphodem.methods import METHODS
     from pymorphodem.api import compute_rrim
     from pymorphodem import create_recipe, save_recipe
-    from core_py.morphodem_core.io import read_dem
+    from pymorphodem.core.io import read_dem
     def grid(path):
         ds=gdal.Open(str(path));return ds.RasterXSize,ds.RasterYSize,ds.GetGeoTransform(),ds.GetProjection()
     if args.case=="lowland":

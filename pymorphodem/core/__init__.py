@@ -1,12 +1,12 @@
 """Core scientific methods for MorphoDEM."""
 
-from core_py.morphodem_core.hydrology import (
+from pymorphodem.core.hydrology import (
     fill_depressions, flow_accumulation_d8, twi_d8, d8_drainage_products,
     flow_accumulation_mfd, twi_mfd, spi_d8, sti_d8, hand, stream_order_strahler,
 )
-from core_py.morphodem_core.geomorphons import geomorphons, geomorphon_components
+from pymorphodem.core.geomorphons import geomorphons, geomorphon_components
 
-from core_py.morphodem_core.rrim import (
+from pymorphodem.core.rrim import (
     rrim_anisotropic,
     rrim_anisotropic_multiscale,
     rrim_baseline,
@@ -16,7 +16,7 @@ from core_py.morphodem_core.rrim import (
     rrim_structural,
     rrim_structural_multiscale,
 )
-from core_py.morphodem_core.terrain import (
+from pymorphodem.core.terrain import (
     aspect_deg,
     curvature_tangential,
     curvature_gaussian,
@@ -43,8 +43,8 @@ from core_py.morphodem_core.terrain import (
     tri_riley,
 )
 
-from core_py.morphodem_core.rvt import anisotropic_svf, hillshade_pca, local_dominance, msrm, vat
-from core_py.morphodem_core.local_models import slrm, lrm_hesse, mstp
+from pymorphodem.core.rvt import anisotropic_svf, hillshade_pca, local_dominance, msrm, vat
+from pymorphodem.core.local_models import slrm, lrm_hesse, mstp
 
 __all__ = [
     "rrim_baseline",

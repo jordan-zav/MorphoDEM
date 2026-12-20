@@ -37,10 +37,10 @@ de escritorio; la CLI y el núcleo compartido permiten automatización. La versi
 | --- | --- |
 | qgis_plugin | Interfaz principal, tareas y adaptadores Processing |
 | pymorphodem | API, catálogo, recetas, streaming y validación |
-| core_py/morphodem_core | Métodos numéricos e I/O ráster |
+| pymorphodem/core | Métodos numéricos e I/O ráster |
 | core_rs | Kernels Rust opcionales |
-| cli | Interfaz de comandos |
-| standalone_app | Interfaz secundaria de compatibilidad |
+| pymorphodem/cli | Interfaz de comandos |
+| pymorphodem/app | Interfaz secundaria de compatibilidad |
 | examples/automation | Ejemplos Python/Processing y JSON |
 | tests | Verificaciones numéricas y de integración |
 | notebooks | Notebook sintético reproducible |

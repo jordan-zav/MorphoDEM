@@ -5,7 +5,7 @@ import pytest
 import rasterio
 from rasterio.transform import from_origin
 
-from core_py.morphodem_core.io import read_dem
+from pymorphodem.core.io import read_dem
 from pymorphodem.api import compute_rrim_array
 from pymorphodem.blocks import (
     compute_curvature_block, compute_tpi_wetness_block,

@@ -69,7 +69,7 @@ def exercise(app):
     assert not bundle_icon.isNull() and not bundle_icon.pixmap(32, 32).isNull()
     icon_pixels = QPixmap(icon_path)
     assert (icon_pixels.width(), icon_pixels.height()) == (256, 256)
-    from core_py.morphodem_core.io import read_dem
+    from pymorphodem.core.io import read_dem
     from pymorphodem.validation import inspect_dem
     from morphodem.workbench import validate_recipe, ProductTask
     y, x = np.mgrid[:25, :27]

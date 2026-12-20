@@ -6,8 +6,8 @@ from pathlib import Path
 
 import numpy as np
 
-from core_py.morphodem_core.geomorphons import geomorphons_simplified
-from core_py.morphodem_core.io import read_dem, write_raster
+from pymorphodem.core.geomorphons import geomorphons_simplified
+from pymorphodem.core.io import read_dem, write_raster
 from pymorphodem.api import compute_rrim
 
 
@@ -41,7 +41,7 @@ def compute_geomorphons_legacy_block(dem_path, out_classes, out_confidence, *,
     dem, profile = read_dem(dem_path)
     classes, confidence = geomorphons_simplified(dem, radius=radius, threshold=threshold)
     # Preserve the integer class raster and IDs of the existing QGIS algorithm.
-    from core_py.morphodem_core.io import _require_rasterio
+    from pymorphodem.core.io import _require_rasterio
     rasterio = _require_rasterio()
     class_profile = profile.copy()
     class_profile.update(driver="GTiff", dtype="int16", count=1, nodata=-32768)

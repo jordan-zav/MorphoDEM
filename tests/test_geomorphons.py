@@ -3,7 +3,7 @@ import itertools
 import numpy as np
 import pytest
 
-from core_py.morphodem_core.geomorphons import (
+from pymorphodem.core.geomorphons import (
     DIRECTIONS, _canonical_codes, geomorphon_components, geomorphons,
     geomorphons_simplified,
 )

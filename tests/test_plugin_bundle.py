@@ -30,8 +30,8 @@ def test_plugin_zip_contains_a_standalone_python_core_and_verified_manifest(tmp_
         assert prefix + "recipe.schema.json" in names
         assert prefix + "examples/terrain_recipe.json" in names
         assert prefix + "method_algorithm.py" in names
-        assert prefix + "vendor/core_py/morphodem_core/raster_backend.py" in names
-        assert prefix + "vendor/core_py/morphodem_core/hydrology.py" in names
+        assert prefix + "vendor/pymorphodem/core/raster_backend.py" in names
+        assert prefix + "vendor/pymorphodem/core/hydrology.py" in names
         assert not any(".devresources" in name or "__pycache__" in name for name in names)
         assert not any(name.endswith((".pyd", "auth.json")) for name in names)
         manifest = json.loads(archive.read(prefix + "bundle_manifest.json"))

@@ -3,7 +3,7 @@ import math
 import numpy as np
 import pytest
 
-from core_py.morphodem_core import (
+from pymorphodem.core import (
     curvature_gaussian,
     curvature_tangential,
     dev,
@@ -24,7 +24,7 @@ from core_py.morphodem_core import (
     surface_area_ratio,
     vrm,
 )
-from core_py.morphodem_core.terrain import _horizon_angles
+from pymorphodem.core.terrain import _horizon_angles
 
 SPACING = (2.0, 3.0)
 
@@ -159,7 +159,7 @@ def test_rrim_rust_directional_kernel_is_only_used_for_unit_spacing(monkeypatch)
     from types import SimpleNamespace
 
     import pymorphodem
-    from core_py.morphodem_core.rrim import _directional_gradient_response
+    from pymorphodem.core.rrim import _directional_gradient_response
 
     calls = []
 

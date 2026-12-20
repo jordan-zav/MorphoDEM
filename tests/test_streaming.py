@@ -6,7 +6,7 @@ import pytest
 import rasterio
 from rasterio.transform import from_origin
 
-from core_py.morphodem_core.io import read_dem
+from pymorphodem.core.io import read_dem
 from pymorphodem.api import compute_rrim, compute_rrim_array
 from pymorphodem.methods import METHODS
 from pymorphodem.streaming import compute_rrim_streamed

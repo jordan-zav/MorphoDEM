@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 import rasterio
 from rasterio.transform import from_origin
-from core_py.morphodem_core.execution import checkpoint, execution_scope, guard_full_grid
+from pymorphodem.core.execution import checkpoint, execution_scope, guard_full_grid
 from pymorphodem import create_recipe, execute_recipe
 
 

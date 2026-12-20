@@ -3,8 +3,8 @@ import json
 import numpy as np
 import pytest
 
-from core_py.morphodem_core import anisotropic_svf, hillshade_pca, local_dominance, msrm, vat
-from core_py.morphodem_core.terrain import hillshade, positive_openness, sky_view_factor, slope_deg
+from pymorphodem.core import anisotropic_svf, hillshade_pca, local_dominance, msrm, vat
+from pymorphodem.core.terrain import hillshade, positive_openness, sky_view_factor, slope_deg
 from pymorphodem.api import compute_rrim, compute_rrim_array
 from pymorphodem.recipes import create_recipe
 

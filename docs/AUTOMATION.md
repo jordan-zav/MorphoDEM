@@ -83,7 +83,7 @@ Generate an objective-based recipe or convert an old document:
 validate-recipe checks the whole document without opening a DEM or computing
 products. Execution checks the real DEM resolution. A normal CLI run exits with
 zero; an uncaught error exits nonzero. Retain stdout/stderr in scheduled jobs.
-In a source development checkout, python -m cli.morphodem_cli accepts the same
+In a source development checkout, python -m pymorphodem.cli accepts the same
 arguments without installing a command entry point.
 
 ## Python API

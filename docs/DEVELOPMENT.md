@@ -24,7 +24,7 @@ platform. For a source checkout using the Rasterio backend:
 
     python -m pip install numpy rasterio pytest matplotlib
     python -m pytest -q
-    python -m cli.morphodem_cli --help
+    python -m pymorphodem.cli --help
 
 Run from the repository root. The CLI module supports the same arguments as the
 installed morphodem command. Tests that require the compiled extension are
@@ -57,7 +57,7 @@ launcher and is not a portable prerequisite for plugin users.
 | --- | --- |
 | Source suite | python -m pytest -q |
 | Plugin archive/import | python -m pytest tests/test_plugin_bundle.py -q |
-| Recipe parameters | python -m cli.morphodem_cli validate-recipe --recipe examples/automation/terrain_recipe.json |
+| Recipe parameters | python -m pymorphodem.cli validate-recipe --recipe examples/automation/terrain_recipe.json |
 | Real QGIS runtime | scripts/validate_qgis_runtime.py with QGIS's own Python launcher |
 | Synthetic science notebook | python scripts/execute_validation_notebook.py --out-dir benchmarks/out/scientific_validation |
 

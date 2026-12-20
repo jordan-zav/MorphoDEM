@@ -9,15 +9,15 @@ from typing import Any, Iterable
 import numpy as np
 
 from pymorphodem.methods import METHODS
-from core_py.morphodem_core.hydrology import (
+from pymorphodem.core.hydrology import (
     fill_depressions, flow_accumulation_d8, twi_d8, d8_drainage_products,
     flow_accumulation_mfd, twi_mfd, spi_d8, sti_d8, hand, stream_order_strahler,
 )
-from core_py.morphodem_core.local_models import DEFAULT_MSTP_SCALES, lrm_hesse, mstp, slrm
-from core_py.morphodem_core.geomorphons import FORM_NAMES, geomorphon_components
+from pymorphodem.core.local_models import DEFAULT_MSTP_SCALES, lrm_hesse, mstp, slrm
+from pymorphodem.core.geomorphons import FORM_NAMES, geomorphon_components
 
-from core_py.morphodem_core.io import raster_cell_size, read_dem, write_raster
-from core_py.morphodem_core.rrim import (
+from pymorphodem.core.io import raster_cell_size, read_dem, write_raster
+from pymorphodem.core.rrim import (
     rrim_anisotropic,
     rrim_anisotropic_multiscale,
     rrim_baseline,
@@ -27,10 +27,10 @@ from core_py.morphodem_core.rrim import (
     rrim_structural,
     rrim_structural_multiscale,
 )
-from core_py.morphodem_core.rvt import (
+from pymorphodem.core.rvt import (
     DEFAULT_MSRM_SCALES, anisotropic_svf, hillshade_pca, local_dominance, msrm, vat,
 )
-from core_py.morphodem_core.terrain import (
+from pymorphodem.core.terrain import (
     aspect_deg,
     curvature_tangential,
     curvature_gaussian,
@@ -108,7 +108,7 @@ def compute_rrim_array(
             raise ValueError("scales must contain integers >= 3")
         if method not in {"msrm", "mstp"}:
             scales = [int(s) + int(s % 2 == 0) for s in scales]
-    from core_py.morphodem_core.rrim import _parse_azimuths
+    from pymorphodem.core.rrim import _parse_azimuths
     relief_azimuth = method in {"anisotropic_svf", "vat"}
     default_azimuth = 315.0 if relief_azimuth else 0.0
     parsed_azimuths = _parse_azimuths(default_azimuth if azimuth_deg is None else azimuth_deg)
@@ -418,14 +418,14 @@ def compute_rrim(
         raise ValueError("Input DEM and output raster must be different files")
     if azimuth_deg is None:
         azimuth_deg = 315.0 if method in {"anisotropic_svf", "vat"} else 0.0
-    from core_py.morphodem_core.rrim import _parse_azimuths
+    from pymorphodem.core.rrim import _parse_azimuths
     azimuth_deg = _parse_azimuths(azimuth_deg)
     scales = None if scales is None else list(scales)
     if debug_dir is not None and tile_size > 0:
         raise ValueError("Debug intermediates require tile_size=0")
     if tile_size > 0:
         from pymorphodem.tiling import compute_tiled
-        from core_py.morphodem_core.raster_backend import get_backend
+        from pymorphodem.core.raster_backend import get_backend
         rasterio = get_backend()
 
         used_scales, metadata_params = compute_tiled(
@@ -470,8 +470,8 @@ def compute_rrim(
         }
 
     else:
-        from core_py.morphodem_core.execution import guard_full_grid
-        from core_py.morphodem_core.io import _require_rasterio
+        from pymorphodem.core.execution import guard_full_grid
+        from pymorphodem.core.io import _require_rasterio
         with _require_rasterio().open(dem_path) as dataset:
             guard_full_grid((dataset.height, dataset.width))
         dem, profile = read_dem(dem_path)

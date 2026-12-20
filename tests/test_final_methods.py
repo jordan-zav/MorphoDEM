@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
 
-from core_py.morphodem_core import hand, lrm_hesse, mstp, plan_curvature, slrm, stream_order_strahler
-from core_py.morphodem_core.terrain import dev
+from pymorphodem.core import hand, lrm_hesse, mstp, plan_curvature, slrm, stream_order_strahler
+from pymorphodem.core.terrain import dev
 from pymorphodem.api import compute_rrim, compute_rrim_array
 from pymorphodem.recipes import create_recipe
 

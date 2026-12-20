@@ -5,7 +5,7 @@ import pytest
 import rasterio
 from rasterio.transform import from_origin
 
-from core_py.morphodem_core.io import read_dem
+from pymorphodem.core.io import read_dem
 from pymorphodem.api import compute_rrim, compute_rrim_array, compute_rrim_batch
 from pymorphodem.methods import GLOBAL_METHODS, METHODS
 from pymorphodem.tiling import compute_tiled
@@ -53,7 +53,7 @@ def test_metric_slope_aspect_and_illumination():
     aspect, _, _ = compute_rrim_array(dem, method="aspect", cell_size=(3, 2))
     np.testing.assert_allclose(slope, 45)
     np.testing.assert_allclose(aspect, 270)
-    from core_py.morphodem_core.terrain import hillshade
+    from pymorphodem.core.terrain import hillshade
     flat = np.zeros((5, 5))
     np.testing.assert_allclose(hillshade(flat, altitude_deg=30), 127.5, rtol=1e-6)
     assert hillshade(dem, azimuth_deg=270).mean() > hillshade(dem, azimuth_deg=90).mean()

@@ -6,7 +6,7 @@ import hashlib
 import math
 from pathlib import Path
 
-from core_py.morphodem_core.io import _require_rasterio, raster_cell_size
+from pymorphodem.core.io import _require_rasterio, raster_cell_size
 
 
 def sha256_file(path) -> str:

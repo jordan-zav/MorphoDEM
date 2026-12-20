@@ -259,7 +259,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "compare":
-        from core_py.morphodem_core.io import read_dem
+        from pymorphodem.core.io import read_dem
         from pymorphodem.comparison import compare_rasters, generate_comparison_report
 
         raster1, _ = read_dem(args.raster1)

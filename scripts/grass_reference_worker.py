@@ -7,7 +7,7 @@ from osgeo import gdal
 import grass.script as gs
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from core_py.morphodem_core.geomorphons import geomorphons
+from pymorphodem.core.geomorphons import geomorphons
 
 source,root=Path(sys.argv[1]),Path(sys.argv[2])
 gs.run_command("r.in.gdal",input=str(source),output="dem",quiet=True)

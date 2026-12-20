@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from core_py.morphodem_core.hydrology import (
+from pymorphodem.core.hydrology import (
     _priority_flood, _mfd_accumulate, flow_accumulation_d8, flow_accumulation_mfd,
     d8_drainage_products, twi_mfd,
 )

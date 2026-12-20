@@ -7,12 +7,12 @@ from typing import Iterable
 import warnings
 
 import numpy as np
-from core_py.morphodem_core.raster_backend import get_backend
+from pymorphodem.core.raster_backend import get_backend
 
 rasterio = get_backend()
 Window = rasterio.windows.Window
 
-from core_py.morphodem_core.io import raster_cell_size, read_dem, write_raster
+from pymorphodem.core.io import raster_cell_size, read_dem, write_raster
 from pymorphodem.methods import GLOBAL_METHODS, METHODS, RELIEF_METHODS, WINDOW_METHODS
 
 
@@ -58,7 +58,7 @@ def compute_tiled(
     scales = None if scales is None else list(scales)
     if azimuth_deg is None:
         azimuth_deg = 315.0 if method in {"anisotropic_svf", "vat"} else 0.0
-    from core_py.morphodem_core.rrim import _parse_azimuths
+    from pymorphodem.core.rrim import _parse_azimuths
     azimuth_deg = _parse_azimuths(azimuth_deg)
     parameters = dict(
         method=method, window=window, scales=scales, azimuth_deg=azimuth_deg,
@@ -79,7 +79,7 @@ def compute_tiled(
             scratch_dir=scratch_dir,
         )
     if method in GLOBAL_METHODS:
-        from core_py.morphodem_core.execution import guard_full_grid
+        from pymorphodem.core.execution import guard_full_grid
         with rasterio.open(input_path) as dataset:
             guard_full_grid((dataset.height, dataset.width))
         warnings.warn(
@@ -115,14 +115,14 @@ def compute_tiled(
         profile = src.profile.copy()
         cell_size = raster_cell_size(profile, method=method)
         if method in {"geomorphons", "geomorphon_ternary"}:
-            from core_py.morphodem_core.geomorphons import search_geometry
+            from pymorphodem.core.geomorphons import search_geometry
             _, pad = search_geometry(window // 2, geomorphon_skip, cell_size)
         profile.update(dtype="float32", count=1, nodata=np.nan,
                        tiled=True, blockxsize=256, blockysize=256)
         with rasterio.open(output_path, "w", **profile) as dst:
             for ty in range(0, src.height, tile_size):
                 for tx in range(0, src.width, tile_size):
-                    from core_py.morphodem_core.execution import checkpoint
+                    from pymorphodem.core.execution import checkpoint
                     checkpoint()
                     tile_w = min(tile_size, src.width - tx)
                     tile_h = min(tile_size, src.height - ty)

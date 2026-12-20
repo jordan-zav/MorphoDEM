@@ -5,7 +5,7 @@ from pathlib import Path
 import json
 import os
 import uuid
-from core_py.morphodem_core.execution import checkpoint
+from pymorphodem.core.execution import checkpoint
 
 
 def atomic_product(function):

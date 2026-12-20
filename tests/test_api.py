@@ -3,7 +3,7 @@ from pathlib import Path
 import numpy as np
 
 import pymorphodem.api as api
-from core_py.morphodem_core.rrim import rrim_plus_components
+from pymorphodem.core.rrim import rrim_plus_components
 
 
 def test_rrim_plus_components_contract():

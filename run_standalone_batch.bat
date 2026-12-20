@@ -36,7 +36,7 @@ if not %errorlevel%==0 (
     echo   python -m pip install -e .[raster]
     set "EXIT_CODE=1"
 ) else (
-    %PY_EXE% -m standalone_app %*
+    %PY_EXE% -m pymorphodem.app %*
     set "EXIT_CODE=%errorlevel%"
 )
 

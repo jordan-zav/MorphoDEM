@@ -112,7 +112,7 @@ def public_dem(root, provider_id, source_path):
     from pymorphodem.methods import METHODS
     from pymorphodem.api import compute_rrim
     from pymorphodem.validation import sha256_file
-    from core_py.morphodem_core.io import read_dem
+    from pymorphodem.core.io import read_dem
     folder=Path(root)/"public_dem"; folder.mkdir()
     source=folder/"projected_dem.tif"
     warped=gdal.Warp(str(source),str(source_path),dstSRS="EPSG:32614",xRes=90,yRes=90,

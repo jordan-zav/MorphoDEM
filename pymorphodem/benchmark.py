@@ -12,7 +12,7 @@ from typing import Iterable
 
 import numpy as np
 
-from core_py.morphodem_core.io import read_dem
+from pymorphodem.core.io import read_dem
 from pymorphodem.api import compute_rrim_array
 
 

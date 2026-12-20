@@ -14,14 +14,14 @@ from pathlib import Path
 import tempfile
 
 import numpy as np
-from core_py.morphodem_core.raster_backend import get_backend
+from pymorphodem.core.raster_backend import get_backend
 
 rasterio = get_backend()
 Window = rasterio.windows.Window
 
-from core_py.morphodem_core import rrim
-from core_py.morphodem_core.io import raster_cell_size
-from core_py.morphodem_core.terrain import _safe_gradient
+from pymorphodem.core import rrim
+from pymorphodem.core.io import raster_cell_size
+from pymorphodem.core.terrain import _safe_gradient
 
 
 class RasterStages:
@@ -45,7 +45,7 @@ class RasterStages:
     def windows(self):
         for y in range(0, self.height, self.tile_size):
             for x in range(0, self.width, self.tile_size):
-                from core_py.morphodem_core.execution import checkpoint
+                from pymorphodem.core.execution import checkpoint
                 checkpoint()
                 yield x, y, min(self.tile_size, self.width - x), min(self.tile_size, self.height - y)
 
@@ -117,7 +117,7 @@ def relief_halo(method, *, window, scales, max_radius):
     if method == "lrm_hesse":
         return window  # IDW radius, crossing endpoint, and Gaussian radius.
     if method == "mstp":
-        from core_py.morphodem_core.local_models import DEFAULT_MSTP_SCALES
+        from pymorphodem.core.local_models import DEFAULT_MSTP_SCALES
         windows = DEFAULT_MSTP_SCALES if scales is None else scales
         if len(windows) != 3 or any(
             not isinstance(size, (int, np.integer)) or size < 3 or size % 2 == 0 for size in windows
@@ -126,11 +126,11 @@ def relief_halo(method, *, window, scales, max_radius):
         return max(windows) // 2
     """Overlap for a local microrelief product before trimming each tile."""
     if method == "local_dominance":
-        from core_py.morphodem_core.rvt import _integer
+        from pymorphodem.core.rvt import _integer
         _integer(max_radius, "max_radius", 1)
         return max_radius
     if method == "msrm":
-        from core_py.morphodem_core.rvt import DEFAULT_MSRM_SCALES
+        from pymorphodem.core.rvt import DEFAULT_MSRM_SCALES
         windows = DEFAULT_MSRM_SCALES if scales is None else scales
         if not windows or any(not isinstance(s, (int, np.integer)) or s < 3 or s % 2 == 0 for s in windows):
             raise ValueError("MSRM scales must contain odd integer windows >= 3")

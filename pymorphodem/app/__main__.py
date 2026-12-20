@@ -1,4 +1,4 @@
-from standalone_app.main import main
+from pymorphodem.app.main import main
 
 if __name__ == "__main__":
     raise SystemExit(main())

@@ -6,7 +6,7 @@ import pytest
 import rasterio
 from rasterio.transform import from_origin
 
-from cli.morphodem_cli import main as cli_main
+from pymorphodem.cli.commands import main as cli_main
 from pymorphodem import execute_recipe, load_recipe, normalize_recipe, save_recipe
 from pymorphodem.recommendations import recommend
 from pymorphodem.validation import sha256_file

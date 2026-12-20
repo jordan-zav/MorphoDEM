@@ -94,7 +94,7 @@ validate-recipe comprueba el documento completo sin abrir el DEM ni calcular
 productos. La resolución real se comprueba cuando se ejecuta run-recipe.
 El código de salida es cero en una ejecución normal y distinto de cero si
 el proceso falla; conserva los registros de tu programador de tareas.
-Desde un checkout de desarrollo, python -m cli.morphodem_cli admite los mismos
+Desde un checkout de desarrollo, python -m pymorphodem.cli admite los mismos
 argumentos sin instalar el comando pymorphodem.
 
 ## Desde Python

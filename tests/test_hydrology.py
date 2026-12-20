@@ -1,10 +1,10 @@
 import numpy as np
 import pytest
 
-from core_py.morphodem_core.hydrology import (
+from pymorphodem.core.hydrology import (
     _d8_network, fill_depressions, flow_accumulation_d8, twi_d8,
 )
-from core_py.morphodem_core.terrain import tri_riley
+from pymorphodem.core.terrain import tri_riley
 
 
 def test_priority_flood_fills_pit_and_preserves_input_and_outlets():

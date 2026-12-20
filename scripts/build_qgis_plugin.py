@@ -13,7 +13,7 @@ from pathlib import Path
 def build_plugin(repo_root: Path, out_dir: Path) -> Path:
     repo = repo_root.resolve()
     required = [repo / "qgis_plugin" / "metadata.txt", repo / "pymorphodem" / "api.py",
-                repo / "core_py" / "morphodem_core" / "rrim.py"]
+                repo / "pymorphodem" / "core" / "rrim.py"]
     if not all(path.is_file() for path in required):
         raise ValueError("Incomplete MorphoDEM repository")
     package = "morphodem"
@@ -21,7 +21,6 @@ def build_plugin(repo_root: Path, out_dir: Path) -> Path:
     for folder, archive_root, extensions in (
         (repo / "qgis_plugin", package, {".py", ".png", ".svg", ".txt", ".md", ".ui", ".qrc"}),
         (repo / "pymorphodem", f"{package}/vendor/pymorphodem", {".py"}),
-        (repo / "core_py", f"{package}/vendor/core_py", {".py"}),
         (repo / "examples/automation", f"{package}/examples", {".py", ".json", ".md"}),
     ):
         for source in sorted(folder.rglob("*")):
