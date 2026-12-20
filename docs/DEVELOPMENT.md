@@ -87,3 +87,33 @@ kernel. Its outputs and benchmark artifacts belong to unique run directories;
 they are not field-validation data. Documentation changes do not require a new
 scientific validation run, but updated plugin documentation must be included in
 a freshly checked ZIP.
+
+## Reproduce the bilingual QGIS screenshots
+
+Run from the checkout in PowerShell on Windows with QGIS 3.44.12, its bundled
+Python, Qt Spanish catalogs and Segoe UI. Set QGIS_ROOT to the installation
+directory, NEWARK_DEM to the geographic newark_octagon_1m.tif extract and
+CAPTURE_SESSION to a dedicated writable folder. Use one process per locale.
+
+    $env:TEMP = $env:TMP = $env:CAPTURE_SESSION
+    $env:PYTHONDONTWRITEBYTECODE = "1"
+    foreach ($locale in "en_US", "es_ES") {
+        & "$env:QGIS_ROOT\bin\python-qgis-ltr.bat" scripts\capture_qgis_screenshots.py --session "$env:CAPTURE_SESSION" --dem "$env:NEWARK_DEM" --locale $locale
+        if ($LASTEXITCODE) { throw "Capture failed for $locale" }
+    }
+
+The [USGS 3DEP](https://www.usgs.gov/3d-elevation-program) public-domain Newark
+extract is 1360 by 1330 cells, EPSG:4326, SHA-256
+81499896ddb0bc3f455ce191f02545697cac1e0b47cf488ff8fd0678989e4791.
+The script copies the input and uses bilinear GDAL reprojection to EPSG:32617
+at 1 m. The framing and color stops target this specific site. Workbench runs
+multidirectional hillshade and a 31-pixel SLRM independently. The canvas
+renders the latter at 64% opacity over the former.
+
+Each process uses an isolated profile, locale override and offscreen Qt widgets.
+The capture host supplies a map canvas and the plugin dock, filters the native
+Processing tree to MorphoDEM and opens the Geomorphons dialog. In Spanish it
+also translates the advanced parameters heading left in English by QGIS 3.44.12.
+Widget grabs go to docs/images by default. Pass --output to preview elsewhere.
+Inspect all four PNGs per language at native size before committing. Run folder
+timestamps and random identifiers vary. The ZIP builder includes both sets.
