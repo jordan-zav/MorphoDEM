@@ -30,13 +30,13 @@ class MDEMSuiteBenchmarkBatchAlgorithm(QgsProcessingAlgorithm):
         return "mdem_suite_benchmark_batch"
 
     def displayName(self):
-        return "MorphoDEM Suite Benchmark Batch"
+        return "Benchmark methods on a folder of DEMs"
 
     def group(self):
-        return "MorphoDEM Suite"
+        return "Batch, recipes and benchmarks"
 
     def groupId(self):
-        return "morphodem_suite"
+        return "batch_tools"
 
     def shortHelpString(self):
         return "Benchmark MorphoDEM suite methods for multiple DEM files."

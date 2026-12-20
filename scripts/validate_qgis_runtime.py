@@ -245,7 +245,8 @@ def exercise(app):
         for key, widget in dock.relief_widgets.items():
             assert widget.isHidden() == (key not in defaults), (method, key)
     dock.layer_combo.setLayer(iface.layer)
-    dock.category.setCurrentIndex(3)
+    from pymorphodem.catalogue import CATEGORY_OF
+    dock.category.setCurrentIndex(dock.category.findData("hydrology"))
     for method in ("spi_d8", "sti_d8", "hand", "stream_order_strahler"):
         index = dock.method.findData(method)
         assert index >= 0
@@ -254,9 +255,9 @@ def exercise(app):
         if method in {"hand", "stream_order_strahler"}:
             assert dock.current_product()["parameters"]["stream_threshold"] == 50
         algorithm = QgsApplication.processingRegistry().algorithmById(provider_id + ":terrain_" + method)
-        assert algorithm.groupId() == "hydrology_additional"
-    dock.category.setCurrentIndex(0)
+        assert algorithm.groupId() == "hydrology"
     for method in ("vrm", "dev", "elevation_std", "openness_difference", "northness", "mstp"):
+        dock.category.setCurrentIndex(dock.category.findData(CATEGORY_OF[method]))
         index = dock.method.findData(method)
         assert index >= 0
         dock.method.setCurrentIndex(index)
@@ -264,9 +265,9 @@ def exercise(app):
         if method == "mstp":
             assert dock.current_product()["parameters"]["scales"] == [5, 11, 21]
         algorithm = QgsApplication.processingRegistry().algorithmById(provider_id + ":terrain_" + method)
-        assert algorithm.groupId() == "geomorphometry"
+        assert algorithm.groupId() == CATEGORY_OF[method]
     dock.output_dir.setText(str(root / "workbench_outputs"))
-    dock.category.setCurrentIndex(2)  # Landforms: verify categorized renderer too.
+    dock.category.setCurrentIndex(dock.category.findData("landforms"))  # Verify categorized renderer too.
     dock.window.setValue(5)
     dock.tile_size.setValue(7)
     dock.add_product()
@@ -295,7 +296,7 @@ def exercise(app):
     dock.set_recipe(legacy)
     assert dock.recipe() == normalize_recipe(legacy)
     dock.set_recipe(previous)
-    dock.category.setCurrentIndex(0)
+    dock.category.setCurrentIndex(dock.category.findData("slope_aspect"))
     dock.method.setCurrentIndex(dock.method.findData("slope"))
     dock.add_product()
     iface.window.show()

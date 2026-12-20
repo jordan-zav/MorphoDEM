@@ -24,13 +24,13 @@ class MDEMCurvatureAlgorithm(QgsProcessingAlgorithm):
         return "mdem_curvature"
 
     def displayName(self):
-        return "MorphoDEM Curvature Block"
+        return "Curvature set (profile, plan, mean)"
 
     def group(self):
-        return "MorphoDEM Suite"
+        return "Curvature"
 
     def groupId(self):
-        return "morphodem_suite"
+        return "curvature"
 
     def shortHelpString(self):
         return "Computes profile, plan, and mean curvature (Zevenbergen & Thorne style derivatives)."

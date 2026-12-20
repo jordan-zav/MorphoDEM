@@ -16,10 +16,10 @@ class MDEMRecipeAlgorithm(QgsProcessingAlgorithm):
         return "Run portable recipe"
 
     def group(self):
-        return "Automation"
+        return "Batch, recipes and benchmarks"
 
     def groupId(self):
-        return "automation"
+        return "batch_tools"
 
     def shortHelpString(self):
         return ("Run a JSON recipe exported by the panel, CLI or Python API. Legacy formats "

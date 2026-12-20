@@ -28,13 +28,13 @@ class MDEMSuiteBenchmarkAlgorithm(QgsProcessingAlgorithm):
         return "mdem_suite_benchmark"
 
     def displayName(self):
-        return "MorphoDEM Suite Benchmark"
+        return "Benchmark methods"
 
     def group(self):
-        return "MorphoDEM Suite"
+        return "Batch, recipes and benchmarks"
 
     def groupId(self):
-        return "morphodem_suite"
+        return "batch_tools"
 
     def shortHelpString(self):
         return "Benchmark MorphoDEM suite methods on one DEM (or synthetic if DEM is empty)."

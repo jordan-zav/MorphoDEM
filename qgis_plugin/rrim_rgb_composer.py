@@ -130,13 +130,13 @@ class RRIMRGBComposer(QgsProcessingAlgorithm):
         return "rrim_rgb_composer"
 
     def displayName(self):
-        return "RRIM RGB Composer"
+        return "RRIM classic RGB composer"
 
     def group(self):
-        return "MorphoDEM RRIM Classic"
+        return "Red relief image map (RRIM)"
 
     def groupId(self):
-        return "morphodem_rrim_classic"
+        return "rrim"
 
     def shortHelpString(self):
         return (

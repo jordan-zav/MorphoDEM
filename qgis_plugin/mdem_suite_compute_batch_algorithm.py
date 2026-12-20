@@ -47,13 +47,13 @@ class MDEMSuiteComputeBatchAlgorithm(QgsProcessingAlgorithm):
         return "mdem_suite_compute_batch"
 
     def displayName(self):
-        return "MorphoDEM Suite Compute Batch"
+        return "Compute any method on a folder of DEMs"
 
     def group(self):
-        return "MorphoDEM Suite"
+        return "Batch, recipes and benchmarks"
 
     def groupId(self):
-        return "morphodem_suite"
+        return "batch_tools"
 
     def shortHelpString(self):
         return "Run MorphoDEM suite methods for all DEM files in a folder."

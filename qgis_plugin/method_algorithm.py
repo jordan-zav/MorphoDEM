@@ -12,26 +12,16 @@ class MDEMMethodAlgorithm(MDEMSuiteComputeAlgorithm):
         return "terrain_" + self.method_id
 
     def displayName(self):
-        from pymorphodem.methods import RELIEF_LABELS
-        if self.method_id in RELIEF_LABELS:
-            return RELIEF_LABELS[self.method_id]
-        return self.method_id.replace("rrim", "RRIM").replace("tpi", "TPI").replace("tri", "TRI").replace("_", " ")
+        from pymorphodem.catalogue import method_label
+        return method_label(self.method_id)
 
     def groupId(self):
-        if self.method_id.startswith("rrim_"):
-            return "rrim_experimental"
-        if self.method_id.startswith("geomorphon"):
-            return "terrain_forms"
-        from pymorphodem.methods import HYDROLOGY_METHODS, RELIEF_METHODS
-        if self.method_id in RELIEF_METHODS:
-            return "microrelief"
-        if self.method_id in HYDROLOGY_METHODS:
-            return "hydrology_additional"
-        return "geomorphometry"
+        from pymorphodem.catalogue import CATEGORY_OF
+        return CATEGORY_OF[self.method_id]
 
     def group(self):
-        return {"microrelief": "Relief visualization", "rrim_experimental": "RRIM (experimental)", "terrain_forms": "Terrain forms",
-                "hydrology_additional": "Hydrology (additional)", "geomorphometry": "Geomorphometry"}[self.groupId()]
+        from pymorphodem.catalogue import CATEGORY_LABELS
+        return CATEGORY_LABELS[self.groupId()]
 
     def initAlgorithm(self, config=None):
         super().initAlgorithm(config)

@@ -26,10 +26,11 @@ from .suite_imports import ensure_suite_importable
 
 ensure_suite_importable()
 from pymorphodem.methods import (
-    HYDROLOGY_METHODS as HYDROLOGY, METHODS, RELIEF_DESCRIPTIONS, RELIEF_LABELS,
+    HYDROLOGY_METHODS as HYDROLOGY, METHODS, RELIEF_DESCRIPTIONS,
     RELIEF_METHODS, WINDOW_METHODS,
 )
 from pymorphodem.recipes import RELIEF_PARAMETERS
+from pymorphodem.catalogue import CATEGORIES, method_label as catalogue_label
 from .relief_parameters import RELIEF_FIELDS
 from pymorphodem.recipes import (
     create_recipe, execute_recipe, normalize_recipe,
@@ -39,10 +40,11 @@ from pymorphodem.recipes import (
 PREFIX = "morphodem_rrim_suite:"
 
 
+ALL_METHODS = "All methods"
+
+
 def method_label(method):
-    if method in RELIEF_LABELS:
-        return RELIEF_LABELS[method]
-    return method.replace("rrim", "RRIM").replace("tpi", "TPI").replace("tri", "TRI").replace("_", " ")
+    return catalogue_label(method)
 
 
 def validate_recipe(data):
@@ -125,10 +127,9 @@ class MorphoDEMDock(QDockWidget):
         selector = QGroupBox("2 · Terrain products")
         select_layout = QVBoxLayout(selector)
         self.category = QComboBox()
-        self.category.addItems([
-            "Geomorphometry", "RRIM (experimental visual composites)", "Terrain forms",
-            "Hydrology (additional)", "All methods", "Relief visualization",
-        ])
+        for category_id, label, _methods in CATEGORIES:
+            self.category.addItem(label, category_id)
+        self.category.addItem(ALL_METHODS, "")
         self.method = QComboBox()
         select_layout.addWidget(self.category)
         select_layout.addWidget(self.method)
@@ -231,16 +232,13 @@ class MorphoDEMDock(QDockWidget):
 
     def refresh_methods(self):
         self.method.clear()
-        category = self.category.currentIndex()
-        for method in METHODS:
-            visible = (category == 4 or (category == 0 and method not in HYDROLOGY | RELIEF_METHODS and
-                       not method.startswith("rrim_") and not method.startswith("geomorphon")) or
-                       (category == 1 and method.startswith("rrim_")) or
-                       (category == 2 and method.startswith("geomorphon")) or
-                       (category == 3 and method in HYDROLOGY) or
-                       (category == 5 and method in RELIEF_METHODS))
-            if visible:
-                self.method.addItem(method_label(method), method)
+        category_id = self.category.currentData()
+        if category_id:
+            methods = next(methods for cid, _label, methods in CATEGORIES if cid == category_id)
+        else:
+            methods = sorted(METHODS, key=method_label)
+        for method in methods:
+            self.method.addItem(method_label(method), method)
 
     def update_parameters(self, *_args):
         if not hasattr(self, "weights"):

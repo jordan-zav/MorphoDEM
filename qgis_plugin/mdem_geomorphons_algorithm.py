@@ -26,13 +26,13 @@ class MDEMGeomorphonsAlgorithm(QgsProcessingAlgorithm):
         return "mdem_geomorphons"
 
     def displayName(self):
-        return "MorphoDEM Geomorphons (Simplified)"
+        return "Geomorphons, simplified (legacy)"
 
     def group(self):
-        return "MorphoDEM Suite"
+        return "Landforms"
 
     def groupId(self):
-        return "morphodem_suite"
+        return "landforms"
 
     def shortHelpString(self):
         return (

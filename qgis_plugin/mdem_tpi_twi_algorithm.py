@@ -27,13 +27,13 @@ class MDEMTPITWIAlgorithm(QgsProcessingAlgorithm):
         return "mdem_tpi_twi"
 
     def displayName(self):
-        return "MorphoDEM TPI + Wetness Proxy"
+        return "TPI and wetness proxy"
 
     def group(self):
-        return "MorphoDEM Suite"
+        return "Topographic position and roughness"
 
     def groupId(self):
-        return "morphodem_suite"
+        return "position_roughness"
 
     def shortHelpString(self):
         return (

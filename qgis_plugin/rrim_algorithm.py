@@ -125,13 +125,13 @@ class RRIMGenerator(QgsProcessingAlgorithm):
         return "rrim_generator"
 
     def displayName(self):
-        return "RRIM Generator"
+        return "RRIM classic generator"
 
     def group(self):
-        return "MorphoDEM RRIM Classic"
+        return "Red relief image map (RRIM)"
 
     def groupId(self):
-        return "morphodem_rrim_classic"
+        return "rrim"
 
     def shortHelpString(self):
         return (

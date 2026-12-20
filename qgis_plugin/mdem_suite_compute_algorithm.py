@@ -45,13 +45,13 @@ class MDEMSuiteComputeAlgorithm(QgsProcessingAlgorithm):
         return "mdem_suite_compute"
 
     def displayName(self):
-        return "MorphoDEM Suite Compute"
+        return "Compute any method"
 
     def group(self):
-        return "MorphoDEM Suite"
+        return "Batch, recipes and benchmarks"
 
     def groupId(self):
-        return "morphodem_suite"
+        return "batch_tools"
 
     def shortHelpString(self):
         return "Run MorphoDEM suite methods on a single DEM and write output GeoTIFF + metadata sidecar."

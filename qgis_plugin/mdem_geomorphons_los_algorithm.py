@@ -14,7 +14,7 @@ class MDEMGeomorphonsLOSAlgorithm(MDEMGeomorphonsAlgorithm):
         return "mdem_geomorphons_los"
 
     def displayName(self):
-        return "MorphoDEM Geomorphons (Line of Sight, 10 Forms)"
+        return "Geomorphons, line of sight (10 forms)"
 
     def shortHelpString(self):
         return (
