@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import argparse
 import configparser
-from datetime import datetime, timezone
 import json
-from pathlib import Path
 import zipfile
+from datetime import datetime, timezone
+from pathlib import Path
 
 
 def build_plugin(repo_root: Path, out_dir: Path) -> Path:

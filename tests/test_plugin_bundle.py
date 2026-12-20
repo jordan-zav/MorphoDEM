@@ -1,9 +1,9 @@
 import importlib.util
 import json
-from pathlib import Path
 import subprocess
 import sys
 import zipfile
+from pathlib import Path
 
 
 def test_plugin_zip_contains_a_standalone_python_core_and_verified_manifest(tmp_path):
