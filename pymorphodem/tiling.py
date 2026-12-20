@@ -80,8 +80,9 @@ def compute_tiled(
         )
     if method in GLOBAL_METHODS:
         from pymorphodem.core.execution import guard_full_grid
+        from pymorphodem.methods import HYDROLOGY_METHODS
         with rasterio.open(input_path) as dataset:
-            guard_full_grid((dataset.height, dataset.width))
+            guard_full_grid((dataset.height, dataset.width), hydrology=method in HYDROLOGY_METHODS)
         warnings.warn(
             f"{method} requires global context: using full DEM in memory; "
             "tile_size does not bound memory for this method.",

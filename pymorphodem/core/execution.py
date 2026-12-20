@@ -22,17 +22,22 @@ def execution_scope(cancelled):
         _cancelled.reset(token)
 
 
-def guard_full_grid(shape, *, bytes_per_cell=512):
+def guard_full_grid(shape, *, bytes_per_cell=512, hydrology=False):
     """Conservative working-set estimate, not an out-of-core hydrology claim."""
     limit_mb = float(os.environ.get("MORPHODEM_MEMORY_LIMIT_MB", "1024"))
     if not 0 < limit_mb < float("inf"):
         raise ValueError("MORPHODEM_MEMORY_LIMIT_MB must be positive and finite")
     estimated = int(shape[0]) * int(shape[1]) * bytes_per_cell
     if estimated > limit_mb * 1024**2:
+        advice = (
+            " For large catchments or full hydrological analysis, use WhiteboxTools, "
+            "GRASS GIS (r.watershed, r.fill.dir, r.stream.*), SAGA GIS or TauDEM."
+            if hydrology else ""
+        )
         raise MemoryError(
             f"Full-grid working-set estimate {estimated / 1024**2:.1f} MiB exceeds "
-            f"MORPHODEM_MEMORY_LIMIT_MB={limit_mb:g}. Use windowed products or a smaller DEM; "
-            "global hydrology requires the full grid. Raise the limit only after checking available RAM."
+            f"MORPHODEM_MEMORY_LIMIT_MB={limit_mb:g}. Use windowed products or a smaller DEM. "
+            f"Raise the limit only after checking available RAM.{advice}"
         )
     checkpoint()
 

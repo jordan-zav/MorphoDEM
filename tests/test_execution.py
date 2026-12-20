@@ -17,6 +17,15 @@ def test_memory_guard_rejects_before_allocating_and_checks_configuration(monkeyp
         guard_full_grid((1, 1))
 
 
+def test_hydrology_advice_is_specific_to_hydrological_products(monkeypatch):
+    monkeypatch.setenv("MORPHODEM_MEMORY_LIMIT_MB", "1")
+    for hydro in (True, False):
+        with pytest.raises(MemoryError) as error:
+            guard_full_grid((100, 100), hydrology=hydro)
+        for tool in ("WhiteboxTools", "GRASS GIS", "SAGA GIS", "TauDEM"):
+            assert (tool in str(error.value)) == hydro
+
+
 def test_cancellation_does_not_leak_to_following_runs():
     with pytest.raises(InterruptedError):
         with execution_scope(lambda: True):

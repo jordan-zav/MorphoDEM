@@ -692,6 +692,8 @@ En cada uno de ocho rayos, H y L son el máximo y el mínimo de atan2(Δz,d). Em
 
 ## Hydrology
 
+La hidrología de MorphoDEM sirve de apoyo al análisis morfológico en mallas moderadas. Para cuencas grandes o análisis hidrológicos completos se recomienda usar [WhiteboxTools](https://github.com/jblindsay/whitebox-tools), [GRASS GIS](https://grass.osgeo.org/grass-stable/manuals/r.watershed.html) (r.watershed, r.fill.dir, r.stream.*), [SAGA GIS](https://saga-gis.sourceforge.io/en/index.html) o [TauDEM](https://hydrology.usu.edu/taudem/taudem5/).
+
 <a id="fill-depressions"></a>
 
 ### Fill depressions

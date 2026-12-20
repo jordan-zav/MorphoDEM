@@ -692,6 +692,8 @@ On each of eight rays, H and L are maximum and minimum atan2(Δz,d). Ties and ma
 
 ## Hydrology
 
+MorphoDEM hydrology supports morphological interpretation on moderate grids. For large catchments or full hydrological analysis, use [WhiteboxTools](https://github.com/jblindsay/whitebox-tools), [GRASS GIS](https://grass.osgeo.org/grass-stable/manuals/r.watershed.html) (r.watershed, r.fill.dir, r.stream.*), [SAGA GIS](https://saga-gis.sourceforge.io/en/index.html) or [TauDEM](https://hydrology.usu.edu/taudem/taudem5/).
+
 <a id="fill-depressions"></a>
 
 ### Fill depressions

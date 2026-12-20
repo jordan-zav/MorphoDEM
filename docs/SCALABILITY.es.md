@@ -26,6 +26,8 @@ Con Rasterio, la evaluación por flujo solicita una caché de GDAL de 32 MiB. El
 
 ## Hidrología
 
+La hidrología de MorphoDEM sirve de apoyo al análisis morfológico en mallas moderadas. Para cuencas grandes o análisis hidrológicos completos se recomienda usar [WhiteboxTools](https://github.com/jblindsay/whitebox-tools), [GRASS GIS](https://grass.osgeo.org/grass-stable/manuals/r.watershed.html) (r.watershed, r.fill.dir, r.stream.*), [SAGA GIS](https://saga-gis.sourceforge.io/en/index.html) o [TauDEM](https://hydrology.usu.edu/taudem/taudem5/).
+
 Las herramientas hidrológicas cargan la grilla completa. Antes de calcular, una estimación conservadora de 512 bytes por celda se compara con un presupuesto de 1024 MiB por defecto, configurable con MORPHODEM_MEMORY_LIMIT_MB. Una ejecución rechazada no pasa a procesarse por bloques. Antes de aumentar el presupuesto conviene revisar la RAM disponible; la estimación no es un límite exacto de la memoria residente. Durante el relleno de depresiones y el cálculo del drenaje hay puntos de cancelación, y los productos interrumpidos nunca reemplazan una salida completa.
 
 | Método | Convención |

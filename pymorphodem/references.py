@@ -4,6 +4,35 @@ from html import escape
 
 from ._version import __version__
 from .catalogue import method_label
+from .methods import HYDROLOGY_METHODS
+
+
+def hydrology_guidance(es=False, *, style="html"):
+    """Render the same scope and resources in Processing and the method guides."""
+    intro = (
+        "La hidrología de MorphoDEM sirve de apoyo al análisis morfológico en mallas moderadas. "
+        "Para cuencas grandes o análisis hidrológicos completos se recomienda usar "
+        if es else
+        "MorphoDEM hydrology supports morphological interpretation on moderate grids. "
+        "For large catchments or full hydrological analysis, use "
+    )
+
+    def link(name, url):
+        if style == "markdown":
+            return f"[{name}]({url})"
+        if style == "html":
+            return f'<a href="{url}">{name}</a>'
+        return f"{name} ({url})"
+
+    return (
+        intro + link("WhiteboxTools", "https://github.com/jblindsay/whitebox-tools")
+        + ", " + link("GRASS GIS", "https://grass.osgeo.org/grass-stable/manuals/r.watershed.html")
+        + " (r.watershed, r.fill.dir, r.stream.*), "
+        + link("SAGA GIS", "https://saga-gis.sourceforge.io/en/index.html")
+        + (" o " if es else " or ")
+        + link("TauDEM", "https://hydrology.usu.edu/taudem/taudem5/") + "."
+    )
+
 
 SOURCES = {
     "zt": {
@@ -1354,6 +1383,8 @@ def method_help(method, es=False, *, html=True):
         entry["notes"][es],
     ]
     if not html:
+        if method in HYDROLOGY_METHODS:
+            lines[3] += "\n\n" + hydrology_guidance(es, style="text")
         return "\n\n".join(
             [
                 lines[0],
@@ -1367,6 +1398,8 @@ def method_help(method, es=False, *, html=True):
             ]
         )
     summary, formula, params, notes = map(escape, lines)
+    if method in HYDROLOGY_METHODS:
+        notes += "</p><p>" + hydrology_guidance(es)
     return (
         f"<p>{summary}</p><p><b>{labels[0]}</b><br>{formula}</p><p><b>{labels[1]}</b><br>{params}</p>"
         f"<p>{notes}</p>" + _citations(entry["original"], entry["modern"], es)

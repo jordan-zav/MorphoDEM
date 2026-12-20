@@ -15,6 +15,7 @@ from pymorphodem.references import (
     SOURCES,
     TOOL_LABELS,
     citation_text,
+    hydrology_guidance,
     short_citation,
     tool_help,
 )
@@ -52,6 +53,8 @@ def render(es=False):
     ]
     for i, (group, label, methods) in enumerate(CATEGORIES, 1):
         lines.extend([f'<a id="group-{i}"></a>', "## " + label])
+        if group == "hydrology":
+            lines.append(hydrology_guidance(es, style="markdown"))
         for key in methods:
             entry = METHODS_REFERENCE[key]
             source = {

@@ -472,9 +472,10 @@ def compute_rrim(
 
     else:
         from pymorphodem.core.execution import guard_full_grid
+        from pymorphodem.methods import HYDROLOGY_METHODS
         from pymorphodem.core.io import _require_rasterio
         with _require_rasterio().open(dem_path) as dataset:
-            guard_full_grid((dataset.height, dataset.width))
+            guard_full_grid((dataset.height, dataset.width), hydrology=method in HYDROLOGY_METHODS)
         dem, profile = read_dem(dem_path)
         out, used_scales, metadata_params = compute_rrim_array(
             dem,
