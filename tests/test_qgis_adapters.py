@@ -75,7 +75,7 @@ def processing_host(monkeypatch):
     yield lambda name: importlib.import_module(f"{spec.name}.{name}")
     for name in list(sys.modules):
         if name.startswith(spec.name + "."):
-            monkeypatch.delitem(sys.modules, name)
+            sys.modules.pop(name)  # Restoring a stub here would leak it into the next host.
 
 
 @pytest.mark.parametrize("module,class_name,extra,outputs", [
