@@ -173,7 +173,7 @@ class RRIMGenerator(LocalizedAlgorithm):
             QgsProcessingParameterBoolean(
                 self.AUTO_NORMALIZE,
                 "Create Normalized Slope and Differential Openness",
-                defaultValue=False
+                defaultValue=True
             )
         )
 

@@ -11,7 +11,9 @@ about=MorphoDEM is a QGIS terrain and micro-relief workbench with 53 methods and
     Basic morphological hydrology support: Priority-Flood depression filling, D8/MFD flow accumulation, TWI, SPI, STI, HAND and Strahler stream order.
     Reproducible workflows: Dockable workbench with background tasks and reusable JSON recipes shared across QGIS, Python API and CLI (headless-ready for non-QGIS pipelines).
     Tested platforms: QGIS 3.44.12 and 4.4.1 on Windows (declared range 3.28-4.99 is broader than tested). Seven legacy RRIM variants remain experimental visual composites. Global hydrology tools keep documented full-grid memory limits.
-changelog=1.2.0
+changelog=1.2.1
+    - The classic RRIM generator now creates the normalized slope and differential openness layers by default.
+    1.2.0
     - Support QGIS 4 and Qt 6 while retaining QGIS 3.28 and later.
     - Explain full-grid hydrology limits and point to dedicated watershed tools.
     1.1.1
@@ -36,7 +38,7 @@ changelog=1.2.0
     - Added reusable recipes shared by the workbench, Processing, Python API and CLI.
     0.5.0
     - Made QGIS the primary desktop interface with a dockable workbench, background tasks and styled results.
-version=1.2.0
+version=1.2.1
 author=Jordan Zavaleta
 email=jordanzav@gisgeo.dev
 repository=https://github.com/jordan-zav/MorphoDEM

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1
+
+- The classic RRIM generator now creates the normalized slope and differential openness layers by default, since they are the published RRIM display layers.
+
 ## 1.2.0
 
 - Added QGIS 4 and Qt 6 compatibility while retaining QGIS 3.28 as the minimum version. Processing IDs and method order are unchanged.
