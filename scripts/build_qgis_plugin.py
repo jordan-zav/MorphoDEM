@@ -5,7 +5,6 @@ from __future__ import annotations
 import argparse
 import configparser
 from datetime import datetime, timezone
-import hashlib
 import json
 from pathlib import Path
 import zipfile
@@ -33,6 +32,10 @@ def build_plugin(repo_root: Path, out_dir: Path) -> Path:
             if not source.resolve().is_relative_to(repo):
                 raise ValueError(f"Refusing to package a file outside the repository: {source}")
             files.append((source, f"{archive_root}/{source.relative_to(folder).as_posix()}"))
+    for image in sorted((repo / "docs/images").glob("qgis_*.png")):
+        if not image.resolve().is_relative_to(repo):
+            raise ValueError(f"Screenshot outside repository: {image}")
+        files.append((image, f"{package}/images/{image.name}"))
     files.append((repo / "LICENSE", f"{package}/LICENSE"))
     files.append((repo / "docs/AUTOMATION.md", f"{package}/AUTOMATION.md"))
     files.append((repo / "docs/AUTOMATIZACION.md", f"{package}/AUTOMATIZACION.md"))
@@ -48,6 +51,8 @@ def build_plugin(repo_root: Path, out_dir: Path) -> Path:
     with zipfile.ZipFile(target, "x", compression=zipfile.ZIP_DEFLATED) as archive:
         for source, name in files:
             data = source.read_bytes()
+            if name in {f"{package}/README.md", f"{package}/README.es.md"}:
+                data = data.replace(b"](../docs/images/qgis_", b"](images/qgis_")
             archive.writestr(name, data)
             manifest["files"].append({"path": name, "size": len(data)})
         archive.writestr(f"{package}/bundle_manifest.json", json.dumps(manifest, indent=2))

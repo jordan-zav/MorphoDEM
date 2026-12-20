@@ -15,6 +15,12 @@ def test_plugin_zip_contains_a_standalone_python_core_and_verified_manifest(tmp_
     with zipfile.ZipFile(bundle) as archive:
         names = set(archive.namelist())
         prefix = "morphodem/"
+        for readme in ("README.md", "README.es.md"):
+            guide = archive.read(prefix + readme).decode("utf-8")
+            for view in ("workbench_empty", "workbench_results", "processing_toolbox", "geomorphons_dialog"):
+                path = f"images/qgis_{view}.png"
+                assert f"]({path})" in guide
+                assert archive.read(prefix + path) == (repo / "docs" / path).read_bytes()
         assert prefix + "metadata.txt" in names
         assert prefix + "vendor/pymorphodem/streaming.py" in names
         assert prefix + "workbench.py" in names
