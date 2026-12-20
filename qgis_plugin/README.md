@@ -1,6 +1,6 @@
 # MorphoDEM for QGIS
 
-[Methods and references](../docs/METHODS.md) · [Métodos y referencias](../docs/METODOS.md)
+[Methods and references](../docs/METHODS.md) · [Métodos y referencias](../docs/METHODS.es.md)
 
 <img src="icon.png" alt="MorphoDEM icon" width="64">
 
@@ -40,7 +40,7 @@ The original ten tool IDs and indices of all 43 previous methods are retained
 for existing models. Processing batches and Model Designer support repeatable jobs. Each recipe run requires a fresh output folder. The manifest records
 input/output hashes and completion, cancellation or failure.
 
-The ZIP contains AUTOMATION.md in English, AUTOMATIZACION.md in Spanish,
+The ZIP contains AUTOMATION.md in English, AUTOMATION.es.md in Spanish,
 recipe.schema.json and runnable examples. In a source checkout the guides are
 in docs. Input/output paths and arbitrary Python code cannot be injected through
 recipe parameters; the executor accepts explicit method and parameter names.

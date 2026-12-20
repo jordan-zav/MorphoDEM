@@ -50,7 +50,7 @@ Derivatives account for rectangular cells. Plan curvature returns zero where the
 
 ## Method Catalogue (53 methods)
 
-[Methods and references](docs/METHODS.md) · [Métodos y referencias](docs/METODOS.md)
+[Methods and references](docs/METHODS.md) · [Métodos y referencias](docs/METHODS.es.md)
 
 | Processing group | Methods and tools |
 | --- | --- |
@@ -95,6 +95,6 @@ The [automation guide](https://github.com/jordan-zav/MorphoDEM/blob/main/docs/AU
 
 ## Validation and license
 
-The declared QGIS range is 3.28–3.99. The [documented checks](https://github.com/jordan-zav/MorphoDEM/blob/main/docs/STATUS.md) cover QGIS 3.44.12 on Windows. Full-grid hydrology uses a memory estimate with a default threshold of 1024 MiB, configurable through MORPHODEM_MEMORY_LIMIT_MB. The [scalability guide](https://github.com/jordan-zav/MorphoDEM/blob/main/docs/SCALABILITY.md) explains the limits.
+The declared QGIS range is 3.28–3.99. The [documented checks](https://github.com/jordan-zav/MorphoDEM/blob/main/docs/LIMITATIONS.md) cover QGIS 3.44.12 on Windows. Full-grid hydrology uses a memory estimate with a default threshold of 1024 MiB, configurable through MORPHODEM_MEMORY_LIMIT_MB. The [scalability guide](https://github.com/jordan-zav/MorphoDEM/blob/main/docs/SCALABILITY.md) explains the limits.
 
 The gallery uses USGS 3DEP 1 m bare-earth LiDAR (public domain) and Copernicus DEM GLO-30 (© DLR / Airbus / ESA). The code uses [GPL-3.0-or-later](https://github.com/jordan-zav/MorphoDEM/blob/main/LICENSE).

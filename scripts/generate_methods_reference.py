@@ -28,7 +28,7 @@ def render(es=False):
 
     lines = [
         tr("# MorphoDEM terrain methods", "# Métodos de terreno de MorphoDEM"),
-        tr("[Español](METODOS.md)", "[English](METHODS.md)"),
+        tr("[Español](METHODS.es.md)", "[English](METHODS.md)"),
         tr(
             "The seven Workbench groups below contain 53 methods. Processing also includes **",
             "Los siete grupos del panel reúnen 53 métodos. Processing incluye además **",
@@ -156,7 +156,7 @@ def render(es=False):
 
 
 if __name__ == "__main__":
-    for spanish, filename in enumerate(("METHODS.md", "METODOS.md")):
+    for spanish, filename in enumerate(("METHODS.md", "METHODS.es.md")):
         (ROOT / "docs" / filename).write_text(
             render(bool(spanish)), encoding="utf-8", newline="\n"
         )

@@ -22,7 +22,7 @@ with zipfile.ZipFile(args.bundle) as archive:
         relative=item["path"][len(prefix):]
         if relative.startswith("vendor/"):source=repo/relative[len("vendor/"):]
         elif relative.startswith("examples/"):source=repo/"examples/automation"/relative[len("examples/"):]
-        elif relative in ("AUTOMATION.md","AUTOMATIZACION.md","recipe.schema.json") or relative.startswith("images/"):source=repo/"docs"/relative
+        elif relative in ("AUTOMATION.md","AUTOMATION.es.md","recipe.schema.json") or relative.startswith("images/"):source=repo/"docs"/relative
         elif relative=="LICENSE":source=repo/relative
         else:source=repo/"qgis_plugin"/relative
         expected = source.read_bytes()

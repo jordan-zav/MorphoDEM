@@ -1,6 +1,6 @@
 # MorphoDEM terrain methods
 
-[Español](METODOS.md)
+[Español](METHODS.es.md)
 
 The seven Workbench groups below contain 53 methods. Processing also includes **Batch, recipes and benchmarks** for runs, recipes and timing.
 

@@ -50,7 +50,7 @@ Las derivadas respetan el espaciado rectangular. En curvatura en planta se devue
 
 ## Catálogo de métodos (53)
 
-[Methods and references](docs/METHODS.md) · [Métodos y referencias](docs/METODOS.md)
+[Methods and references](docs/METHODS.md) · [Métodos y referencias](docs/METHODS.es.md)
 
 | Grupo de Processing | Métodos y herramientas |
 | --- | --- |
@@ -89,10 +89,10 @@ La biblioteca se importa como **pymorphodem**. El comando instalado es **morphod
     morphodem compute --dem dem.tif --out slrm.tif --method slrm --window 31 --tile-size 512
     morphodem run-recipe --recipe examples/automation/terrain_recipe.json --dem dem.tif --out-dir run_001
 
-La [guía de automatización](docs/AUTOMATIZACION.md) describe las recetas portátiles y los manifiestos. Cada ejecución requiere una carpeta de salida nueva.
+La [guía de automatización](docs/AUTOMATION.es.md) describe las recetas portátiles y los manifiestos. Cada ejecución requiere una carpeta de salida nueva.
 
 ## Validación y licencia
 
-El rango declarado de QGIS es 3.28–3.99. Las [pruebas documentadas](docs/AUDITORIA_Y_ESTADO.md) corresponden a QGIS 3.44.12 en Windows. La hidrología de grilla completa estima la memoria con un umbral predeterminado de 1024 MiB, configurable mediante MORPHODEM_MEMORY_LIMIT_MB. La [guía de escalabilidad](docs/ESCALABILIDAD_Y_HIDROLOGIA.md) explica los límites.
+El rango declarado de QGIS es 3.28–3.99. Las [pruebas documentadas](docs/LIMITATIONS.es.md) corresponden a QGIS 3.44.12 en Windows. La hidrología de grilla completa estima la memoria con un umbral predeterminado de 1024 MiB, configurable mediante MORPHODEM_MEMORY_LIMIT_MB. La [guía de escalabilidad](docs/SCALABILITY.es.md) explica los límites.
 
 La galería utiliza LiDAR de terreno desnudo USGS 3DEP de 1 m (dominio público) y Copernicus DEM GLO-30 (© DLR / Airbus / ESA). El código se distribuye bajo [GPL-3.0-or-later](LICENSE).

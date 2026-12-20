@@ -1,6 +1,6 @@
 # Automating MorphoDEM
 
-English | [Español](AUTOMATIZACION.md)
+English | [Español](AUTOMATION.es.md)
 
 The same JSON recipe works in the QGIS workbench, Processing, the CLI and the
 Python API. They use the shared validator/executor in pymorphodem.recipes.

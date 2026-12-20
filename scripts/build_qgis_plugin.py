@@ -37,7 +37,7 @@ def build_plugin(repo_root: Path, out_dir: Path) -> Path:
         files.append((image, f"{package}/images/{image.name}"))
     files.append((repo / "LICENSE", f"{package}/LICENSE"))
     files.append((repo / "docs/AUTOMATION.md", f"{package}/AUTOMATION.md"))
-    files.append((repo / "docs/AUTOMATIZACION.md", f"{package}/AUTOMATIZACION.md"))
+    files.append((repo / "docs/AUTOMATION.es.md", f"{package}/AUTOMATION.es.md"))
     files.append((repo / "docs/recipe.schema.json", f"{package}/recipe.schema.json"))
     out_dir.mkdir(parents=True, exist_ok=True)
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")

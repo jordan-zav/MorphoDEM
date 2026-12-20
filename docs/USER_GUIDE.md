@@ -1,6 +1,6 @@
 # MorphoDEM user guide
 
-[Methods and references](METHODS.md) · [Métodos y referencias](METODOS.md)
+[Methods and references](METHODS.md) · [Métodos y referencias](METHODS.es.md)
 
 English | [Español](USER_GUIDE.es.md)
 
@@ -66,7 +66,7 @@ They are retained for review.
 | Full-grid memory estimate exceeds the limit | Use tiles for local products, a smaller DEM for hydrology, or review available RAM before changing MORPHODEM_MEMORY_LIMIT_MB |
 
 See [automation](AUTOMATION.md), [method details](GEOMORPHONS.md),
-[memory and tiling](SCALABILITY.md) and [known issues](STATUS.md).
+[memory and tiling](SCALABILITY.md) and [known limitations](LIMITATIONS.md).
 
 
 

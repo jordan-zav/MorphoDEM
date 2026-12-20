@@ -1384,7 +1384,7 @@ def help_url(method=None, es=False):
     """Return the reference chapter or its stable method anchor."""
     return (
         DOC_URL
-        + ("METODOS.md" if es else "METHODS.md")
+        + ("METHODS.es.md" if es else "METHODS.md")
         + ("#" + method.replace("_", "-") if method else "")
     )
 

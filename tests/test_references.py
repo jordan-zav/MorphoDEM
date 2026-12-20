@@ -46,7 +46,7 @@ def test_complete_reference_catalogue():
 @pytest.mark.parametrize("es", [False, True])
 def test_guides_match_catalogue(es):
     text = render(es)
-    file = "METODOS.md" if es else "METHODS.md"
+    file = "METHODS.es.md" if es else "METHODS.md"
     assert text == (Path(__file__).resolve().parents[1] / "docs" / file).read_text(
         encoding="utf8"
     )

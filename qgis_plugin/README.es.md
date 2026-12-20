@@ -1,6 +1,6 @@
 # MorphoDEM para QGIS
 
-[Methods and references](../docs/METHODS.md) · [Métodos y referencias](../docs/METODOS.md)
+[Methods and references](../docs/METHODS.md) · [Métodos y referencias](../docs/METHODS.es.md)
 
 <img src="icon.png" alt="Icono de MorphoDEM" width="64">
 
@@ -49,7 +49,7 @@ para los modelos existentes. La automatización admite lotes y Model Designer. C
 ejecución de receta necesita una carpeta nueva. El manifiesto registra hashes
 de entrada/salida y estados de finalización, cancelación o fallo.
 
-El ZIP incluye AUTOMATION.md en inglés, AUTOMATIZACION.md en español,
+El ZIP incluye AUTOMATION.md en inglés, AUTOMATION.es.md en español,
 recipe.schema.json y ejemplos ejecutables. En las fuentes, las guías están en
 docs. Los parámetros de receta admiten una lista explícita de métodos y opciones;
 no permiten sustituir las rutas de entrada/salida ni ejecutar código Python.

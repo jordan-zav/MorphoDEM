@@ -5,7 +5,7 @@
 - Grouped QGIS Processing tools by task and gave them readable names.
 - Illustrated the workbench and Processing documentation with QGIS screenshots.
 - Prepared a pure Python distribution named morphodem. The API, numerical core, CLI and standalone application now install under pymorphodem.
-- Documented every method with a short description, the implemented formula, parameters and verified references to the original and current sources, shown in each tool's help, the workbench and the bilingual guides docs/METHODS.md and docs/METODOS.md.
+- Documented every method with a short description, the implemented formula, parameters and verified references to the original and current sources, shown in each tool's help, the workbench and the bilingual guides docs/METHODS.md and docs/METHODS.es.md.
 - Translated the workbench and every Processing tool, group and parameter into Spanish when QGIS runs in Spanish.
 - Rendered screenshots in English and Spanish, with a real 1 m LiDAR example.
 

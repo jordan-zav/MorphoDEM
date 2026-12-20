@@ -1,6 +1,6 @@
 # Development and packaging
 
-See [Status](STATUS.md) before treating experimental methods as validated.
+See [Tested scope and limitations](LIMITATIONS.md) before treating experimental methods as validated.
 The QGIS plugin and Python package share a release version and have separate build paths.
 
 ## Build the QGIS ZIP

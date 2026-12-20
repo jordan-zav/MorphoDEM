@@ -1,6 +1,6 @@
 # Guía de uso de MorphoDEM
 
-[Methods and references](METHODS.md) · [Métodos y referencias](METODOS.md)
+[Methods and references](METHODS.md) · [Métodos y referencias](METHODS.es.md)
 
 [English](USER_GUIDE.md) | Español
 
@@ -61,7 +61,7 @@ El RRIM clásico utiliza un flujo propio. Las variantes experimentales pueden co
 | Cancelación demorada | Las operaciones nativas pueden terminar antes del siguiente punto de control. |
 | Versión anterior en memoria | El reinicio de QGIS recarga el complemento. |
 
-[Automatización](AUTOMATIZACION.md) · [Memoria y bloques](ESCALABILIDAD_Y_HIDROLOGIA.md) · [Estado y límites](AUDITORIA_Y_ESTADO.md)
+[Automatización](AUTOMATION.es.md) · [Memoria y bloques](SCALABILITY.es.md) · [Alcance probado y limitaciones](LIMITATIONS.es.md)
 
 ## Convenciones para matrices
 

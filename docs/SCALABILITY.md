@@ -1,6 +1,6 @@
 # Memory, tiling and additional hydrology
 
-English | [Español](ESCALABILIDAD_Y_HIDROLOGIA.md)
+English | [Español](SCALABILITY.es.md)
 
 Local Dominance, ASVF, MSRM and VAT use block halos. Hillshade PCA needs the full grid and its memory estimate grows with the number of directions.
 
@@ -99,4 +99,4 @@ microtests do not establish spatial continuity of production rasters.
 
 Real QGIS 3.44.12 integration has been checked on Windows without Rasterio.
 Other platforms, larger regional DEMs and optimized I/O/scratch usage remain
-work items. See [Status](STATUS.md) and [Development](DEVELOPMENT.md).
+work items. See [Tested scope and limitations](LIMITATIONS.md) and [Development](DEVELOPMENT.md).
