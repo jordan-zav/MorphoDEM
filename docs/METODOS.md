@@ -1064,7 +1064,7 @@ Jasiewicz, Jarosław; Stepinski, Tomasz F. (2013). Geomorphons — a pattern rec
 
 <a id="ref-grass"></a>
 
-Jasiewicz, Jarek; Stepinski, Tomek (2026). r.geomorphon. GRASS 8.6.0 Documentation. [Fuente](<https://grass.osgeo.org/grass-stable/manuals/r.geomorphon.html>)
+Jasiewicz, Jarek; Stepinski, Tomek (2026). r.geomorphon. GRASS 8.6 Documentation. [Fuente](<https://grass.osgeo.org/grass-stable/manuals/r.geomorphon.html>)
 
 <a id="ref-guide"></a>
 
@@ -1128,7 +1128,7 @@ Wilson, Margaret F. J.; O’Connell, Brian; Brown, Colin; Guinan, Janine C.; Gre
 
 <a id="ref-yoko"></a>
 
-Yokoyama, Ryuzo; Shirasawa, Michio; Pike, Richard J. (2002). Visualizing Topography by Openness: A New Application of Image Processing to Digital Elevation Models. Photogrammetric Engineering & Remote Sensing, 68, 257-265. [Fuente](<https://www.asprs.org/wp-content/uploads/pers/2002journal/march/2002_mar_257-265.pdf>)
+Yokoyama, Ryuzo; Shirasawa, Michio; Pike, Richard J. (2002). Visualizing Topography by Openness: A New Application of Image Processing to Digital Elevation Models. Photogrammetric Engineering & Remote Sensing, 68, 257-265. [Fuente](<https://gbank.gsj.jp/ld/resource/geolis/200201001>)
 
 <a id="ref-svf"></a>
 

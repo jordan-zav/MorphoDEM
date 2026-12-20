@@ -296,7 +296,7 @@ SOURCES = {
         "volume": "68",
         "pages": "257-265",
         "doi": "",
-        "url": "https://www.asprs.org/wp-content/uploads/pers/2002journal/march/2002_mar_257-265.pdf",
+        "url": "https://gbank.gsj.jp/ld/resource/geolis/200201001",
     },
     "chiba": {
         "authors": "Chiba, Tatsuro; Kaneta, Shin-ichi; Suzuki, Yusuke",
@@ -333,7 +333,7 @@ SOURCES = {
         "authors": "Jasiewicz, Jarek; Stepinski, Tomek",
         "year": 2026,
         "title": "r.geomorphon",
-        "container": "GRASS 8.6.0 Documentation",
+        "container": "GRASS 8.6 Documentation",
         "volume": "",
         "pages": "",
         "doi": "",
