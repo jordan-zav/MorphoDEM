@@ -16,9 +16,9 @@
 import os
 
 import numpy as np
-from .ui_labels import ui
+from .ui_labels import LocalizedAlgorithm, ui
 from qgis.core import (
-    QgsProcessingAlgorithm, QgsProcessingException,
+    QgsProcessingException,
     QgsProcessingParameterRasterLayer, QgsProcessingParameterNumber,
     QgsProcessingParameterRasterDestination,
 )
@@ -118,7 +118,7 @@ def export_rrim_geotiff(slope_layer, do_layer, output_path, slope_max=90.0, do_m
     return output_path
 
 
-class RRIMRGBComposer(QgsProcessingAlgorithm):
+class RRIMRGBComposer(LocalizedAlgorithm):
 
     INPUT_SLOPE = "INPUT_SLOPE"
     INPUT_DO = "INPUT_DO"
@@ -131,7 +131,7 @@ class RRIMRGBComposer(QgsProcessingAlgorithm):
         return "rrim_rgb_composer"
 
     def displayName(self):
-        return "RRIM classic RGB composer"
+        return ui("RRIM classic RGB composer")
 
     def group(self):
         return ui("Red relief image map (RRIM)")

@@ -1,7 +1,7 @@
 """Execute the same portable recipes used by the dock, CLI and Python API."""
-from .ui_labels import ui
+from .ui_labels import LocalizedAlgorithm, ui
 from qgis.core import (
-    QgsProcessingAlgorithm, QgsProcessingException, QgsProcessingOutputFile,
+    QgsProcessingException, QgsProcessingOutputFile,
     QgsProcessingParameterFile, QgsProcessingParameterFolderDestination,
     QgsProcessingParameterRasterLayer,
 )
@@ -9,12 +9,12 @@ from qgis.core import (
 from .suite_imports import ensure_suite_importable
 
 
-class MDEMRecipeAlgorithm(QgsProcessingAlgorithm):
+class MDEMRecipeAlgorithm(LocalizedAlgorithm):
     def name(self):
         return "run_recipe"
 
     def displayName(self):
-        return "Run portable recipe"
+        return ui("Run portable recipe")
 
     def group(self):
         return ui("Batch, recipes and benchmarks")

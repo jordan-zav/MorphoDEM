@@ -1,10 +1,9 @@
 from __future__ import annotations
-from .ui_labels import ui
+from .ui_labels import LocalizedAlgorithm, ui
 
 import os
 
 from qgis.core import (
-    QgsProcessingAlgorithm,
     QgsProcessingException,
     QgsProcessingParameterNumber,
     QgsProcessingParameterRasterDestination,
@@ -16,7 +15,7 @@ from qgis.PyQt.QtGui import QIcon
 from .suite_imports import ensure_suite_importable
 
 
-class MDEMTPITWIAlgorithm(QgsProcessingAlgorithm):
+class MDEMTPITWIAlgorithm(LocalizedAlgorithm):
     INPUT_DEM = "INPUT_DEM"
     WINDOW_SMALL = "WINDOW_SMALL"
     WINDOW_LARGE = "WINDOW_LARGE"
@@ -28,7 +27,7 @@ class MDEMTPITWIAlgorithm(QgsProcessingAlgorithm):
         return "mdem_tpi_twi"
 
     def displayName(self):
-        return "TPI and wetness proxy"
+        return ui("TPI and wetness proxy")
 
     def group(self):
         return ui("Topographic position and roughness")

@@ -52,14 +52,14 @@ Las derivadas respetan el espaciado rectangular. En curvatura en planta se devue
 
 | Grupo de Processing | Métodos y herramientas |
 | --- | --- |
-| **Visualización del relieve** | Sombreado · Sombreado multidireccional · Hillshade PCA · Sky-view factor · Anisotropic sky-view factor · Positive openness · Negative openness · Openness difference · Local dominance · Modelo simple de relieve local (SLRM) · Local relief model (Hesse) · Multi-scale relief model (MSRM) · Multi-scale topographic position (MSTP) · Visualization for archaeological topography (VAT) |
-| **Mapa de relieve rojo (RRIM)** | RRIM baseline · RRIM multiscale · RRIM anisotropic · RRIM anisotropic multiscale · RRIM structural · RRIM structural multiscale · RRIM plus · RRIM classic generator · RRIM classic RGB composer |
+| **Visualización del relieve** | Sombreado · Sombreado multidireccional · Sombreado por componentes principales (PCA) · Factor de visión del cielo · Factor de visión del cielo anisotrópico · Apertura positiva · Apertura negativa · Diferencia de aperturas · Dominancia local · Modelo simple de relieve local (SLRM) · Modelo de relieve local (Hesse) · Modelo de relieve multiescala (MSRM) · Posición topográfica multiescala (MSTP) · Visualización para topografía arqueológica (VAT) |
+| **Mapa de relieve rojo (RRIM)** | RRIM básico · RRIM multiescala · RRIM anisotrópico · RRIM anisotrópico multiescala · RRIM estructural · RRIM estructural multiescala · RRIM plus · Generador del RRIM clásico · Compositor RGB del RRIM clásico |
 | **Pendiente y orientación** | Pendiente · Orientación · Componente norte · Componente este |
-| **Curvatura** | Profile curvature · Plan curvature · Tangential curvature · Mean curvature · Gaussian curvature · Curvature set (profile, plan, mean) |
-| **Posición topográfica y rugosidad** | Topographic position index (TPI) · Deviation from mean elevation (DEV) · Local relief · Elevation standard deviation · Terrain ruggedness index (TRI) · Terrain ruggedness index (Riley) · Vector ruggedness measure (VRM) · Surface area ratio · TPI and wetness proxy |
+| **Curvatura** | Curvatura de perfil · Curvatura en planta · Curvatura tangencial · Curvatura media · Curvatura gaussiana · Conjunto de curvaturas (perfil, planta, media) |
+| **Posición topográfica y rugosidad** | Índice de posición topográfica (TPI) · Desviación de la elevación media (DEV) · Relieve local · Desviación estándar de la elevación · Índice de rugosidad del terreno (TRI) · Índice de rugosidad del terreno (Riley) · Medida vectorial de rugosidad (VRM) · Relación de área superficial · TPI e indicador de humedad |
 | **Formas del terreno** | Geomorfones · Patrón ternario de geomorfones · Geomorfones simplificados (versión anterior) · Geomorfones por línea de visión (10 formas) |
-| **Hidrología** | Fill depressions · Flow direction (D8) · Flow accumulation (D8) · Flow accumulation (MFD) · Flow length (D8) · Drainage basins (D8) · Strahler stream order · Height above nearest drainage (HAND) · Topographic wetness index (D8) · Topographic wetness index (MFD) · Wetness proxy · Stream power index (D8) · Sediment transport index (D8) |
-| **Lotes, recetas y pruebas de rendimiento** | Compute any method · Compute any method on a folder of DEMs · Run portable recipe · Benchmark methods · Benchmark methods on a folder of DEMs |
+| **Hidrología** | Rellenar depresiones · Dirección de flujo (D8) · Acumulación de flujo (D8) · Acumulación de flujo (MFD) · Longitud de flujo (D8) · Cuencas de drenaje (D8) · Orden de cauces de Strahler · Altura sobre el drenaje más cercano (HAND) · Índice topográfico de humedad (D8) · Índice topográfico de humedad (MFD) · Indicador de humedad · Índice de potencia del cauce (D8) · Índice de transporte de sedimentos (D8) |
+| **Lotes, recetas y pruebas de rendimiento** | Calcular cualquier método · Calcular cualquier método en una carpeta de MDE · Ejecutar receta portable · Medir el rendimiento de los métodos · Medir el rendimiento en una carpeta de MDE |
 
 Las siete variantes RRIM del núcleo son composiciones experimentales. Las dos herramientas clásicas producen las capas de visualización y la imagen RGB.
 

@@ -1,10 +1,9 @@
 from __future__ import annotations
-from .ui_labels import ui
+from .ui_labels import LocalizedAlgorithm, ui
 
 import os
 
 from qgis.core import (
-    QgsProcessingAlgorithm,
     QgsProcessingException,
     QgsProcessingParameterRasterDestination,
     QgsProcessingParameterRasterLayer,
@@ -15,7 +14,7 @@ from qgis.PyQt.QtGui import QIcon
 from .suite_imports import ensure_suite_importable
 
 
-class MDEMCurvatureAlgorithm(QgsProcessingAlgorithm):
+class MDEMCurvatureAlgorithm(LocalizedAlgorithm):
     INPUT_DEM = "INPUT_DEM"
     OUT_PROFILE = "OUT_PROFILE"
     OUT_PLAN = "OUT_PLAN"
@@ -25,7 +24,7 @@ class MDEMCurvatureAlgorithm(QgsProcessingAlgorithm):
         return "mdem_curvature"
 
     def displayName(self):
-        return "Curvature set (profile, plan, mean)"
+        return ui("Curvature set (profile, plan, mean)")
 
     def group(self):
         return ui("Curvature")

@@ -1,4 +1,6 @@
 """QGIS display strings. Keep method IDs and saved recipes language independent."""
+from qgis.core import QgsProcessingAlgorithm
+
 from .suite_imports import spanish_help
 
 SPANISH = {
@@ -53,8 +55,130 @@ SPANISH = {
     "Geomorphon flatness (degrees)": "Umbral de planitud de geomorfones (grados)",
     "Geomorphon inner steps to skip": "Pasos interiores que se omiten en los geomorfones",
     "Output GeoTIFF": "GeoTIFF de salida",
+    'Anisotropic sky-view factor': 'Factor de visión del cielo anisotrópico',
+    'Benchmark methods': 'Medir el rendimiento de los métodos',
+    'Benchmark methods on a folder of DEMs': 'Medir el rendimiento en una carpeta de MDE',
+    'Compute any method': 'Calcular cualquier método',
+    'Compute any method on a folder of DEMs': 'Calcular cualquier método en una carpeta de MDE',
+    'Curvature set (profile, plan, mean)': 'Conjunto de curvaturas (perfil, planta, media)',
+    'Deviation from mean elevation (DEV)': 'Desviación de la elevación media (DEV)',
+    'Drainage basins (D8)': 'Cuencas de drenaje (D8)',
+    'Elevation standard deviation': 'Desviación estándar de la elevación',
+    'Fill depressions': 'Rellenar depresiones',
+    'Flow accumulation (D8)': 'Acumulación de flujo (D8)',
+    'Flow accumulation (MFD)': 'Acumulación de flujo (MFD)',
+    'Flow direction (D8)': 'Dirección de flujo (D8)',
+    'Flow length (D8)': 'Longitud de flujo (D8)',
+    'Gaussian curvature': 'Curvatura gaussiana',
+    'Height above nearest drainage (HAND)': 'Altura sobre el drenaje más cercano (HAND)',
+    'Hillshade PCA': 'Sombreado por componentes principales (PCA)',
+    'Local dominance': 'Dominancia local',
+    'Local relief': 'Relieve local',
+    'Local relief model (Hesse)': 'Modelo de relieve local (Hesse)',
+    'Mean curvature': 'Curvatura media',
+    'Multi-scale relief model (MSRM)': 'Modelo de relieve multiescala (MSRM)',
+    'Multi-scale topographic position (MSTP)': 'Posición topográfica multiescala (MSTP)',
+    'Negative openness': 'Apertura negativa',
+    'Openness difference': 'Diferencia de aperturas',
+    'Plan curvature': 'Curvatura en planta',
+    'Positive openness': 'Apertura positiva',
+    'Profile curvature': 'Curvatura de perfil',
+    'RRIM anisotropic': 'RRIM anisotrópico',
+    'RRIM anisotropic multiscale': 'RRIM anisotrópico multiescala',
+    'RRIM baseline': 'RRIM básico',
+    'RRIM classic RGB composer': 'Compositor RGB del RRIM clásico',
+    'RRIM classic generator': 'Generador del RRIM clásico',
+    'RRIM multiscale': 'RRIM multiescala',
+    'RRIM plus': 'RRIM plus',
+    'RRIM structural': 'RRIM estructural',
+    'RRIM structural multiscale': 'RRIM estructural multiescala',
+    'Run portable recipe': 'Ejecutar receta portable',
+    'Sediment transport index (D8)': 'Índice de transporte de sedimentos (D8)',
+    'Sky-view factor': 'Factor de visión del cielo',
+    'Strahler stream order': 'Orden de cauces de Strahler',
+    'Stream power index (D8)': 'Índice de potencia del cauce (D8)',
+    'Surface area ratio': 'Relación de área superficial',
+    'TPI and wetness proxy': 'TPI e indicador de humedad',
+    'Tangential curvature': 'Curvatura tangencial',
+    'Terrain ruggedness index (Riley)': 'Índice de rugosidad del terreno (Riley)',
+    'Terrain ruggedness index (TRI)': 'Índice de rugosidad del terreno (TRI)',
+    'Topographic position index (TPI)': 'Índice de posición topográfica (TPI)',
+    'Topographic wetness index (D8)': 'Índice topográfico de humedad (D8)',
+    'Topographic wetness index (MFD)': 'Índice topográfico de humedad (MFD)',
+    'Vector ruggedness measure (VRM)': 'Medida vectorial de rugosidad (VRM)',
+    'Visualization for archaeological topography (VAT)': 'Visualización para topografía arqueológica (VAT)',
+    'Wetness proxy': 'Indicador de humedad',
+    'Anisotropy Weight': 'Peso de anisotropía',
+    'Azimuth': 'Azimut',
+    'Canonical ternary pattern': 'Patrón ternario canónico',
+    'Classification confidence': 'Confianza de la clasificación',
+    'Compass directions': 'Direcciones de la brújula',
+    'Create Normalized Slope and Differential Openness': 'Crear pendiente normalizada y apertura diferencial',
+    'Differential Openness': 'Apertura diferencial',
+    'Differential Openness maximum': 'Máximo de la apertura diferencial',
+    'Differential Openness minimum': 'Mínimo de la apertura diferencial',
+    'Differential Openness raster': 'Ráster de apertura diferencial',
+    'Directional Weight': 'Peso direccional',
+    'Flat threshold (elevation units)': 'Umbral de llanura (unidades de elevación)',
+    'Flatness threshold (degrees)': 'Umbral de planitud (grados)',
+    'Hillshade vertical factor': 'Factor vertical del sombreado',
+    'Inner steps to skip': 'Pasos interiores que se omiten',
+    'Input DEM (optional)': 'MDE de entrada (opcional)',
+    'Input DEM (projected CRS)': 'MDE de entrada (SRC proyectado)',
+    'Input DEM folder': 'Carpeta de MDE de entrada',
+    'Input raster surface (DEM)': 'Superficie ráster de entrada (MDE)',
+    'Landform classes': 'Clases de formas del terreno',
+    'Landform classes (1-10)': 'Clases de formas del terreno (1-10)',
+    'Large window': 'Ventana grande',
+    'Light altitude (degrees)': 'Altura de la luz (grados)',
+    'MSRM / MSTP odd windows (pixels, comma-separated)': 'Ventanas impares de MSRM / MSTP (píxeles, separadas por comas)',
+    'Maximum radius (pixels)': 'Radio máximo (píxeles)',
+    'Method': 'Método',
+    'Minimum contributing cells for streams': 'Celdas mínimas de contribución para cauces',
+    'Minimum radius (pixels)': 'Radio mínimo (píxeles)',
+    'MorphoDEM JSON recipe': 'Receta JSON de MorphoDEM',
+    'New output folder': 'Nueva carpeta de salida',
+    'Normalized Differential Openness': 'Apertura diferencial normalizada',
+    'Normalized Slope': 'Pendiente normalizada',
+    'Output folder': 'Carpeta de salida',
+    'Pattern': 'Patrón',
+    'RRIM RGB GeoTIFF': 'GeoTIFF RGB del RRIM',
+    'Recipe execution manifest': 'Manifiesto de ejecución de la receta',
+    'Recursive': 'Recursivo',
+    'Relief azimuth (degrees)': 'Azimut del relieve (grados)',
+    'Repeats': 'Repeticiones',
+    'Roughness Weight': 'Peso de rugosidad',
+    'Save RRIM++ debug intermediates': 'Guardar intermedios de depuración de RRIM++',
+    'Scales (comma-separated)': 'Escalas (separadas por comas)',
+    'Search radius (cells)': 'Radio de búsqueda (celdas)',
+    'Slope maximum (degrees)': 'Pendiente máxima (grados)',
+    'Slope raster': 'Ráster de pendiente',
+    'Small window': 'Ventana pequeña',
+    'Structural Weight': 'Peso estructural',
+    'Synthetic DEM size': 'Tamaño del MDE sintético',
+    'TPI large': 'TPI grande',
+    'TPI small': 'TPI pequeño',
+    'Temporary raster directory (optional)': 'Carpeta temporal de rásteres (opcional)',
+    'Tile size (0 disables)': 'Tamaño de bloque (0 lo desactiva)',
 }
 
 
 def ui(text):
     return SPANISH.get(text, text) if spanish_help() else text
+
+
+class LocalizedAlgorithm(QgsProcessingAlgorithm):
+    """Translate parameter and output descriptions as they are registered."""
+
+    def addParameter(self, parameter, *args, **kwargs):
+        _translate(parameter)
+        return super().addParameter(parameter, *args, **kwargs)
+
+    def addOutput(self, output):
+        _translate(output)
+        return super().addOutput(output)
+
+
+def _translate(definition):
+    if hasattr(definition, "setDescription") and hasattr(definition, "description"):
+        definition.setDescription(ui(definition.description()))

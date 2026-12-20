@@ -1,10 +1,9 @@
 from __future__ import annotations
-from .ui_labels import ui
+from .ui_labels import LocalizedAlgorithm, ui
 
 import os
 
 from qgis.core import (
-    QgsProcessingAlgorithm,
     QgsProcessingException,
     QgsProcessingParameterBoolean,
     QgsProcessingParameterEnum,
@@ -25,7 +24,7 @@ def _suite_methods():
     return list(METHODS)
 
 
-class MDEMSuiteComputeAlgorithm(QgsProcessingAlgorithm):
+class MDEMSuiteComputeAlgorithm(LocalizedAlgorithm):
     INPUT_DEM = "INPUT_DEM"
     METHOD = "METHOD"
     WINDOW = "WINDOW"
@@ -46,7 +45,7 @@ class MDEMSuiteComputeAlgorithm(QgsProcessingAlgorithm):
         return "mdem_suite_compute"
 
     def displayName(self):
-        return "Compute any method"
+        return ui("Compute any method")
 
     def group(self):
         return ui("Batch, recipes and benchmarks")

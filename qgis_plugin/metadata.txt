@@ -13,6 +13,7 @@ about=MorphoDEM is a QGIS terrain and micro-relief workbench with 53 methods and
 changelog=1.1.0
     - Grouped Processing tools by task, clarified tool names and added illustrated guides.
     - Unified the bundled Python core and the pure Python distribution under pymorphodem.
+    - Workbench and Processing tools follow the QGIS language (English or Spanish).
     - Each tool's help now shows a description, the implemented formula, parameters and verified original and current references.
     1.0.1
     - Replaced embedded SHA-256 hex strings in bundle_manifest.json with file sizes to clear QGIS Plugin Repository detect-secrets false positives. No numerical or UI changes.

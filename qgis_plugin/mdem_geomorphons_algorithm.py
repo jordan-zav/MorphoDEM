@@ -1,10 +1,9 @@
 from __future__ import annotations
-from .ui_labels import ui
+from .ui_labels import LocalizedAlgorithm, ui
 
 import os
 
 from qgis.core import (
-    QgsProcessingAlgorithm,
     QgsProcessingException,
     QgsProcessingParameterNumber,
     QgsProcessingParameterRasterDestination,
@@ -16,7 +15,7 @@ from qgis.PyQt.QtGui import QIcon
 from .suite_imports import ensure_suite_importable
 
 
-class MDEMGeomorphonsAlgorithm(QgsProcessingAlgorithm):
+class MDEMGeomorphonsAlgorithm(LocalizedAlgorithm):
     INPUT_DEM = "INPUT_DEM"
     RADIUS = "RADIUS"
     THRESHOLD = "THRESHOLD"

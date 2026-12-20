@@ -1,10 +1,9 @@
 from __future__ import annotations
-from .ui_labels import ui
+from .ui_labels import LocalizedAlgorithm, ui
 
 import os
 
 from qgis.core import (
-    QgsProcessingAlgorithm,
     QgsProcessingParameterFolderDestination,
     QgsProcessingParameterNumber,
     QgsProcessingParameterRasterLayer,
@@ -15,7 +14,7 @@ from qgis.PyQt.QtGui import QIcon
 from .suite_imports import ensure_suite_importable
 
 
-class MDEMSuiteBenchmarkAlgorithm(QgsProcessingAlgorithm):
+class MDEMSuiteBenchmarkAlgorithm(LocalizedAlgorithm):
     DEM = "DEM"
     OUT_DIR = "OUT_DIR"
     SIZE = "SIZE"
@@ -29,7 +28,7 @@ class MDEMSuiteBenchmarkAlgorithm(QgsProcessingAlgorithm):
         return "mdem_suite_benchmark"
 
     def displayName(self):
-        return "Benchmark methods"
+        return ui("Benchmark methods")
 
     def group(self):
         return ui("Batch, recipes and benchmarks")

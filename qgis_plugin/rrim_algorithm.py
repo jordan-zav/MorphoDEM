@@ -23,11 +23,10 @@ following Chiba, Kaneta & Suzuki (2008).
 
 import os
 import uuid
-from .ui_labels import ui
+from .ui_labels import LocalizedAlgorithm, ui
 from typing import ClassVar
 
 from qgis.core import (
-    QgsProcessingAlgorithm,
     QgsProcessingContext,
     QgsProcessingParameterRasterLayer,
     QgsProcessingParameterRasterDestination,
@@ -113,7 +112,7 @@ class _LayerNamePostProcessor(QgsProcessingLayerPostProcessorInterface):
             layer.triggerRepaint()
 
 
-class RRIMGenerator(QgsProcessingAlgorithm):
+class RRIMGenerator(LocalizedAlgorithm):
 
     INPUT_RASTER = "INPUT_RASTER"
     OUT_SLOPE = "OUT_SLOPE"
@@ -126,7 +125,7 @@ class RRIMGenerator(QgsProcessingAlgorithm):
         return "rrim_generator"
 
     def displayName(self):
-        return "RRIM classic generator"
+        return ui("RRIM classic generator")
 
     def group(self):
         return ui("Red relief image map (RRIM)")
