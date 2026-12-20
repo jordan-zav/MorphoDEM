@@ -1,5 +1,7 @@
 # MorphoDEM documentation
 
+[Methods and references](METHODS.md) · [Métodos y referencias](METODOS.md)
+
 English | [Español](README.es.md)
 
 The introduction is in the [project README](../README.md). QGIS is the primary desktop

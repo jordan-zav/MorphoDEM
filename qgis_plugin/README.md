@@ -1,5 +1,7 @@
 # MorphoDEM for QGIS
 
+[Methods and references](../docs/METHODS.md) · [Métodos y referencias](../docs/METODOS.md)
+
 <img src="icon.png" alt="MorphoDEM icon" width="64">
 
 English | [Español](README.es.md)
@@ -30,7 +32,7 @@ The provider ID is morphodem_rrim_suite. Its 64 tools comprise:
 - single/folder benchmarks;
 - curvature, TPI/wetness and two geomorphon blocks;
 - classic RRIM generation and RGB composition;
-- run_recipe, shown as Run portable recipe in the Automation group.
+- run_recipe, shown as Run portable recipe in the **Batch, recipes and benchmarks** group.
 
 The original ten tool IDs and indices of all 43 previous methods are retained
 for existing models. Processing batches and Model Designer support repeatable jobs. Each recipe run requires a fresh output folder. The manifest records
@@ -49,9 +51,7 @@ Hillshade PCA uses the whole DEM and a direction-dependent memory check. The
 other four use pixel halos. Generic and batch Processing forms use
 RELIEF_AZIMUTH for ASVF/VAT and MSRM_SCALES for MSRM.
 
-Geomorphometry includes tangential and Gaussian curvature, northness, eastness,
-VRM, DEV, elevation standard deviation, surface area ratio and openness difference.
-Hydrology includes D8 SPI and STI on the filled DEM. STI requires metre units.
+**Slope and aspect** includes the two aspect components. **Curvature** covers five curvature measures. **Topographic position and roughness** groups local statistics. **Relief visualization** includes openness difference. **Landforms** groups the geomorphon models. Hydrology includes D8 SPI and STI on the filled DEM. STI requires metre units.
 RRIM gradients use rectangular DEM spacing.
 
 The seven core RRIM variants are experimental compositions and are separate from the

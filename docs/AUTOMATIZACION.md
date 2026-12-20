@@ -74,7 +74,7 @@ Activa MorphoDEM y ejecuta en la consola Python de QGIS:
     print(result["MANIFEST"])
 
 La herramienta Run portable recipe devuelve una carpeta de salida y un
-manifiesto. El panel añade además las capas al proyecto. Aparece en Automation. También
+manifiesto. El panel añade además las capas al proyecto. Aparece en **Batch, recipes and benchmarks**. También
 puedes incorporarla a Model Designer o ejecutarla por lotes con una tabla de
 DEM, recetas y carpetas de salida. Usa una carpeta distinta por ejecución.
 

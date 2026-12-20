@@ -1,5 +1,7 @@
 # Guía de uso de MorphoDEM
 
+[Methods and references](METHODS.md) · [Métodos y referencias](METODOS.md)
+
 [English](USER_GUIDE.md) | Español
 
 ## Instalación y entrada
@@ -10,12 +12,12 @@ Se utiliza un DEM local de una banda, preferiblemente un GeoTIFF con máscara No
 
 ## Panel de terreno
 
-**Ráster → MorphoDEM → MorphoDEM** abre el panel. **Project layer** muestra los rásteres del proyecto. El panel vacío presenta la pendiente como método inicial.
+**Ráster → MorphoDEM → MorphoDEM** abre el panel. **Project layer** muestra los rásteres del proyecto. El panel se abre en **Relief visualization → Hillshade**. Al situar el puntero sobre el resumen aparecen la fórmula y las referencias completas.
 
 ![Panel antes de seleccionar el DEM](images/qgis_workbench_empty.png)
 
 1. En **Input DEM** se selecciona la capa. Debajo aparecen las dimensiones, el CRS y el tamaño de píxel.
-2. En **Products** se añaden por separado **Geomorphometry → slope** y **Terrain forms → geomorphons** con **Add product**. Cada entrada conserva sus parámetros y utiliza el DEM original. Para cambiar los valores se retira y se vuelve a añadir la entrada. Con la lista vacía se ejecuta la selección actual.
+2. En **Products** se añaden por separado **Slope and aspect → Slope** y **Landforms → Geomorphons** con **Add product**. Cada entrada conserva sus parámetros y utiliza el DEM original. Para cambiar los valores se retira y se vuelve a añadir la entrada. Con la lista vacía se ejecuta la selección actual.
 3. **Save recipe** guarda JSON portátil. **Load recipe** también admite formatos anteriores. Una resolución especificada se comprueba en ambos ejes. La distancia física de una ventana en píxeles varía con la resolución.
 4. Una vez seleccionada la carpeta de salida, **Run and add layers** inicia una tarea en segundo plano. **Run log** muestra rutas y errores. La cancelación se aplica en puntos seguros y conserva los productos terminados.
 
@@ -25,13 +27,13 @@ La grilla sintética de 79 × 65 celdas tiene píxeles de 3 × 2 m en WGS 84 / U
 
 ## Processing
 
-**Procesos → Caja de herramientas → MorphoDEM → Terrain forms → geomorphons** abre el diálogo individual. El proveedor morphodem_rrim_suite reúne 53 métodos individuales, ocho herramientas mdem_, dos de RRIM clásico y Run portable recipe.
+**Procesos → Caja de herramientas → MorphoDEM → Landforms → Geomorphons** abre el diálogo individual. Processing reúne 53 métodos individuales y 11 herramientas fijas.
 
-![Grupo Terrain forms desplegado](images/qgis_processing_toolbox.png)
+![Grupo Landforms desplegado](images/qgis_processing_toolbox.png)
 
 ![Parámetros y salida de geomorphons](images/qgis_geomorphons_dialog.png)
 
-El ejemplo utiliza una ventana de 9 píxeles, un umbral de planitud de 1° y cero pasos interiores omitidos. Tile size igual a 0 procesa la grilla completa. La [guía de geomorphons](GEOMORPHONS.es.md) explica la distancia física y el tratamiento de NoData. La herramienta mdem_geomorphons_los genera también el patrón ternario.
+El ejemplo utiliza una ventana de 9 píxeles, un umbral de planitud de 1° y cero pasos interiores omitidos. Tile size igual a 0 procesa la grilla completa. La [guía de geomorphons](GEOMORPHONS.es.md) explica la distancia física y el tratamiento de NoData. La herramienta **Geomorphons, line of sight (10 forms)** genera también el patrón ternario.
 
 ## Carpeta de salida
 
