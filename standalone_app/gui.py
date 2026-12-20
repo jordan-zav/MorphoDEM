@@ -22,6 +22,11 @@ METHOD_NAME_TO_KEY = {item["name"]: item["key"] for item in METHOD_DEFS}
 METHOD_NAME_TO_HELP = {item["name"]: item["help"] for item in METHOD_DEFS}
 METHOD_NAMES = [item["name"] for item in METHOD_DEFS]
 
+# Keep previously selected relief labels usable without adding duplicate menu items.
+for _key, _label in RELIEF_LABELS.items():
+    METHOD_NAME_TO_KEY.setdefault(_label, _key)
+    METHOD_NAME_TO_HELP.setdefault(_label, METHOD_NAME_TO_HELP.get(method_label(_key), RELIEF_DESCRIPTIONS[_key]))
+
 
 class MorphoDEMGUI(tk.Tk):
     def __init__(self) -> None:

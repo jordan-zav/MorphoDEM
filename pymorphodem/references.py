@@ -92,7 +92,7 @@ SOURCES = {
         "year": 2014,
         "title": "Priority-flood: An optimal depression-filling and watershed-labeling algorithm for digital "
         "elevation models",
-        "container": "Computers &amp; Geosciences",
+        "container": "Computers & Geosciences",
         "volume": "62",
         "pages": "117-127",
         "doi": "10.1016/j.cageo.2013.04.024",
@@ -155,7 +155,7 @@ SOURCES = {
         "year": 2017,
         "title": "Parallel non-divergent flow accumulation for trillion cell digital elevation models on desktops "
         "or clusters",
-        "container": "Environmental Modelling &amp; Software",
+        "container": "Environmental Modelling & Software",
         "volume": "92",
         "pages": "202-212",
         "doi": "10.1016/j.envsoft.2017.02.022",
@@ -187,7 +187,7 @@ SOURCES = {
         "authors": "Freeman, T.Graham",
         "year": 1991,
         "title": "Calculating catchment area with divergent flow based on a regular grid",
-        "container": "Computers &amp; Geosciences",
+        "container": "Computers & Geosciences",
         "volume": "17",
         "pages": "413-422",
         "doi": "10.1016/0098-3004(91)90048-i",
@@ -339,14 +339,24 @@ SOURCES = {
         "doi": "",
         "url": "https://grass.osgeo.org/grass-stable/manuals/r.geomorphon.html",
     },
+    "livt": {
+        "authors": "Hesse, Ralf",
+        "year": 2016,
+        "title": "Visualisierung hochauflösender Digitaler Geländemodelle mit LiVT",
+        "container": "3D-Anwendungen in der Archäologie. Berlin Studies of the Ancient World, Edition Topoi",
+        "volume": "34",
+        "pages": "109-128",
+        "doi": "10.17171/3-34-7",
+        "url": "https://edition-topoi.org/article/1042-visualisierung-hochauflosender-digitaler-gelandemodelle-mit-livt/",
+    },
     "guide": {
-        "authors": "Hesse, Ralf; Kokalj, Žiga",
+        "authors": "Kokalj, Žiga; Hesse, Ralf",
         "year": 2017,
         "title": "Airborne laser scanning raster data visualization. A Guide to Good Practice",
         "container": "ZRC SAZU, ISBN 978-961-05-0012-4",
         "volume": "14",
         "pages": "90 pp.",
-        "doi": "",
+        "doi": "10.3986/9789612549848",
         "url": "https://knjigarna.zrc-sazu.si/en/publikacije/airborne-laser-scanning-raster-data-visualization-1",
     },
 }
@@ -641,8 +651,8 @@ _add(
     _join(
         _GRID,
         (
-            "First azimuth in degrees (API default 0°), h = 45°, vertical factor 1.",
-            "Primer acimut en grados (API 0°), h = 45°, factor vertical 1.",
+            "First azimuth in degrees (API default 0°, Processing 45°), h = 45°, vertical factor 1.",
+            "Primer acimut en grados (API 0°, Processing 45°), h = 45°, factor vertical 1.",
         ),
     ),
     "horn guide",
@@ -798,10 +808,10 @@ _add(
             "Radios interior y exterior en píxeles, número de rayos, resultado en grados.",
         ),
     ),
-    "guide vat",
+    "livt guide",
     (
-        "MorphoDEM averages signed angles over distinct offsets per ray inside the inclusive ring. Edges and gaps stop sampling. Positive values indicate higher surroundings.",
-        "MorphoDEM promedia ángulos con signo en posiciones distintas por rayo dentro del anillo inclusivo. Bordes y vacíos interrumpen el muestreo. Los valores positivos indican un entorno más alto.",
+        "MorphoDEM omits observer height and averages signed angles over distinct offsets per ray inside the inclusive ring. Edges and gaps stop sampling. Positive values indicate higher surroundings.",
+        "MorphoDEM omite la altura del observador y promedia ángulos con signo en posiciones distintas por rayo dentro del anillo inclusivo. Bordes y vacíos interrumpen el muestreo. Los valores positivos indican un entorno más alto.",
     ),
 )
 _GAUSS = _join(
@@ -857,8 +867,8 @@ _add(
     _join(
         _EDGE,
         (
-            "MorphoDEM averages residuals against each square mean instead of differencing successive smooths.",
-            "MorphoDEM promedia residuos respecto a cada media cuadrada en lugar de restar suavizados sucesivos.",
+            "MorphoDEM averages residuals from square moving windows instead of differencing successive smooths.",
+            "MorphoDEM promedia residuos respecto a la media de cada ventana cuadrada en lugar de restar suavizados sucesivos.",
         ),
     ),
 )
@@ -898,8 +908,8 @@ _add(
 
 
 _RR = (
-    "Experimental MorphoDEM scalar composition. Classic RRIM uses slope and differential openness. N rescales finite values globally to 0–1 and maps constants to zero.",
-    "Composición escalar experimental de MorphoDEM. El RRIM clásico usa pendiente y apertura diferencial. N reescala globalmente los valores válidos a 0–1 y convierte las constantes en cero.",
+    "Experimental MorphoDEM scalar composition. Classic RRIM uses slope and differential openness. N(x) = (x − min)/(max − min) uses global finite extrema and maps constants to zero.",
+    "Composición escalar experimental de MorphoDEM. El RRIM clásico usa pendiente y apertura diferencial. N(x) = (x − mín)/(máx − mín) usa extremos globales válidos y convierte las constantes en cero.",
 )
 _BASE = (
     "B = 0.6 N(local range) + 0.4 N(slope in degrees).",
@@ -1002,8 +1012,8 @@ _add(
         _WINDOW,
         _AXIS,
         (
-            "Weights for anisotropy, roughness and structure ≥ 0, sum ≤ 1.",
-            "Pesos de anisotropía, rugosidad y estructura ≥ 0, suma ≤ 1.",
+            "Weights u, v, w for anisotropy, roughness and structure ≥ 0, sum ≤ 1.",
+            "Pesos u, v, w de anisotropía, rugosidad y estructura ≥ 0, suma ≤ 1.",
         ),
     ),
     "chiba tensor",
@@ -1040,7 +1050,7 @@ _add(
         _LOS,
         (
             "T uses the counts of negative and positive signs. Classes 1–10 are flat, peak, ridge, shoulder, spur, slope, hollow, footslope, valley and pit.",
-            "T usa los recuentos de signos negativos y positivos. Clases 1–10 en orden de llanura, cima, cresta, hombro, espolón, ladera, concavidad, pie de ladera, valle y depresión.",
+            "T usa los recuentos de signos negativos y positivos. Las clases 1–10 corresponden, en orden, a llanura, cima, cresta, hombro, espolón, ladera, concavidad, pie de ladera, valle y depresión.",
         ),
     ),
 )
@@ -1070,15 +1080,15 @@ _FLOW = (
 _D8 = _join(
     _FLOW,
     (
-        "D8 selects the steepest positive drop per distance. Ties follow clockwise order from north.",
-        "D8 elige el mayor descenso positivo por distancia. Los empates se resuelven en sentido horario desde el norte.",
+        "F is filled elevation and r is the receiver. D8 selects the steepest positive drop per distance. Ties follow clockwise order from north.",
+        "F es la cota rellena y r el receptor. D8 elige el mayor descenso positivo por distancia. Los empates se resuelven en sentido horario desde el norte.",
     ),
 )
 _MFD = _join(
     _FLOW,
     (
-        "Freeman fractions use positive drops per distance raised to 1.1, without contour weights.",
-        "Las fracciones de Freeman usan descensos positivos por distancia elevados a 1.1, sin pesos de contorno.",
+        "Freeman fractions use downhill slopes s = max(0, ΔF/d) raised to 1.1, without contour weights.",
+        "Las fracciones de Freeman usan pendientes de bajada s = máx(0, ΔF/d) elevadas a 1.1, sin pesos de contorno.",
     ),
 )
 _add(
@@ -1194,7 +1204,7 @@ _add(
         "Ordena los tramos por jerarquía de afluentes.",
     ),
     "order = max(1, m + I(count(m) ≥ 2))",
-    r"O=\max(1,m+\mathbf1_{n_m\ge2})",
+    r"O=\max(1,m+\mathbf{1}_{n_m\ge 2})",
     _STREAM,
     "strahler d8",
     _join(
@@ -1344,7 +1354,10 @@ def method_help(method, es=False, *, html=True):
     if not html:
         return "\n\n".join(
             [
-                *lines,
+                lines[0],
+                labels[0] + " — " + lines[1],
+                labels[1] + " — " + lines[2],
+                lines[3],
                 *(
                     labels[i + 2] + " — " + citation_text(entry[k])
                     for i, k in enumerate(("original", "modern"))

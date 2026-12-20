@@ -24,11 +24,11 @@ $$
 H=255\max(0,\sin h\cos\beta+\cos h\sin\beta\cos(a-A))
 $$
 
-**Parameters and units.** Cell spacing dx, dy in elevation units. First azimuth in degrees (API default 0°), h = 45°, vertical factor 1.
+**Parameters and units.** Cell spacing dx, dy in elevation units. First azimuth in degrees (API default 0°, Processing 45°), h = 45°, vertical factor 1.
 
 H is hillshade at compass azimuth a, light altitude h, aspect A and slope β after vertical scaling. Values saturate at 0 and 255. Central differences replace the weighted Horn stencil.
 
-**Original or basis** [Horn, 1981](#ref-horn) · **Implementation or context** [Hesse & Kokalj, 2017](#ref-guide) · [Source](../core_py/morphodem_core/terrain.py)
+**Original or basis** [Horn, 1981](#ref-horn) · **Implementation or context** [Kokalj & Hesse, 2017](#ref-guide) · [Source](../core_py/morphodem_core/terrain.py)
 
 <a id="multidirectional-hillshade"></a>
 
@@ -44,7 +44,7 @@ $$
 
 H is hillshade at compass azimuth a, light altitude h, aspect A and slope β after vertical scaling. Values saturate at 0 and 255.
 
-**Original or basis** [Horn, 1981](#ref-horn) · **Implementation or context** [Hesse & Kokalj, 2017](#ref-guide) · [Source](../core_py/morphodem_core/terrain.py)
+**Original or basis** [Horn, 1981](#ref-horn) · **Implementation or context** [Kokalj & Hesse, 2017](#ref-guide) · [Source](../core_py/morphodem_core/terrain.py)
 
 <a id="hillshade-pca"></a>
 
@@ -60,7 +60,7 @@ $$
 
 Centre each band on common valid pixels. Orient PC1 towards mean shade, breaking zero correlation by a positive largest absolute loading. Constant scenes yield NoData. Full grid required.
 
-**Original or basis** [Devereux et al., 2008](#ref-pca) · **Implementation or context** [Hesse & Kokalj, 2017](#ref-guide) · [Source](../core_py/morphodem_core/rvt.py)
+**Original or basis** [Devereux et al., 2008](#ref-pca) · **Implementation or context** [Kokalj & Hesse, 2017](#ref-guide) · [Source](../core_py/morphodem_core/rvt.py)
 
 <a id="sky-view-factor"></a>
 
@@ -76,7 +76,7 @@ $$
 
 hᵢ = max atan(Δz/d) along each rounded ray at physical distance d. Edges repeat and NoData stops the ray.
 
-**Original or basis** [Zakšek et al., 2011](#ref-svf) · **Implementation or context** [Hesse & Kokalj, 2017](#ref-guide) · [Source](../core_py/morphodem_core/terrain.py)
+**Original or basis** [Zakšek et al., 2011](#ref-svf) · **Implementation or context** [Kokalj & Hesse, 2017](#ref-guide) · [Source](../core_py/morphodem_core/terrain.py)
 
 <a id="anisotropic-svf"></a>
 
@@ -92,7 +92,7 @@ $$
 
 hᵢ = max atan(Δz/d) along each rounded ray at physical distance d. Edges repeat and NoData stops the ray. MorphoDEM weights finite horizons symmetrically about the axis. Zero total weight gives NoData.
 
-**Original or basis** [Zakšek et al., 2011](#ref-svf) · **Implementation or context** [Hesse & Kokalj, 2017](#ref-guide) · [Source](../core_py/morphodem_core/rvt.py)
+**Original or basis** [Zakšek et al., 2011](#ref-svf) · **Implementation or context** [Kokalj & Hesse, 2017](#ref-guide) · [Source](../core_py/morphodem_core/rvt.py)
 
 <a id="positive-openness"></a>
 
@@ -154,9 +154,9 @@ $$
 
 **Parameters and units.** Cell spacing dx, dy in elevation units. Inner and outer radii in pixels, ray count, result in degrees.
 
-MorphoDEM averages signed angles over distinct offsets per ray inside the inclusive ring. Edges and gaps stop sampling. Positive values indicate higher surroundings.
+MorphoDEM omits observer height and averages signed angles over distinct offsets per ray inside the inclusive ring. Edges and gaps stop sampling. Positive values indicate higher surroundings.
 
-**Original or basis** [Hesse & Kokalj, 2017](#ref-guide) · **Implementation or context** [Kokalj & Somrak, 2019](#ref-vat) · [Source](../core_py/morphodem_core/rvt.py)
+**Original or basis** [Hesse, 2016](#ref-livt) · **Implementation or context** [Kokalj & Hesse, 2017](#ref-guide) · [Source](../core_py/morphodem_core/rvt.py)
 
 <a id="slrm"></a>
 
@@ -172,7 +172,7 @@ $$
 
 MorphoDEM uses finite samples in a disk of radius R and omits trend reconstruction.
 
-**Original or basis** [Hesse, 2010](#ref-hesse) · **Implementation or context** [Hesse & Kokalj, 2017](#ref-guide) · [Source](../core_py/morphodem_core/local_models.py)
+**Original or basis** [Hesse, 2010](#ref-hesse) · **Implementation or context** [Kokalj & Hesse, 2017](#ref-guide) · [Source](../core_py/morphodem_core/local_models.py)
 
 <a id="lrm-hesse"></a>
 
@@ -188,7 +188,7 @@ $$
 
 MorphoDEM interpolates DEM heights at linear zero crossings of the SLRM residual on horizontal and vertical edges. Exact zeros remain zero. Without anchors within R, SLRM is retained.
 
-**Original or basis** [Hesse, 2010](#ref-hesse) · **Implementation or context** [Hesse & Kokalj, 2017](#ref-guide) · [Source](../core_py/morphodem_core/local_models.py)
+**Original or basis** [Hesse, 2010](#ref-hesse) · **Implementation or context** [Kokalj & Hesse, 2017](#ref-guide) · [Source](../core_py/morphodem_core/local_models.py)
 
 <a id="msrm"></a>
 
@@ -202,9 +202,9 @@ $$
 
 **Parameters and units.** Odd widths ≥ 3 pixels (default 5, 11, 21). Output in elevation units.
 
-Edges repeat. Missing samples invalidate the window. MorphoDEM averages residuals against each square mean instead of differencing successive smooths.
+Edges repeat. Missing samples invalidate the window. MorphoDEM averages residuals from square moving windows instead of differencing successive smooths.
 
-**Original or basis** [Orengo & Petrie, 2018](#ref-msrm) · **Implementation or context** [Hesse & Kokalj, 2017](#ref-guide) · [Source](../core_py/morphodem_core/rvt.py)
+**Original or basis** [Orengo & Petrie, 2018](#ref-msrm) · **Implementation or context** [Kokalj & Hesse, 2017](#ref-guide) · [Source](../core_py/morphodem_core/rvt.py)
 
 <a id="mstp"></a>
 
@@ -254,7 +254,7 @@ $$
 
 **Parameters and units.** Cell spacing dx, dy in elevation units. Odd square width W in pixels, including the centre.
 
-Experimental MorphoDEM scalar composition. Classic RRIM uses slope and differential openness. N rescales finite values globally to 0–1 and maps constants to zero. B = 0.6 N(local range) + 0.4 N(slope in degrees).
+Experimental MorphoDEM scalar composition. Classic RRIM uses slope and differential openness. N(x) = (x − min)/(max − min) uses global finite extrema and maps constants to zero. B = 0.6 N(local range) + 0.4 N(slope in degrees).
 
 **Original or basis** [Chiba et al., 2008](#ref-chiba) · **Implementation or context** [Chiba et al., 2019](#ref-rrim) · [Source](../core_py/morphodem_core/rrim.py)
 
@@ -270,7 +270,7 @@ $$
 
 **Parameters and units.** Cell spacing dx, dy in elevation units. Scale widths in pixels (API default 5, 15, 45).
 
-Experimental MorphoDEM scalar composition. Classic RRIM uses slope and differential openness. N rescales finite values globally to 0–1 and maps constants to zero. B = 0.6 N(local range) + 0.4 N(slope in degrees).
+Experimental MorphoDEM scalar composition. Classic RRIM uses slope and differential openness. N(x) = (x − min)/(max − min) uses global finite extrema and maps constants to zero. B = 0.6 N(local range) + 0.4 N(slope in degrees).
 
 **Original or basis** [Chiba et al., 2008](#ref-chiba) · **Implementation or context** [Chiba et al., 2019](#ref-rrim) · [Source](../core_py/morphodem_core/rrim.py)
 
@@ -286,7 +286,7 @@ $$
 
 **Parameters and units.** Cell spacing dx, dy in elevation units. Odd square width W in pixels, including the centre. Angles a in degrees from east towards increasing rows. Directional weight 0 ≤ w ≤ 1.
 
-Experimental MorphoDEM scalar composition. Classic RRIM uses slope and differential openness. N rescales finite values globally to 0–1 and maps constants to zero. B = 0.6 N(local range) + 0.4 N(slope in degrees). D = N(maxₐ |p cos a + q sin a|), zero without angles. p and q are eastward and southward derivatives of elevation z. Central differences become one-sided at edges. g = p² + q². 
+Experimental MorphoDEM scalar composition. Classic RRIM uses slope and differential openness. N(x) = (x − min)/(max − min) uses global finite extrema and maps constants to zero. B = 0.6 N(local range) + 0.4 N(slope in degrees). D = N(maxₐ |p cos a + q sin a|), zero without angles. p and q are eastward and southward derivatives of elevation z. Central differences become one-sided at edges. g = p² + q². 
 
 **Original or basis** [Chiba et al., 2008](#ref-chiba) · **Implementation or context** [Chiba et al., 2019](#ref-rrim) · [Source](../core_py/morphodem_core/rrim.py)
 
@@ -302,7 +302,7 @@ $$
 
 **Parameters and units.** Cell spacing dx, dy in elevation units. Scale widths in pixels (API default 5, 15, 45). Angles a in degrees from east towards increasing rows. Directional weight 0 ≤ w ≤ 1.
 
-Experimental MorphoDEM scalar composition. Classic RRIM uses slope and differential openness. N rescales finite values globally to 0–1 and maps constants to zero. B = 0.6 N(local range) + 0.4 N(slope in degrees). D = N(maxₐ |p cos a + q sin a|), zero without angles. p and q are eastward and southward derivatives of elevation z. Central differences become one-sided at edges. g = p² + q². The arithmetic mean combines all scales.
+Experimental MorphoDEM scalar composition. Classic RRIM uses slope and differential openness. N(x) = (x − min)/(max − min) uses global finite extrema and maps constants to zero. B = 0.6 N(local range) + 0.4 N(slope in degrees). D = N(maxₐ |p cos a + q sin a|), zero without angles. p and q are eastward and southward derivatives of elevation z. Central differences become one-sided at edges. g = p² + q². The arithmetic mean combines all scales.
 
 **Original or basis** [Chiba et al., 2008](#ref-chiba) · **Implementation or context** [Chiba et al., 2019](#ref-rrim) · [Source](../core_py/morphodem_core/rrim.py)
 
@@ -318,7 +318,7 @@ $$
 
 **Parameters and units.** Cell spacing dx, dy in elevation units. Odd square width W in pixels, including the centre. Angles a in degrees from east towards increasing rows.
 
-Experimental MorphoDEM scalar composition. Classic RRIM uses slope and differential openness. N rescales finite values globally to 0–1 and maps constants to zero. X, Y, Z are window means of p², pq, q². φ = atan2(2Y,X−Z)/2. C = √((X−Z)²+4Y²)/(X+Z+10⁻⁹). Empty angles give alignment 1. p and q are eastward and southward derivatives of elevation z. Central differences become one-sided at edges. g = p² + q². 
+Experimental MorphoDEM scalar composition. Classic RRIM uses slope and differential openness. N(x) = (x − min)/(max − min) uses global finite extrema and maps constants to zero. X, Y, Z are window means of p², pq, q². φ = atan2(2Y,X−Z)/2. C = √((X−Z)²+4Y²)/(X+Z+10⁻⁹). Empty angles give alignment 1. p and q are eastward and southward derivatives of elevation z. Central differences become one-sided at edges. g = p² + q². 
 
 **Original or basis** [Bigun et al., 1991](#ref-tensor) · **Implementation or context** [Chiba et al., 2019](#ref-rrim) · [Source](../core_py/morphodem_core/rrim.py)
 
@@ -334,7 +334,7 @@ $$
 
 **Parameters and units.** Cell spacing dx, dy in elevation units. Scale widths in pixels (API default 5, 15, 45). Angles a in degrees from east towards increasing rows.
 
-Experimental MorphoDEM scalar composition. Classic RRIM uses slope and differential openness. N rescales finite values globally to 0–1 and maps constants to zero. X, Y, Z are window means of p², pq, q². φ = atan2(2Y,X−Z)/2. C = √((X−Z)²+4Y²)/(X+Z+10⁻⁹). Empty angles give alignment 1. p and q are eastward and southward derivatives of elevation z. Central differences become one-sided at edges. g = p² + q². The arithmetic mean combines all scales.
+Experimental MorphoDEM scalar composition. Classic RRIM uses slope and differential openness. N(x) = (x − min)/(max − min) uses global finite extrema and maps constants to zero. X, Y, Z are window means of p², pq, q². φ = atan2(2Y,X−Z)/2. C = √((X−Z)²+4Y²)/(X+Z+10⁻⁹). Empty angles give alignment 1. p and q are eastward and southward derivatives of elevation z. Central differences become one-sided at edges. g = p² + q². The arithmetic mean combines all scales.
 
 **Original or basis** [Bigun et al., 1991](#ref-tensor) · **Implementation or context** [Chiba et al., 2019](#ref-rrim) · [Source](../core_py/morphodem_core/rrim.py)
 
@@ -348,9 +348,9 @@ $$
 N((1-u-v-w)B+u(0.3B+0.7D)+vN(\sigma_W)+wT)
 $$
 
-**Parameters and units.** Cell spacing dx, dy in elevation units. Odd square width W in pixels, including the centre. Angles a in degrees from east towards increasing rows. Weights for anisotropy, roughness and structure ≥ 0, sum ≤ 1.
+**Parameters and units.** Cell spacing dx, dy in elevation units. Odd square width W in pixels, including the centre. Angles a in degrees from east towards increasing rows. Weights u, v, w for anisotropy, roughness and structure ≥ 0, sum ≤ 1.
 
-Experimental MorphoDEM scalar composition. Classic RRIM uses slope and differential openness. N rescales finite values globally to 0–1 and maps constants to zero. B = 0.6 N(local range) + 0.4 N(slope in degrees). D = N(maxₐ |p cos a + q sin a|), zero without angles. σ is population deviation. T is the RRIM structural response.
+Experimental MorphoDEM scalar composition. Classic RRIM uses slope and differential openness. N(x) = (x − min)/(max − min) uses global finite extrema and maps constants to zero. B = 0.6 N(local range) + 0.4 N(slope in degrees). D = N(maxₐ |p cos a + q sin a|), zero without angles. σ is population deviation. T is the RRIM structural response.
 
 **Original or basis** [Chiba et al., 2008](#ref-chiba) · **Implementation or context** [Bigun et al., 1991](#ref-tensor) · [Source](../core_py/morphodem_core/rrim.py)
 
@@ -720,7 +720,7 @@ $$
 
 **Parameters and units.** Cell spacing dx, dy in elevation units. 0 outlet, 1–8 clockwise from north.
 
-Priority-Flood opens edges and cells touching NoData. Flats drain to the flood parent. The entire grid is used. D8 selects the steepest positive drop per distance. Ties follow clockwise order from north.
+Priority-Flood opens edges and cells touching NoData. Flats drain to the flood parent. The entire grid is used. F is filled elevation and r is the receiver. D8 selects the steepest positive drop per distance. Ties follow clockwise order from north.
 
 **Original or basis** [O'Callaghan & Mark, 1984](#ref-d8) · **Implementation or context** [Barnes et al., 2014](#ref-flood) · [Source](../core_py/morphodem_core/hydrology.py)
 
@@ -736,7 +736,7 @@ $$
 
 **Parameters and units.** Cell spacing dx, dy in elevation units. Cell count.
 
-Priority-Flood opens edges and cells touching NoData. Flats drain to the flood parent. The entire grid is used. D8 selects the steepest positive drop per distance. Ties follow clockwise order from north.
+Priority-Flood opens edges and cells touching NoData. Flats drain to the flood parent. The entire grid is used. F is filled elevation and r is the receiver. D8 selects the steepest positive drop per distance. Ties follow clockwise order from north.
 
 **Original or basis** [O'Callaghan & Mark, 1984](#ref-d8) · **Implementation or context** [Barnes, 2017](#ref-rich) · [Source](../core_py/morphodem_core/hydrology.py)
 
@@ -752,7 +752,7 @@ $$
 
 **Parameters and units.** Cell spacing dx, dy in elevation units. Fractional cells including self.
 
-Priority-Flood opens edges and cells touching NoData. Flats drain to the flood parent. The entire grid is used. Freeman fractions use positive drops per distance raised to 1.1, without contour weights.
+Priority-Flood opens edges and cells touching NoData. Flats drain to the flood parent. The entire grid is used. Freeman fractions use downhill slopes s = max(0, ΔF/d) raised to 1.1, without contour weights.
 
 **Original or basis** [Freeman, 1991](#ref-mfd) · **Implementation or context** [Barnes et al., 2014](#ref-flood) · [Source](../core_py/morphodem_core/hydrology.py)
 
@@ -768,7 +768,7 @@ $$
 
 **Parameters and units.** Cell spacing dx, dy in elevation units. Horizontal units, zero at outlets.
 
-Priority-Flood opens edges and cells touching NoData. Flats drain to the flood parent. The entire grid is used. D8 selects the steepest positive drop per distance. Ties follow clockwise order from north.
+Priority-Flood opens edges and cells touching NoData. Flats drain to the flood parent. The entire grid is used. F is filled elevation and r is the receiver. D8 selects the steepest positive drop per distance. Ties follow clockwise order from north.
 
 **Original or basis** [O'Callaghan & Mark, 1984](#ref-d8) · **Implementation or context** [Barnes et al., 2014](#ref-flood) · [Source](../core_py/morphodem_core/hydrology.py)
 
@@ -784,7 +784,7 @@ $$
 
 **Parameters and units.** Cell spacing dx, dy in elevation units. Outlet IDs start at one in row-major order.
 
-Priority-Flood opens edges and cells touching NoData. Flats drain to the flood parent. The entire grid is used. D8 selects the steepest positive drop per distance. Ties follow clockwise order from north.
+Priority-Flood opens edges and cells touching NoData. Flats drain to the flood parent. The entire grid is used. F is filled elevation and r is the receiver. D8 selects the steepest positive drop per distance. Ties follow clockwise order from north.
 
 **Original or basis** [O'Callaghan & Mark, 1984](#ref-d8) · **Implementation or context** [Barnes et al., 2014](#ref-flood) · [Source](../core_py/morphodem_core/hydrology.py)
 
@@ -795,12 +795,12 @@ Priority-Flood opens edges and cells touching NoData. Flats drain to the flood p
 Ranks channel branches by tributary hierarchy.
 
 $$
-O=\max(1,m+\mathbf1_{n_m\ge2})
+O=\max(1,m+\mathbf{1}_{n_m\ge 2})
 $$
 
 **Parameters and units.** Cell spacing dx, dy in elevation units. Stream threshold ≥ 1 contributing cell (default 50).
 
-Priority-Flood opens edges and cells touching NoData. Flats drain to the flood parent. The entire grid is used. D8 selects the steepest positive drop per distance. Ties follow clockwise order from north. m is the highest incoming order. Sources start at 1 and non-stream cells are 0.
+Priority-Flood opens edges and cells touching NoData. Flats drain to the flood parent. The entire grid is used. F is filled elevation and r is the receiver. D8 selects the steepest positive drop per distance. Ties follow clockwise order from north. m is the highest incoming order. Sources start at 1 and non-stream cells are 0.
 
 **Original or basis** [Strahler, 1957](#ref-strahler) · **Implementation or context** [O'Callaghan & Mark, 1984](#ref-d8) · [Source](../core_py/morphodem_core/hydrology.py)
 
@@ -816,7 +816,7 @@ $$
 
 **Parameters and units.** Cell spacing dx, dy in elevation units. Stream threshold ≥ 1 contributing cell (default 50). Output in elevation units.
 
-Priority-Flood opens edges and cells touching NoData. Flats drain to the flood parent. The entire grid is used. D8 selects the steepest positive drop per distance. Ties follow clockwise order from north. F is filled elevation. Streams have zero height. Disconnected paths give NoData.
+Priority-Flood opens edges and cells touching NoData. Flats drain to the flood parent. The entire grid is used. F is filled elevation and r is the receiver. D8 selects the steepest positive drop per distance. Ties follow clockwise order from north. F is filled elevation. Streams have zero height. Disconnected paths give NoData.
 
 **Original or basis** [Nobre et al., 2011](#ref-hand) · **Implementation or context** [Barnes et al., 2014](#ref-flood) · [Source](../core_py/morphodem_core/hydrology.py)
 
@@ -832,7 +832,7 @@ $$
 
 **Parameters and units.** Cell spacing dx, dy in elevation units. a in horizontal units. Log index.
 
-Priority-Flood opens edges and cells touching NoData. Flats drain to the flood parent. The entire grid is used. D8 selects the steepest positive drop per distance. Ties follow clockwise order from north. Specific area a = C√(dx dy) uses contributing count C including self. b is the gradient magnitude on the filled DEM.
+Priority-Flood opens edges and cells touching NoData. Flats drain to the flood parent. The entire grid is used. F is filled elevation and r is the receiver. D8 selects the steepest positive drop per distance. Ties follow clockwise order from north. Specific area a = C√(dx dy) uses contributing count C including self. b is the gradient magnitude on the filled DEM.
 
 **Original or basis** [Beven & Kirkby, 1979](#ref-twi) · **Implementation or context** [Quinn et al., 1991](#ref-quinn) · [Source](../core_py/morphodem_core/hydrology.py)
 
@@ -848,7 +848,7 @@ $$
 
 **Parameters and units.** Cell spacing dx, dy in elevation units. a in horizontal units. Log index.
 
-Priority-Flood opens edges and cells touching NoData. Flats drain to the flood parent. The entire grid is used. Freeman fractions use positive drops per distance raised to 1.1, without contour weights. Specific area a = C√(dx dy) uses contributing count C including self. b is the gradient magnitude on the filled DEM.
+Priority-Flood opens edges and cells touching NoData. Flats drain to the flood parent. The entire grid is used. Freeman fractions use downhill slopes s = max(0, ΔF/d) raised to 1.1, without contour weights. Specific area a = C√(dx dy) uses contributing count C including self. b is the gradient magnitude on the filled DEM.
 
 **Original or basis** [Beven & Kirkby, 1979](#ref-twi) · **Implementation or context** [Freeman, 1991](#ref-mfd) · [Source](../core_py/morphodem_core/hydrology.py)
 
@@ -880,7 +880,7 @@ $$
 
 **Parameters and units.** Cell spacing dx, dy in elevation units. Log index, a in horizontal units.
 
-Priority-Flood opens edges and cells touching NoData. Flats drain to the flood parent. The entire grid is used. D8 selects the steepest positive drop per distance. Ties follow clockwise order from north. Specific area a = C√(dx dy) uses contributing count C including self. b is the gradient magnitude on the filled DEM. MorphoDEM logs the floored product.
+Priority-Flood opens edges and cells touching NoData. Flats drain to the flood parent. The entire grid is used. F is filled elevation and r is the receiver. D8 selects the steepest positive drop per distance. Ties follow clockwise order from north. Specific area a = C√(dx dy) uses contributing count C including self. b is the gradient magnitude on the filled DEM. MorphoDEM logs the floored product.
 
 **Original or basis** [Moore et al., 1991](#ref-moore) · **Implementation or context** [O'Callaghan & Mark, 1984](#ref-d8) · [Source](../core_py/morphodem_core/hydrology.py)
 
@@ -896,7 +896,7 @@ $$
 
 **Parameters and units.** Spacing and elevations in metres. Dimensionless.
 
-Priority-Flood opens edges and cells touching NoData. Flats drain to the flood parent. The entire grid is used. D8 selects the steepest positive drop per distance. Ties follow clockwise order from north. Specific area a = C√(dx dy) uses contributing count C including self. b is the gradient magnitude on the filled DEM.
+Priority-Flood opens edges and cells touching NoData. Flats drain to the flood parent. The entire grid is used. F is filled elevation and r is the receiver. D8 selects the steepest positive drop per distance. Ties follow clockwise order from north. Specific area a = C√(dx dy) uses contributing count C including self. b is the gradient magnitude on the filled DEM.
 
 **Original or basis** [Moore & Burch, 1986](#ref-sti) · **Implementation or context** [Moore et al., 1991](#ref-moore) · [Source](../core_py/morphodem_core/hydrology.py)
 
@@ -904,11 +904,11 @@ Priority-Flood opens edges and cells touching NoData. Flats drain to the flood p
 
 <a id="ref-flood"></a>
 
-Barnes, Richard; Lehman, Clarence; Mulla, David (2014). Priority-flood: An optimal depression-filling and watershed-labeling algorithm for digital elevation models. Computers &amp; Geosciences, 62, 117-127. [DOI 10.1016/j.cageo.2013.04.024](<https://doi.org/10.1016/j.cageo.2013.04.024>)
+Barnes, Richard; Lehman, Clarence; Mulla, David (2014). Priority-flood: An optimal depression-filling and watershed-labeling algorithm for digital elevation models. Computers & Geosciences, 62, 117-127. [DOI 10.1016/j.cageo.2013.04.024](<https://doi.org/10.1016/j.cageo.2013.04.024>)
 
 <a id="ref-rich"></a>
 
-Barnes, Richard (2017). Parallel non-divergent flow accumulation for trillion cell digital elevation models on desktops or clusters. Environmental Modelling &amp; Software, 92, 202-212. [DOI 10.1016/j.envsoft.2017.02.022](<https://doi.org/10.1016/j.envsoft.2017.02.022>)
+Barnes, Richard (2017). Parallel non-divergent flow accumulation for trillion cell digital elevation models on desktops or clusters. Environmental Modelling & Software, 92, 202-212. [DOI 10.1016/j.envsoft.2017.02.022](<https://doi.org/10.1016/j.envsoft.2017.02.022>)
 
 <a id="ref-twi"></a>
 
@@ -940,19 +940,19 @@ Florinsky, Igor V. (1998). Accuracy of local topographic variables derived from 
 
 <a id="ref-mfd"></a>
 
-Freeman, T.Graham (1991). Calculating catchment area with divergent flow based on a regular grid. Computers &amp; Geosciences, 17, 413-422. [DOI 10.1016/0098-3004(91)90048-i](<https://doi.org/10.1016/0098-3004(91)90048-i>)
+Freeman, T.Graham (1991). Calculating catchment area with divergent flow based on a regular grid. Computers & Geosciences, 17, 413-422. [DOI 10.1016/0098-3004(91)90048-i](<https://doi.org/10.1016/0098-3004(91)90048-i>)
 
 <a id="ref-rough"></a>
 
 Grohmann, Carlos Henrique; Smith, Mike J.; Riccomini, Claudio (2011). Multiscale Analysis of Topographic Surface Roughness in the Midland Valley, Scotland. IEEE Transactions on Geoscience and Remote Sensing, 49, 1200-1213. [DOI 10.1109/tgrs.2010.2053546](<https://doi.org/10.1109/tgrs.2010.2053546>)
 
-<a id="ref-guide"></a>
-
-Hesse, Ralf; Kokalj, Žiga (2017). Airborne laser scanning raster data visualization. A Guide to Good Practice. ZRC SAZU, ISBN 978-961-05-0012-4, 14, 90 pp.. [Source](<https://knjigarna.zrc-sazu.si/en/publikacije/airborne-laser-scanning-raster-data-visualization-1>)
-
 <a id="ref-hesse"></a>
 
 Hesse, Ralf (2010). LiDAR-derived Local Relief Models – a new tool for archaeological prospection. Archaeological Prospection, 17, 67-72. [DOI 10.1002/arp.374](<https://doi.org/10.1002/arp.374>)
+
+<a id="ref-livt"></a>
+
+Hesse, Ralf (2016). Visualisierung hochauflösender Digitaler Geländemodelle mit LiVT. 3D-Anwendungen in der Archäologie. Berlin Studies of the Ancient World, Edition Topoi, 34, 109-128. [DOI 10.17171/3-34-7](<https://doi.org/10.17171/3-34-7>)
 
 <a id="ref-horn"></a>
 
@@ -965,6 +965,10 @@ Jasiewicz, Jarosław; Stepinski, Tomasz F. (2013). Geomorphons — a pattern rec
 <a id="ref-grass"></a>
 
 Jasiewicz, Jarek; Stepinski, Tomek (2026). r.geomorphon. GRASS 8.6.0 Documentation. [Source](<https://grass.osgeo.org/grass-stable/manuals/r.geomorphon.html>)
+
+<a id="ref-guide"></a>
+
+Kokalj, Žiga; Hesse, Ralf (2017). Airborne laser scanning raster data visualization. A Guide to Good Practice. ZRC SAZU, ISBN 978-961-05-0012-4, 14, 90 pp.. [DOI 10.3986/9789612549848](<https://doi.org/10.3986/9789612549848>)
 
 <a id="ref-vat"></a>
 

@@ -24,11 +24,11 @@ $$
 H=255\max(0,\sin h\cos\beta+\cos h\sin\beta\cos(a-A))
 $$
 
-**Parámetros y unidades.** Pasos dx, dy en unidades de elevación. Primer acimut en grados (API 0°), h = 45°, factor vertical 1.
+**Parámetros y unidades.** Pasos dx, dy en unidades de elevación. Primer acimut en grados (API 0°, Processing 45°), h = 45°, factor vertical 1.
 
 H es el sombreado con acimut a, altura solar h, orientación A y pendiente β tras escalar la vertical. Se limita a 0 y 255. Las diferencias centrales sustituyen al esquema ponderado de Horn.
 
-**Origen o base** [Horn, 1981](#ref-horn) · **Implementación o contexto** [Hesse & Kokalj, 2017](#ref-guide) · [Código](../core_py/morphodem_core/terrain.py)
+**Origen o base** [Horn, 1981](#ref-horn) · **Implementación o contexto** [Kokalj & Hesse, 2017](#ref-guide) · [Código](../core_py/morphodem_core/terrain.py)
 
 <a id="multidirectional-hillshade"></a>
 
@@ -44,7 +44,7 @@ $$
 
 H es el sombreado con acimut a, altura solar h, orientación A y pendiente β tras escalar la vertical. Se limita a 0 y 255.
 
-**Origen o base** [Horn, 1981](#ref-horn) · **Implementación o contexto** [Hesse & Kokalj, 2017](#ref-guide) · [Código](../core_py/morphodem_core/terrain.py)
+**Origen o base** [Horn, 1981](#ref-horn) · **Implementación o contexto** [Kokalj & Hesse, 2017](#ref-guide) · [Código](../core_py/morphodem_core/terrain.py)
 
 <a id="hillshade-pca"></a>
 
@@ -60,7 +60,7 @@ $$
 
 Se centra cada banda sobre píxeles válidos comunes. PC1 se orienta hacia el sombreado medio. Si la correlación es nula, la carga de mayor magnitud queda positiva. Las escenas constantes dan NoData. Se usa toda la malla.
 
-**Origen o base** [Devereux et al., 2008](#ref-pca) · **Implementación o contexto** [Hesse & Kokalj, 2017](#ref-guide) · [Código](../core_py/morphodem_core/rvt.py)
+**Origen o base** [Devereux et al., 2008](#ref-pca) · **Implementación o contexto** [Kokalj & Hesse, 2017](#ref-guide) · [Código](../core_py/morphodem_core/rvt.py)
 
 <a id="sky-view-factor"></a>
 
@@ -76,7 +76,7 @@ $$
 
 hᵢ = máx atan(Δz/d) en cada rayo redondeado a distancia física d. Se replican los bordes y NoData corta el rayo.
 
-**Origen o base** [Zakšek et al., 2011](#ref-svf) · **Implementación o contexto** [Hesse & Kokalj, 2017](#ref-guide) · [Código](../core_py/morphodem_core/terrain.py)
+**Origen o base** [Zakšek et al., 2011](#ref-svf) · **Implementación o contexto** [Kokalj & Hesse, 2017](#ref-guide) · [Código](../core_py/morphodem_core/terrain.py)
 
 <a id="anisotropic-svf"></a>
 
@@ -92,7 +92,7 @@ $$
 
 hᵢ = máx atan(Δz/d) en cada rayo redondeado a distancia física d. Se replican los bordes y NoData corta el rayo. MorphoDEM pondera simétricamente los horizontes válidos respecto al eje. Un peso total nulo da NoData.
 
-**Origen o base** [Zakšek et al., 2011](#ref-svf) · **Implementación o contexto** [Hesse & Kokalj, 2017](#ref-guide) · [Código](../core_py/morphodem_core/rvt.py)
+**Origen o base** [Zakšek et al., 2011](#ref-svf) · **Implementación o contexto** [Kokalj & Hesse, 2017](#ref-guide) · [Código](../core_py/morphodem_core/rvt.py)
 
 <a id="positive-openness"></a>
 
@@ -154,9 +154,9 @@ $$
 
 **Parámetros y unidades.** Pasos dx, dy en unidades de elevación. Radios interior y exterior en píxeles, número de rayos, resultado en grados.
 
-MorphoDEM promedia ángulos con signo en posiciones distintas por rayo dentro del anillo inclusivo. Bordes y vacíos interrumpen el muestreo. Los valores positivos indican un entorno más alto.
+MorphoDEM omite la altura del observador y promedia ángulos con signo en posiciones distintas por rayo dentro del anillo inclusivo. Bordes y vacíos interrumpen el muestreo. Los valores positivos indican un entorno más alto.
 
-**Origen o base** [Hesse & Kokalj, 2017](#ref-guide) · **Implementación o contexto** [Kokalj & Somrak, 2019](#ref-vat) · [Código](../core_py/morphodem_core/rvt.py)
+**Origen o base** [Hesse, 2016](#ref-livt) · **Implementación o contexto** [Kokalj & Hesse, 2017](#ref-guide) · [Código](../core_py/morphodem_core/rvt.py)
 
 <a id="slrm"></a>
 
@@ -172,7 +172,7 @@ $$
 
 MorphoDEM usa muestras válidas en un disco de radio R y omite la reconstrucción de la tendencia.
 
-**Origen o base** [Hesse, 2010](#ref-hesse) · **Implementación o contexto** [Hesse & Kokalj, 2017](#ref-guide) · [Código](../core_py/morphodem_core/local_models.py)
+**Origen o base** [Hesse, 2010](#ref-hesse) · **Implementación o contexto** [Kokalj & Hesse, 2017](#ref-guide) · [Código](../core_py/morphodem_core/local_models.py)
 
 <a id="lrm-hesse"></a>
 
@@ -188,7 +188,7 @@ $$
 
 MorphoDEM interpola cotas del MDE en cruces lineales por cero del residuo SLRM en aristas horizontales y verticales. Los ceros exactos se conservan. Sin puntos de apoyo dentro de R se mantiene SLRM.
 
-**Origen o base** [Hesse, 2010](#ref-hesse) · **Implementación o contexto** [Hesse & Kokalj, 2017](#ref-guide) · [Código](../core_py/morphodem_core/local_models.py)
+**Origen o base** [Hesse, 2010](#ref-hesse) · **Implementación o contexto** [Kokalj & Hesse, 2017](#ref-guide) · [Código](../core_py/morphodem_core/local_models.py)
 
 <a id="msrm"></a>
 
@@ -202,9 +202,9 @@ $$
 
 **Parámetros y unidades.** Anchos impares ≥ 3 píxeles (por defecto 5, 11, 21). Resultado en unidades de elevación.
 
-Se replican los bordes. Un dato ausente invalida la ventana. MorphoDEM promedia residuos respecto a cada media cuadrada en lugar de restar suavizados sucesivos.
+Se replican los bordes. Un dato ausente invalida la ventana. MorphoDEM promedia residuos respecto a la media de cada ventana cuadrada en lugar de restar suavizados sucesivos.
 
-**Origen o base** [Orengo & Petrie, 2018](#ref-msrm) · **Implementación o contexto** [Hesse & Kokalj, 2017](#ref-guide) · [Código](../core_py/morphodem_core/rvt.py)
+**Origen o base** [Orengo & Petrie, 2018](#ref-msrm) · **Implementación o contexto** [Kokalj & Hesse, 2017](#ref-guide) · [Código](../core_py/morphodem_core/rvt.py)
 
 <a id="mstp"></a>
 
@@ -254,7 +254,7 @@ $$
 
 **Parámetros y unidades.** Pasos dx, dy en unidades de elevación. Ancho cuadrado impar W en píxeles, con el centro incluido.
 
-Composición escalar experimental de MorphoDEM. El RRIM clásico usa pendiente y apertura diferencial. N reescala globalmente los valores válidos a 0–1 y convierte las constantes en cero. B = 0.6 N(rango local) + 0.4 N(pendiente en grados).
+Composición escalar experimental de MorphoDEM. El RRIM clásico usa pendiente y apertura diferencial. N(x) = (x − mín)/(máx − mín) usa extremos globales válidos y convierte las constantes en cero. B = 0.6 N(rango local) + 0.4 N(pendiente en grados).
 
 **Origen o base** [Chiba et al., 2008](#ref-chiba) · **Implementación o contexto** [Chiba et al., 2019](#ref-rrim) · [Código](../core_py/morphodem_core/rrim.py)
 
@@ -270,7 +270,7 @@ $$
 
 **Parámetros y unidades.** Pasos dx, dy en unidades de elevación. Anchos de escala en píxeles (API 5, 15, 45).
 
-Composición escalar experimental de MorphoDEM. El RRIM clásico usa pendiente y apertura diferencial. N reescala globalmente los valores válidos a 0–1 y convierte las constantes en cero. B = 0.6 N(rango local) + 0.4 N(pendiente en grados).
+Composición escalar experimental de MorphoDEM. El RRIM clásico usa pendiente y apertura diferencial. N(x) = (x − mín)/(máx − mín) usa extremos globales válidos y convierte las constantes en cero. B = 0.6 N(rango local) + 0.4 N(pendiente en grados).
 
 **Origen o base** [Chiba et al., 2008](#ref-chiba) · **Implementación o contexto** [Chiba et al., 2019](#ref-rrim) · [Código](../core_py/morphodem_core/rrim.py)
 
@@ -286,7 +286,7 @@ $$
 
 **Parámetros y unidades.** Pasos dx, dy en unidades de elevación. Ancho cuadrado impar W en píxeles, con el centro incluido. Ángulos a en grados desde el este hacia las filas crecientes. Peso direccional 0 ≤ w ≤ 1.
 
-Composición escalar experimental de MorphoDEM. El RRIM clásico usa pendiente y apertura diferencial. N reescala globalmente los valores válidos a 0–1 y convierte las constantes en cero. B = 0.6 N(rango local) + 0.4 N(pendiente en grados). D = N(máxₐ |p cos a + q sin a|), cero sin ángulos. p y q son derivadas de la cota z hacia el este y el sur. Se usan diferencias centrales y unilaterales en los bordes. g = p² + q². 
+Composición escalar experimental de MorphoDEM. El RRIM clásico usa pendiente y apertura diferencial. N(x) = (x − mín)/(máx − mín) usa extremos globales válidos y convierte las constantes en cero. B = 0.6 N(rango local) + 0.4 N(pendiente en grados). D = N(máxₐ |p cos a + q sin a|), cero sin ángulos. p y q son derivadas de la cota z hacia el este y el sur. Se usan diferencias centrales y unilaterales en los bordes. g = p² + q². 
 
 **Origen o base** [Chiba et al., 2008](#ref-chiba) · **Implementación o contexto** [Chiba et al., 2019](#ref-rrim) · [Código](../core_py/morphodem_core/rrim.py)
 
@@ -302,7 +302,7 @@ $$
 
 **Parámetros y unidades.** Pasos dx, dy en unidades de elevación. Anchos de escala en píxeles (API 5, 15, 45). Ángulos a en grados desde el este hacia las filas crecientes. Peso direccional 0 ≤ w ≤ 1.
 
-Composición escalar experimental de MorphoDEM. El RRIM clásico usa pendiente y apertura diferencial. N reescala globalmente los valores válidos a 0–1 y convierte las constantes en cero. B = 0.6 N(rango local) + 0.4 N(pendiente en grados). D = N(máxₐ |p cos a + q sin a|), cero sin ángulos. p y q son derivadas de la cota z hacia el este y el sur. Se usan diferencias centrales y unilaterales en los bordes. g = p² + q². La media aritmética combina todas las escalas.
+Composición escalar experimental de MorphoDEM. El RRIM clásico usa pendiente y apertura diferencial. N(x) = (x − mín)/(máx − mín) usa extremos globales válidos y convierte las constantes en cero. B = 0.6 N(rango local) + 0.4 N(pendiente en grados). D = N(máxₐ |p cos a + q sin a|), cero sin ángulos. p y q son derivadas de la cota z hacia el este y el sur. Se usan diferencias centrales y unilaterales en los bordes. g = p² + q². La media aritmética combina todas las escalas.
 
 **Origen o base** [Chiba et al., 2008](#ref-chiba) · **Implementación o contexto** [Chiba et al., 2019](#ref-rrim) · [Código](../core_py/morphodem_core/rrim.py)
 
@@ -318,7 +318,7 @@ $$
 
 **Parámetros y unidades.** Pasos dx, dy en unidades de elevación. Ancho cuadrado impar W en píxeles, con el centro incluido. Ángulos a en grados desde el este hacia las filas crecientes.
 
-Composición escalar experimental de MorphoDEM. El RRIM clásico usa pendiente y apertura diferencial. N reescala globalmente los valores válidos a 0–1 y convierte las constantes en cero. X, Y, Z son medias de p², pq, q² en la ventana. φ = atan2(2Y,X−Z)/2. C = √((X−Z)²+4Y²)/(X+Z+10⁻⁹). Sin ángulos, la alineación vale 1. p y q son derivadas de la cota z hacia el este y el sur. Se usan diferencias centrales y unilaterales en los bordes. g = p² + q². 
+Composición escalar experimental de MorphoDEM. El RRIM clásico usa pendiente y apertura diferencial. N(x) = (x − mín)/(máx − mín) usa extremos globales válidos y convierte las constantes en cero. X, Y, Z son medias de p², pq, q² en la ventana. φ = atan2(2Y,X−Z)/2. C = √((X−Z)²+4Y²)/(X+Z+10⁻⁹). Sin ángulos, la alineación vale 1. p y q son derivadas de la cota z hacia el este y el sur. Se usan diferencias centrales y unilaterales en los bordes. g = p² + q². 
 
 **Origen o base** [Bigun et al., 1991](#ref-tensor) · **Implementación o contexto** [Chiba et al., 2019](#ref-rrim) · [Código](../core_py/morphodem_core/rrim.py)
 
@@ -334,7 +334,7 @@ $$
 
 **Parámetros y unidades.** Pasos dx, dy en unidades de elevación. Anchos de escala en píxeles (API 5, 15, 45). Ángulos a en grados desde el este hacia las filas crecientes.
 
-Composición escalar experimental de MorphoDEM. El RRIM clásico usa pendiente y apertura diferencial. N reescala globalmente los valores válidos a 0–1 y convierte las constantes en cero. X, Y, Z son medias de p², pq, q² en la ventana. φ = atan2(2Y,X−Z)/2. C = √((X−Z)²+4Y²)/(X+Z+10⁻⁹). Sin ángulos, la alineación vale 1. p y q son derivadas de la cota z hacia el este y el sur. Se usan diferencias centrales y unilaterales en los bordes. g = p² + q². La media aritmética combina todas las escalas.
+Composición escalar experimental de MorphoDEM. El RRIM clásico usa pendiente y apertura diferencial. N(x) = (x − mín)/(máx − mín) usa extremos globales válidos y convierte las constantes en cero. X, Y, Z son medias de p², pq, q² en la ventana. φ = atan2(2Y,X−Z)/2. C = √((X−Z)²+4Y²)/(X+Z+10⁻⁹). Sin ángulos, la alineación vale 1. p y q son derivadas de la cota z hacia el este y el sur. Se usan diferencias centrales y unilaterales en los bordes. g = p² + q². La media aritmética combina todas las escalas.
 
 **Origen o base** [Bigun et al., 1991](#ref-tensor) · **Implementación o contexto** [Chiba et al., 2019](#ref-rrim) · [Código](../core_py/morphodem_core/rrim.py)
 
@@ -348,9 +348,9 @@ $$
 N((1-u-v-w)B+u(0.3B+0.7D)+vN(\sigma_W)+wT)
 $$
 
-**Parámetros y unidades.** Pasos dx, dy en unidades de elevación. Ancho cuadrado impar W en píxeles, con el centro incluido. Ángulos a en grados desde el este hacia las filas crecientes. Pesos de anisotropía, rugosidad y estructura ≥ 0, suma ≤ 1.
+**Parámetros y unidades.** Pasos dx, dy en unidades de elevación. Ancho cuadrado impar W en píxeles, con el centro incluido. Ángulos a en grados desde el este hacia las filas crecientes. Pesos u, v, w de anisotropía, rugosidad y estructura ≥ 0, suma ≤ 1.
 
-Composición escalar experimental de MorphoDEM. El RRIM clásico usa pendiente y apertura diferencial. N reescala globalmente los valores válidos a 0–1 y convierte las constantes en cero. B = 0.6 N(rango local) + 0.4 N(pendiente en grados). D = N(máxₐ |p cos a + q sin a|), cero sin ángulos. σ es la desviación poblacional. T es la respuesta RRIM estructural.
+Composición escalar experimental de MorphoDEM. El RRIM clásico usa pendiente y apertura diferencial. N(x) = (x − mín)/(máx − mín) usa extremos globales válidos y convierte las constantes en cero. B = 0.6 N(rango local) + 0.4 N(pendiente en grados). D = N(máxₐ |p cos a + q sin a|), cero sin ángulos. σ es la desviación poblacional. T es la respuesta RRIM estructural.
 
 **Origen o base** [Chiba et al., 2008](#ref-chiba) · **Implementación o contexto** [Bigun et al., 1991](#ref-tensor) · [Código](../core_py/morphodem_core/rrim.py)
 
@@ -654,7 +654,7 @@ $$
 
 **Parámetros y unidades.** W impar ≥ 5 píxeles, pasos iniciales omitidos, θ en grados. d < floor(W/2) máx(dx,dy).
 
-En cada uno de ocho rayos, H y L son el máximo y el mínimo de atan2(Δz,d). Empates y máx(|H|,|L|) ≤ θ dan cero. NoData corta el rayo. Se requieren los ocho rayos. Se usa anglev1 sin corrección extendida. T usa los recuentos de signos negativos y positivos. Clases 1–10 en orden de llanura, cima, cresta, hombro, espolón, ladera, concavidad, pie de ladera, valle y depresión.
+En cada uno de ocho rayos, H y L son el máximo y el mínimo de atan2(Δz,d). Empates y máx(|H|,|L|) ≤ θ dan cero. NoData corta el rayo. Se requieren los ocho rayos. Se usa anglev1 sin corrección extendida. T usa los recuentos de signos negativos y positivos. Las clases 1–10 corresponden, en orden, a llanura, cima, cresta, hombro, espolón, ladera, concavidad, pie de ladera, valle y depresión.
 
 **Origen o base** [Jasiewicz & Stepinski, 2013](#ref-geom) · **Implementación o contexto** [Jasiewicz & Stepinski, 2026](#ref-grass) · [Código](../core_py/morphodem_core/geomorphons.py)
 
@@ -720,7 +720,7 @@ $$
 
 **Parámetros y unidades.** Pasos dx, dy en unidades de elevación. 0 salida, 1–8 en sentido horario desde el norte.
 
-Priority-Flood abre los bordes y las celdas junto a NoData. Las zonas planas drenan al predecesor del relleno. Se usa toda la malla. D8 elige el mayor descenso positivo por distancia. Los empates se resuelven en sentido horario desde el norte.
+Priority-Flood abre los bordes y las celdas junto a NoData. Las zonas planas drenan al predecesor del relleno. Se usa toda la malla. F es la cota rellena y r el receptor. D8 elige el mayor descenso positivo por distancia. Los empates se resuelven en sentido horario desde el norte.
 
 **Origen o base** [O'Callaghan & Mark, 1984](#ref-d8) · **Implementación o contexto** [Barnes et al., 2014](#ref-flood) · [Código](../core_py/morphodem_core/hydrology.py)
 
@@ -736,7 +736,7 @@ $$
 
 **Parámetros y unidades.** Pasos dx, dy en unidades de elevación. Número de celdas.
 
-Priority-Flood abre los bordes y las celdas junto a NoData. Las zonas planas drenan al predecesor del relleno. Se usa toda la malla. D8 elige el mayor descenso positivo por distancia. Los empates se resuelven en sentido horario desde el norte.
+Priority-Flood abre los bordes y las celdas junto a NoData. Las zonas planas drenan al predecesor del relleno. Se usa toda la malla. F es la cota rellena y r el receptor. D8 elige el mayor descenso positivo por distancia. Los empates se resuelven en sentido horario desde el norte.
 
 **Origen o base** [O'Callaghan & Mark, 1984](#ref-d8) · **Implementación o contexto** [Barnes, 2017](#ref-rich) · [Código](../core_py/morphodem_core/hydrology.py)
 
@@ -752,7 +752,7 @@ $$
 
 **Parámetros y unidades.** Pasos dx, dy en unidades de elevación. Celdas fraccionarias con aporte propio.
 
-Priority-Flood abre los bordes y las celdas junto a NoData. Las zonas planas drenan al predecesor del relleno. Se usa toda la malla. Las fracciones de Freeman usan descensos positivos por distancia elevados a 1.1, sin pesos de contorno.
+Priority-Flood abre los bordes y las celdas junto a NoData. Las zonas planas drenan al predecesor del relleno. Se usa toda la malla. Las fracciones de Freeman usan pendientes de bajada s = máx(0, ΔF/d) elevadas a 1.1, sin pesos de contorno.
 
 **Origen o base** [Freeman, 1991](#ref-mfd) · **Implementación o contexto** [Barnes et al., 2014](#ref-flood) · [Código](../core_py/morphodem_core/hydrology.py)
 
@@ -768,7 +768,7 @@ $$
 
 **Parámetros y unidades.** Pasos dx, dy en unidades de elevación. Unidades horizontales, cero en salidas.
 
-Priority-Flood abre los bordes y las celdas junto a NoData. Las zonas planas drenan al predecesor del relleno. Se usa toda la malla. D8 elige el mayor descenso positivo por distancia. Los empates se resuelven en sentido horario desde el norte.
+Priority-Flood abre los bordes y las celdas junto a NoData. Las zonas planas drenan al predecesor del relleno. Se usa toda la malla. F es la cota rellena y r el receptor. D8 elige el mayor descenso positivo por distancia. Los empates se resuelven en sentido horario desde el norte.
 
 **Origen o base** [O'Callaghan & Mark, 1984](#ref-d8) · **Implementación o contexto** [Barnes et al., 2014](#ref-flood) · [Código](../core_py/morphodem_core/hydrology.py)
 
@@ -784,7 +784,7 @@ $$
 
 **Parámetros y unidades.** Pasos dx, dy en unidades de elevación. Las salidas se numeran desde uno por filas.
 
-Priority-Flood abre los bordes y las celdas junto a NoData. Las zonas planas drenan al predecesor del relleno. Se usa toda la malla. D8 elige el mayor descenso positivo por distancia. Los empates se resuelven en sentido horario desde el norte.
+Priority-Flood abre los bordes y las celdas junto a NoData. Las zonas planas drenan al predecesor del relleno. Se usa toda la malla. F es la cota rellena y r el receptor. D8 elige el mayor descenso positivo por distancia. Los empates se resuelven en sentido horario desde el norte.
 
 **Origen o base** [O'Callaghan & Mark, 1984](#ref-d8) · **Implementación o contexto** [Barnes et al., 2014](#ref-flood) · [Código](../core_py/morphodem_core/hydrology.py)
 
@@ -795,12 +795,12 @@ Priority-Flood abre los bordes y las celdas junto a NoData. Las zonas planas dre
 Ordena los tramos por jerarquía de afluentes.
 
 $$
-O=\max(1,m+\mathbf1_{n_m\ge2})
+O=\max(1,m+\mathbf{1}_{n_m\ge 2})
 $$
 
 **Parámetros y unidades.** Pasos dx, dy en unidades de elevación. Umbral de cauce ≥ 1 celda aportante (por defecto 50).
 
-Priority-Flood abre los bordes y las celdas junto a NoData. Las zonas planas drenan al predecesor del relleno. Se usa toda la malla. D8 elige el mayor descenso positivo por distancia. Los empates se resuelven en sentido horario desde el norte. m es el máximo orden entrante. Las cabeceras empiezan en 1 y fuera del cauce se asigna 0.
+Priority-Flood abre los bordes y las celdas junto a NoData. Las zonas planas drenan al predecesor del relleno. Se usa toda la malla. F es la cota rellena y r el receptor. D8 elige el mayor descenso positivo por distancia. Los empates se resuelven en sentido horario desde el norte. m es el máximo orden entrante. Las cabeceras empiezan en 1 y fuera del cauce se asigna 0.
 
 **Origen o base** [Strahler, 1957](#ref-strahler) · **Implementación o contexto** [O'Callaghan & Mark, 1984](#ref-d8) · [Código](../core_py/morphodem_core/hydrology.py)
 
@@ -816,7 +816,7 @@ $$
 
 **Parámetros y unidades.** Pasos dx, dy en unidades de elevación. Umbral de cauce ≥ 1 celda aportante (por defecto 50). Resultado en unidades de elevación.
 
-Priority-Flood abre los bordes y las celdas junto a NoData. Las zonas planas drenan al predecesor del relleno. Se usa toda la malla. D8 elige el mayor descenso positivo por distancia. Los empates se resuelven en sentido horario desde el norte. F es la cota rellena. Los cauces tienen altura cero. Las rutas desconectadas dan NoData.
+Priority-Flood abre los bordes y las celdas junto a NoData. Las zonas planas drenan al predecesor del relleno. Se usa toda la malla. F es la cota rellena y r el receptor. D8 elige el mayor descenso positivo por distancia. Los empates se resuelven en sentido horario desde el norte. F es la cota rellena. Los cauces tienen altura cero. Las rutas desconectadas dan NoData.
 
 **Origen o base** [Nobre et al., 2011](#ref-hand) · **Implementación o contexto** [Barnes et al., 2014](#ref-flood) · [Código](../core_py/morphodem_core/hydrology.py)
 
@@ -832,7 +832,7 @@ $$
 
 **Parámetros y unidades.** Pasos dx, dy en unidades de elevación. a en unidades horizontales. Índice logarítmico.
 
-Priority-Flood abre los bordes y las celdas junto a NoData. Las zonas planas drenan al predecesor del relleno. Se usa toda la malla. D8 elige el mayor descenso positivo por distancia. Los empates se resuelven en sentido horario desde el norte. El área específica a = C√(dx dy) usa el aporte C incluida la propia celda. b es la magnitud del gradiente en el MDE relleno.
+Priority-Flood abre los bordes y las celdas junto a NoData. Las zonas planas drenan al predecesor del relleno. Se usa toda la malla. F es la cota rellena y r el receptor. D8 elige el mayor descenso positivo por distancia. Los empates se resuelven en sentido horario desde el norte. El área específica a = C√(dx dy) usa el aporte C incluida la propia celda. b es la magnitud del gradiente en el MDE relleno.
 
 **Origen o base** [Beven & Kirkby, 1979](#ref-twi) · **Implementación o contexto** [Quinn et al., 1991](#ref-quinn) · [Código](../core_py/morphodem_core/hydrology.py)
 
@@ -848,7 +848,7 @@ $$
 
 **Parámetros y unidades.** Pasos dx, dy en unidades de elevación. a en unidades horizontales. Índice logarítmico.
 
-Priority-Flood abre los bordes y las celdas junto a NoData. Las zonas planas drenan al predecesor del relleno. Se usa toda la malla. Las fracciones de Freeman usan descensos positivos por distancia elevados a 1.1, sin pesos de contorno. El área específica a = C√(dx dy) usa el aporte C incluida la propia celda. b es la magnitud del gradiente en el MDE relleno.
+Priority-Flood abre los bordes y las celdas junto a NoData. Las zonas planas drenan al predecesor del relleno. Se usa toda la malla. Las fracciones de Freeman usan pendientes de bajada s = máx(0, ΔF/d) elevadas a 1.1, sin pesos de contorno. El área específica a = C√(dx dy) usa el aporte C incluida la propia celda. b es la magnitud del gradiente en el MDE relleno.
 
 **Origen o base** [Beven & Kirkby, 1979](#ref-twi) · **Implementación o contexto** [Freeman, 1991](#ref-mfd) · [Código](../core_py/morphodem_core/hydrology.py)
 
@@ -880,7 +880,7 @@ $$
 
 **Parámetros y unidades.** Pasos dx, dy en unidades de elevación. Índice logarítmico, a en unidades horizontales.
 
-Priority-Flood abre los bordes y las celdas junto a NoData. Las zonas planas drenan al predecesor del relleno. Se usa toda la malla. D8 elige el mayor descenso positivo por distancia. Los empates se resuelven en sentido horario desde el norte. El área específica a = C√(dx dy) usa el aporte C incluida la propia celda. b es la magnitud del gradiente en el MDE relleno. MorphoDEM aplica el logaritmo al producto con límite inferior.
+Priority-Flood abre los bordes y las celdas junto a NoData. Las zonas planas drenan al predecesor del relleno. Se usa toda la malla. F es la cota rellena y r el receptor. D8 elige el mayor descenso positivo por distancia. Los empates se resuelven en sentido horario desde el norte. El área específica a = C√(dx dy) usa el aporte C incluida la propia celda. b es la magnitud del gradiente en el MDE relleno. MorphoDEM aplica el logaritmo al producto con límite inferior.
 
 **Origen o base** [Moore et al., 1991](#ref-moore) · **Implementación o contexto** [O'Callaghan & Mark, 1984](#ref-d8) · [Código](../core_py/morphodem_core/hydrology.py)
 
@@ -896,7 +896,7 @@ $$
 
 **Parámetros y unidades.** Pasos y cotas en metros. Adimensional.
 
-Priority-Flood abre los bordes y las celdas junto a NoData. Las zonas planas drenan al predecesor del relleno. Se usa toda la malla. D8 elige el mayor descenso positivo por distancia. Los empates se resuelven en sentido horario desde el norte. El área específica a = C√(dx dy) usa el aporte C incluida la propia celda. b es la magnitud del gradiente en el MDE relleno.
+Priority-Flood abre los bordes y las celdas junto a NoData. Las zonas planas drenan al predecesor del relleno. Se usa toda la malla. F es la cota rellena y r el receptor. D8 elige el mayor descenso positivo por distancia. Los empates se resuelven en sentido horario desde el norte. El área específica a = C√(dx dy) usa el aporte C incluida la propia celda. b es la magnitud del gradiente en el MDE relleno.
 
 **Origen o base** [Moore & Burch, 1986](#ref-sti) · **Implementación o contexto** [Moore et al., 1991](#ref-moore) · [Código](../core_py/morphodem_core/hydrology.py)
 
@@ -904,11 +904,11 @@ Priority-Flood abre los bordes y las celdas junto a NoData. Las zonas planas dre
 
 <a id="ref-flood"></a>
 
-Barnes, Richard; Lehman, Clarence; Mulla, David (2014). Priority-flood: An optimal depression-filling and watershed-labeling algorithm for digital elevation models. Computers &amp; Geosciences, 62, 117-127. [DOI 10.1016/j.cageo.2013.04.024](<https://doi.org/10.1016/j.cageo.2013.04.024>)
+Barnes, Richard; Lehman, Clarence; Mulla, David (2014). Priority-flood: An optimal depression-filling and watershed-labeling algorithm for digital elevation models. Computers & Geosciences, 62, 117-127. [DOI 10.1016/j.cageo.2013.04.024](<https://doi.org/10.1016/j.cageo.2013.04.024>)
 
 <a id="ref-rich"></a>
 
-Barnes, Richard (2017). Parallel non-divergent flow accumulation for trillion cell digital elevation models on desktops or clusters. Environmental Modelling &amp; Software, 92, 202-212. [DOI 10.1016/j.envsoft.2017.02.022](<https://doi.org/10.1016/j.envsoft.2017.02.022>)
+Barnes, Richard (2017). Parallel non-divergent flow accumulation for trillion cell digital elevation models on desktops or clusters. Environmental Modelling & Software, 92, 202-212. [DOI 10.1016/j.envsoft.2017.02.022](<https://doi.org/10.1016/j.envsoft.2017.02.022>)
 
 <a id="ref-twi"></a>
 
@@ -940,19 +940,19 @@ Florinsky, Igor V. (1998). Accuracy of local topographic variables derived from 
 
 <a id="ref-mfd"></a>
 
-Freeman, T.Graham (1991). Calculating catchment area with divergent flow based on a regular grid. Computers &amp; Geosciences, 17, 413-422. [DOI 10.1016/0098-3004(91)90048-i](<https://doi.org/10.1016/0098-3004(91)90048-i>)
+Freeman, T.Graham (1991). Calculating catchment area with divergent flow based on a regular grid. Computers & Geosciences, 17, 413-422. [DOI 10.1016/0098-3004(91)90048-i](<https://doi.org/10.1016/0098-3004(91)90048-i>)
 
 <a id="ref-rough"></a>
 
 Grohmann, Carlos Henrique; Smith, Mike J.; Riccomini, Claudio (2011). Multiscale Analysis of Topographic Surface Roughness in the Midland Valley, Scotland. IEEE Transactions on Geoscience and Remote Sensing, 49, 1200-1213. [DOI 10.1109/tgrs.2010.2053546](<https://doi.org/10.1109/tgrs.2010.2053546>)
 
-<a id="ref-guide"></a>
-
-Hesse, Ralf; Kokalj, Žiga (2017). Airborne laser scanning raster data visualization. A Guide to Good Practice. ZRC SAZU, ISBN 978-961-05-0012-4, 14, 90 pp.. [Fuente](<https://knjigarna.zrc-sazu.si/en/publikacije/airborne-laser-scanning-raster-data-visualization-1>)
-
 <a id="ref-hesse"></a>
 
 Hesse, Ralf (2010). LiDAR-derived Local Relief Models – a new tool for archaeological prospection. Archaeological Prospection, 17, 67-72. [DOI 10.1002/arp.374](<https://doi.org/10.1002/arp.374>)
+
+<a id="ref-livt"></a>
+
+Hesse, Ralf (2016). Visualisierung hochauflösender Digitaler Geländemodelle mit LiVT. 3D-Anwendungen in der Archäologie. Berlin Studies of the Ancient World, Edition Topoi, 34, 109-128. [DOI 10.17171/3-34-7](<https://doi.org/10.17171/3-34-7>)
 
 <a id="ref-horn"></a>
 
@@ -965,6 +965,10 @@ Jasiewicz, Jarosław; Stepinski, Tomasz F. (2013). Geomorphons — a pattern rec
 <a id="ref-grass"></a>
 
 Jasiewicz, Jarek; Stepinski, Tomek (2026). r.geomorphon. GRASS 8.6.0 Documentation. [Fuente](<https://grass.osgeo.org/grass-stable/manuals/r.geomorphon.html>)
+
+<a id="ref-guide"></a>
+
+Kokalj, Žiga; Hesse, Ralf (2017). Airborne laser scanning raster data visualization. A Guide to Good Practice. ZRC SAZU, ISBN 978-961-05-0012-4, 14, 90 pp.. [DOI 10.3986/9789612549848](<https://doi.org/10.3986/9789612549848>)
 
 <a id="ref-vat"></a>
 

@@ -244,11 +244,18 @@ class MorphoDEMDock(QDockWidget):
         if not hasattr(self, "weights"):
             return
         method = self.method.currentData() or ""
-        from pymorphodem.references import METHODS_REFERENCE, method_help, short_citation
+        from pymorphodem.references import (
+            METHODS_REFERENCE,
+            method_help,
+            short_citation,
+        )
 
         from .suite_imports import spanish_help
 
-        if method:
+        if method in RELIEF_METHODS and method not in METHODS_REFERENCE:
+            self.method_info.setText(RELIEF_DESCRIPTIONS[method])
+            self.method_info.setToolTip("")
+        elif method:
             es = spanish_help()
             entry = METHODS_REFERENCE[method]
             self.method_info.setText(f"{entry['summary'][es]} ({short_citation(entry['original'])})")
