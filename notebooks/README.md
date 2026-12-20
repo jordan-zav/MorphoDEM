@@ -1,6 +1,6 @@
 # Synthetic validation notebook
 
-01_synthetic_validation.ipynb checks analytical slope and Riley TRI, MFD
+[01_synthetic_validation.ipynb](01_synthetic_validation.ipynb) checks analytical slope and Riley TRI, MFD
 conservation and an RRIM+ full-grid/block comparison. It exports traceable
 reports and PNG/PDF figures. It has been executed on Windows, CPython 3.11.
 
@@ -11,7 +11,7 @@ From a source checkout with the notebook dependencies and a Python kernel:
 The notebooks optional dependency group includes nbclient, nbformat, ipykernel
 and plotting/raster dependencies. Installing the full Python package through
 Maturin also builds Rust; see the development guide for the source-only route.
-Execute in the project Python environment with rasterio and matplotlib installed.
+Execution requires rasterio and matplotlib in the kernel environment.
 
 Every execution retains a unique output directory. Generated artifacts are
 excluded from normal source distribution. These are analytical/synthetic checks,

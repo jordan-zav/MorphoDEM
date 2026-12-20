@@ -7,7 +7,7 @@
 
 **Banco de trabajo de relieve, micro-relieve y geomorfometría para QGIS**
 
-53 métodos de terreno · 64 herramientas Processing · NumPy puro · Cero dependencias extra · API Python y CLI headless
+53 métodos de terreno · 64 herramientas de Processing · API de Python y CLI
 
 [![Release v1.0.1](https://img.shields.io/github/v/release/jordan-zav/MorphoDEM?color=E06647&label=release)](https://github.com/jordan-zav/MorphoDEM/releases/latest)
 [![QGIS 3.28+](https://img.shields.io/badge/QGIS-3.28%2B-589632?logo=qgis&logoColor=white)](https://plugins.qgis.org/plugins/morphodem/)
@@ -26,12 +26,11 @@
   <sub>Exactamente la misma área de 1 × 1 km en <b>Newark Octagon Earthworks</b> (Ohio, EE. UU. · EPSG:32617). Arriba: 30 m Copernicus GLO-30 (34 × 34 px). Abajo: 1 m USGS 3DEP LiDAR (1000 × 1000 px).</sub>
 </p>
 
-## Por qué MorphoDEM
+## Funcionamiento
 
-- **Cero dependencias extra:** funciona con **NumPy** puro y el **GDAL** que ya trae QGIS — sin Numba, sin binarios externos y sin instalar nada adicional.
-- **Headless y reutilizable:** el mismo núcleo numérico alimenta el **panel de QGIS**, **Processing (64 herramientas)**, la **API Python** y la **CLI**, fácil de integrar en flujos fuera de QGIS.
-- **Recetas reproducibles:** JSON portátil (`morphodem-recipe 1.0`) ejecutable de forma idéntica desde QGIS, API y CLI con manifiestos.
-- **Integridad de `NoData` y grilla:** protección en `curvature_plan` casi plano (`g < 1e-6 → 0.0`), rayos detenidos en `NoData` para aperturas/SVF/ASVF, espaciado rectangular respetado en derivadas y RRIM, y cero fugas de `NoData` en pendiente/RGB del RRIM clásico.
+El panel y Processing utilizan NumPy y GDAL de QGIS. La API y la CLI comparten el mismo núcleo numérico. Las recetas JSON de formato morphodem-recipe 1.0 conservan los parámetros y cada ejecución genera un manifiesto de entradas y salidas.
+
+Las derivadas respetan el espaciado rectangular. En curvatura en planta se devuelve cero cuando el gradiente cuadrático es inferior a 10⁻⁶ y la vecindad es válida. Las búsquedas de horizonte se detienen en NoData.
 
 ## Galería (1 m USGS 3DEP LiDAR)
 

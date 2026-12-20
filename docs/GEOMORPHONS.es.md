@@ -20,7 +20,7 @@ puede dejar un único punto por dirección y producir empates angulares.
 | Parámetro | Convención |
 | --- | --- |
 | flatness_deg | Umbral angular en grados; predeterminado 1, estrictamente entre 0 y 90 |
-| geomorphon_skip | Cantidad de pasos interiores excluidos de cada perfil; predeterminado 0 |
+| geomorphon_skip | Cantidad de pasos interiores excluidos de cada perfil, con máximo de radio − 2 y valor inicial 0 |
 | cell_size | Tamaños físicos (dy, dx), inferidos del GeoTIFF o explícitos para arrays |
 | window | Predeterminado 9; las ventanas pares se convierten a la siguiente impar |
 
@@ -28,11 +28,10 @@ CLI:
 
     morphodem compute --dem dem.tif --out formas.tif --method geomorphons --window 15 --flatness-deg 1 --geomorphon-skip 0
 
-Patrones: cambie el método por geomorphon_ternary. El objetivo de recetas
+El método geomorphon_ternary genera los patrones. El objetivo de recetas
 landforms genera formas, patrón ternario y pendiente física.
 
-En QGIS se puede usar Suite Compute o el nuevo algoritmo
-mdem_geomorphons_los, que produce formas y patrones con metadatos.
+El proveedor morphodem_rrim_suite ofrece terrain_geomorphons y terrain_geomorphon_ternary. La herramienta mdem_geomorphons_los produce ambas salidas con metadatos.
 
 ## Modelo numérico
 

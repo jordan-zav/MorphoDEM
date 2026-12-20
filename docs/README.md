@@ -25,7 +25,7 @@ interface; the shared Python core and CLI support automation. Plugin 1.0.1 ships
 | --- | --- |
 | [Development](DEVELOPMENT.md) | Source setup, ZIP/wheel packaging and appropriate checks |
 | [Implementation plan, Spanish](IMPLEMENTATION_PLAN.md) | Implemented work and outstanding priorities |
-| [Concept coverage, Spanish](PDF_COVERAGE_STATUS.md) | Coverage of the original conceptual document |
+| [Feature coverage, Spanish](COBERTURA.md) | Implemented features and limits |
 | [Local audit history, Spanish](AUDITORIA_Y_ESTADO.md) | Historical checks |
 | [Original brief](PROJECT_BRIEF.md) | Historical planning context, not the current feature list |
 | [Initial requirements](REQUIREMENTS.md) | Original requirements and changes in product direction |

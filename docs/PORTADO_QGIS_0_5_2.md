@@ -54,20 +54,15 @@ todas las opciones de GRASS o de las variantes RRIM experimentales.
 Scripts: scripts/validate_qgis_runtime.py, scripts/qgis_classic_checks.py,
 scripts/validate_grass_reference.py y scripts/benchmark_qgis_port.py.
 MORPHODEM_VALIDATION_DEM permite incluir el DEM público en la integración QGIS.
-Cada ejecución guarda evidencia en una carpeta única de
-<local-session-artifacts>
+Cada ejecución genera una carpeta de resultados independiente.
 
-Paquete comprobado: [ZIP QGIS 0.5.2](../dist/qgis/morphodem_rrim_suite_0.5.2_20261107T011233372603Z.zip).
+Paquete comprobado: ZIP QGIS 0.5.2.
 SHA-256: 3b8bb966c81e916f60458ac8662f8e9a997c8ba7980c31d601f3c77359ba022b.
 Sus 52 archivos de manifiesto coinciden byte a byte con las fuentes.
-Resumen: dist/qgis/validation_0.5.2_20261106.json.
 
 Evidencias finales:
 
-- QGIS y DEM público: <local-session-artifacts>
-- Comparación GRASS: <local-session-artifacts>
-- Ensayo de 1,57 millones de celdas: <local-session-artifacts> Pico observado: 115,83 MiB; pendiente 0,25 s, geomorphons 0,75 s, RRIM+ 11,94 s, aperturas clásicas y diferencia 14,13 s.
-- Wheel con Rust: <local-session-artifacts>
+- Ensayo de 1,57 millones de celdas: pico observado: 115,83 MiB; pendiente 0,25 s, geomorphons 0,75 s, RRIM+ 11,94 s, aperturas clásicas y diferencia 14,13 s.
 - La carpeta de integración QGIS contiene public_dem_overview.png y public_dem_overview.pdf para revisión visual de las salidas del DEM público.
 
 ## Límites explícitos

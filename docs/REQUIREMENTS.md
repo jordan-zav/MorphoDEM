@@ -23,7 +23,7 @@ for ordinary array/file calculations; API and CLI remain automation interfaces.
 The standalone GUI is secondary compatibility tooling. The older statement that
 QGIS was only an optional product frontend describes the original plan.
 
-The current catalogue contains 32 core methods and 43 Processing tools, plus a
+The current catalogue contains 53 core methods and 64 Processing tools, plus a
 shared recipe format. Experimental status, physical units, NoData, memory and
 independent-validation limits remain explicit requirements for documentation.
 An implemented algorithm is not automatically a scientifically validated one.

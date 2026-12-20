@@ -7,7 +7,7 @@
 
 **Relief, micro-relief and geomorphometry workbench for QGIS**
 
-53 terrain methods · 64 Processing tools · Pure NumPy · Zero extra dependencies · Headless Python API & CLI
+53 terrain methods · 64 Processing tools · Python API and CLI
 
 [![Release v1.0.1](https://img.shields.io/github/v/release/jordan-zav/MorphoDEM?color=E06647&label=release)](https://github.com/jordan-zav/MorphoDEM/releases/latest)
 [![QGIS 3.28+](https://img.shields.io/badge/QGIS-3.28%2B-589632?logo=qgis&logoColor=white)](https://plugins.qgis.org/plugins/morphodem/)
@@ -26,12 +26,11 @@
   <sub>Exact same 1 × 1 km footprint at <b>Newark Octagon Earthworks</b> (Ohio, USA · EPSG:32617). Top: 30 m Copernicus GLO-30 (34 × 34 px). Bottom: 1 m USGS 3DEP bare-earth LiDAR (1000 × 1000 px).</sub>
 </p>
 
-## Why MorphoDEM?
+## How it works
 
-- **Zero extra dependencies:** runs on plain **NumPy** and the **GDAL** already shipped with QGIS — no Numba, no external binaries, nothing to `pip install`.
-- **Headless & pipeline-ready:** the exact same numerical core powers the **QGIS dock panel**, **Processing toolbox (64 tools)**, **Python API**, and **CLI**, so it plugs easily into non-QGIS workflows.
-- **Reproducible recipes:** portable JSON recipes (`morphodem-recipe 1.0`) run identically across QGIS, API, and CLI with input/output manifests.
-- **Strict NoData & grid integrity:** near-flat `curvature_plan` safeguard (`g < 1e-6 → 0.0`), NoData-aware ray termination for openness/SVF/ASVF, rectangular pixel spacing respected across derivatives and RRIM, and zero NoData leaks in classic RRIM slope/RGB outputs.
+The panel and Processing use NumPy and GDAL supplied by QGIS. The API and CLI share the same numerical core. Portable morphodem-recipe 1.0 JSON files preserve parameters. Each recipe run produces an input and output manifest.
+
+Derivatives account for rectangular cells. Plan curvature returns zero where the squared gradient is below 10⁻⁶ and the neighborhood is valid. Horizon searches stop at NoData.
 
 ## Gallery (1 m USGS 3DEP LiDAR)
 

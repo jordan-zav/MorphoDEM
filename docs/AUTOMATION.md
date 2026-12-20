@@ -45,9 +45,12 @@ with a projected CRS and matching horizontal/elevation units.
 
 ## QGIS workbench and Processing
 
-Use Save recipe in the workbench, then pass that file to the CLI, API or
-Processing. Load recipe accepts current and legacy documents. Resolution
+Save recipe exports a file for the CLI, API or Processing. Load recipe accepts current and legacy documents. Resolution
 assumptions, roles and rationale survive import/export.
+
+The sample recipe is examples/automation/terrain_recipe.json in the source tree and examples/terrain_recipe.json in the ZIP. The following command validates the sample from the repository root.
+
+    morphodem validate-recipe --recipe examples/automation/terrain_recipe.json
 
 In the QGIS Python console with MorphoDEM enabled:
 
@@ -136,15 +139,14 @@ identical. The run_recipe tool reads the recipe's values.
 
 ### RVT-inspired relief parameters
 
-Use min_radius and max_radius (10 and 20 pixels by default) for Local Dominance.
+Local Dominance uses min_radius and max_radius (10 and 20 pixels by default).
 Set directions for Local Dominance, ASVF, Hillshade PCA and VAT (16 by default).
 ASVF and VAT use window // 2 as search radius and default to azimuth_deg=315.
 PCA and VAT accept altitude_deg=45 and z_factor=1. MSRM uses odd scales
 (default [5, 11, 21]) and preserves elevation units. PCA needs the whole DEM.
 
 The compute and compute-batch CLI commands accept --min-radius, --max-radius,
---directions, --altitude-deg and --z-factor. Use --azimuth for ASVF/VAT and
---scales for MSRM. See docs/USER_GUIDE.md in the source checkout for formula details.
+--directions, --altitude-deg and --z-factor. ASVF/VAT use --azimuth and MSRM uses --scales. See docs/USER_GUIDE.md in the source checkout for formula details.
 
 ## Files, failures and concurrent jobs
 
@@ -171,7 +173,7 @@ The reader accepts portable morphodem-recipe 1.0, morphodem-workbench version 1
 and recommendation schema_version 1.0. New files use the portable format;
 unsupported versions are rejected. Processing exposes 64 tools, including the 53 shared catalogue methods.
 
-Automation does not change method limits. RRIM variants remain experimental,
+Automation does not change method limits. The seven core RRIM variants remain experimental,
 geomorphons implements the documented basic rule, and hydrology needs full-grid
 memory. Review units, scale and outputs before interpreting them. Synthetic and
 offscreen QGIS integration checks do not establish field accuracy.

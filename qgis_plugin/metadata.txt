@@ -2,8 +2,8 @@
 name=MorphoDEM Workbench
 qgisMinimumVersion=3.28
 qgisMaximumVersion=3.99
-description=Relief, micro-relief and geomorphometry workbench for QGIS (53 methods, 64 Processing tools, zero extra dependencies)
-about=MorphoDEM is a QGIS terrain and micro-relief workbench with 53 methods and 64 Processing algorithms running on plain NumPy and the GDAL supplied by QGIS — no Numba, no external binaries, nothing extra to install.
+description=Relief, micro-relief and geomorphometry workbench for QGIS (53 methods, 64 Processing tools, NumPy and GDAL supplied by QGIS)
+about=MorphoDEM is a QGIS terrain and micro-relief workbench with 53 methods and 64 Processing algorithms using NumPy and GDAL supplied by QGIS. Raster > MorphoDEM > MorphoDEM opens the terrain panel.
     Supersedes QGIS-RRIM (now deprecated), which is integrated inside MorphoDEM with direct block-wise classic RRIM RGB generation.
     Micro-relief visualization (RVT-inspired, pure NumPy): Local Dominance, Sky-View Factor (SVF), Anisotropic SVF, Hillshade PCA, Gaussian SLRM, Hesse LRM, MSRM, MSTP, VAT and Positive/Negative Openness.
     Geomorphometry and landforms: Slope, Aspect, Northness/Eastness, Curvatures (Profile, Plan, Mean, Tangential, Gaussian), TPI, DEV, TRI, Riley TRI, VRM, Elevation Std, Local Relief, Surface Area Ratio and Geomorphons.

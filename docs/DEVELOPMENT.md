@@ -10,8 +10,7 @@ From a complete source checkout with Python 3.10 or newer:
     python scripts/build_qgis_plugin.py --out-dir dist/qgis
 
 The packager uses the standard library, includes the Python core, English/Spanish
-instructions, automation guides, schema and examples, and records SHA-256 for its
-source members. It excludes local environment settings, caches and Rust binaries.
+instructions, automation guides, schema and examples, and records each member’s path and size in bytes. It excludes local environment settings, caches and Rust binaries.
 Archives have versioned unique names and are ignored by Git. Do not distribute an
 archive of the repository as if it were the installable plugin.
 
@@ -60,18 +59,16 @@ launcher and is not a portable prerequisite for plugin users.
 | Plugin archive/import | python -m pytest tests/test_plugin_bundle.py -q |
 | Recipe parameters | python -m cli.morphodem_cli validate-recipe --recipe examples/automation/terrain_recipe.json |
 | Real QGIS runtime | scripts/validate_qgis_runtime.py with QGIS's own Python launcher |
-| Synthetic science notebook | scripts/execute_validation_notebook.py --out-dir benchmarks/out/scientific_validation |
+| Synthetic science notebook | python scripts/execute_validation_notebook.py --out-dir benchmarks/out/scientific_validation |
 
-The real-host script requires a fresh MORPHODEM_SESSION_DIR directory. It builds
+The real-host script reads DEVRESOURCES_SESSION. Its metadata assertions target the historical 1.0.0 build and require alignment with the current plugin before a full replay. It builds
 and extracts a ZIP into that session, uses an isolated QGIS profile and offscreen
 Qt, and leaves artifacts and a report. It does not activate a plugin in the
 normal user profile. On the configured Windows workstation, run it through:
 
     "<path-to-python-qgis-ltr.bat>" scripts\validate_qgis_runtime.py
 
-Use the installed QGIS launcher's actual path on other machines. On managed
-workstations, use for development commands to preserve
-workspace locks, unique temporary directories and build-slot coordination.
+The QGIS Python launcher depends on the installation.
 
 ## Maintenance rules
 

@@ -1,13 +1,12 @@
 # Status and known issues
 
-MorphoDEM is a local QGIS 1.0.0 candidate with an [updated icon](images/morphodem_logo.png).
+The [MorphoDEM Workbench plugin](https://plugins.qgis.org/plugins/morphodem/) is at version 1.0.1 in this checkout. The [user guide](USER_GUIDE.md) shows the current interface.
 Core package version is 0.1.0. [Español](AUDITORIA_Y_ESTADO.md).
 
-## 1.0 candidate assessment
+## Historical assessment
 
 The expanded campaign passed all acceptance gates for a **QGIS 3.44.12 Windows**
-candidate. The November 2026 campaign used the 0.5.2 archive. The 1.0.0 package
-is a local build and awaits manual review and publication.
+candidate. The November 2026 campaign used the 0.5.2 archive. Version 1.0.1 records file sizes in the ZIP manifest. Numerical methods and the interface are unchanged from 1.0.0.
 See the [assessment and evidence](EVALUACION_1_0_20261106.md) and
 [acceptance criteria](CRITERIOS_1_0.md). Three public reliefs cover lowland,
 Andes and Himalaya, with 96 named Processing runs, fresh ZIP installation,
@@ -29,14 +28,14 @@ label and the result does not establish field accuracy or untested host support.
 | Traceability | Input/output hashes, resolution preflight, complete/cancelled/failed manifests |
 | Conservation | Recipe collision checks and an exclusive retained directory reservation |
 | Raster I/O | Rasterio backend and native GDAL fallback; QGIS tested without Rasterio |
-| Source suite | 221 passed, 9 optional Rust skips and 0 failures for the local MorphoDEM candidate |
+| Source suite | 221 passed, 9 optional Rust skips and 0 failures in the 1.0.0 campaign |
 | Host integration | QGIS 3.44.12, Windows, Python 3.12; isolated profile and offscreen Qt |
 
 The 1.0.0 host integration check registered 64 unique Processing tools and verified the MorphoDEM branding and bundled icon. The 53 named
 methods were compared with the shared array core on synthetic data with NoData
 and rectangular pixels. Checks also covered block tools, classic RRIM/RGB,
 benchmarks, portable recipes, panel background tasks, styles and provider unload.
-The final package ran all 53 named methods and classic RRIM/RGB on a 500 ? 500
+The final package ran all 53 named methods and classic RRIM/RGB on a 500 × 500
 Copernicus GLO-30 cutout in UTM 19S at 30 m. The GLO-30 and pysheds NoData
 and near-flat plan-curvature checks passed.
 

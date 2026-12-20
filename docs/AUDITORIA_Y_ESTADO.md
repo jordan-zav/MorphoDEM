@@ -1,5 +1,9 @@
 ﻿# Auditoría y estado de MorphoDEM
 
+## Versión 1.0.1
+
+El [complemento](https://plugins.qgis.org/plugins/morphodem/) ofrece 53 métodos y 64 herramientas de Processing. El manifiesto del ZIP registra rutas y tamaños en bytes. Se mantienen los métodos y la interfaz de 1.0.0. La [guía de uso](USER_GUIDE.es.md) muestra el flujo en QGIS 3.44.12.
+
 ## Candidato local 1.0.0, 19/12/2026
 
 El ZIP local de MorphoDEM 1.0.0 presenta 53 métodos y
@@ -13,7 +17,7 @@ Las siete variantes RRIM siguen siendo experimentales y la hidrología global
 conserva los límites de memoria documentados. La revisión manual y la publicación
 quedan pendientes. [Límites de hidrología](ESCALABILIDAD_Y_HIDROLOGIA.md).
 
-El smoke de 1.0.0 registró 64 herramientas únicas y comparó los 53 métodos
+La prueba de integración de 1.0.0 registró 64 herramientas únicas y comparó los 53 métodos
 con el núcleo NumPy en una cuadrícula rectangular con NoData. La suite obtuvo
 221 pruebas aprobadas y 9 omitidas por la extensión Rust opcional.
 
@@ -65,12 +69,10 @@ Verificación final:
   aislado y Qt fuera de pantalla. API, Processing y panel consumieron la misma
   receta exportada. Proceso completo con salida 0, incluidas las 43 herramientas.
 
-Paquete vigente:
-[ZIP QGIS 0.5.1](../dist/qgis/morphodem_rrim_suite_0.5.1_20261027T002621368586Z.zip).
+Paquete de la campaña:
+ZIP QGIS 0.5.1.
 SHA-256: 28F4C727079CBB857BDD695F13B710770DB0486AC575AE065523DEA10BE753DD.
 Guía de usuarios: [automatización](AUTOMATIZACION.md).
-Evidencias:
-<local-session-artifacts>
 
 No hubo commit, push ni publicación oficial en esta ampliación. Los límites
 científicos, la prueba manual pendiente y el diagnóstico PNG del compositor
@@ -119,10 +121,9 @@ visual de ese flujo heredado necesitan una revisión específica; este ensayo
 no constituye validación independiente de su composición.
 
 Paquete comprobado:
-[ZIP QGIS 0.5.0](../dist/qgis/morphodem_rrim_suite_0.5.0_20261027T001047708157Z.zip).
+ZIP QGIS 0.5.0.
 SHA-256: A764D2BF18B0642F384A3698C6F68EA01C51B2E8B28FD81B38CAB08B502AEAE2.
-Prueba reproducible: scripts/validate_qgis_runtime.py. Evidencias en la sesión
-<local-session-artifacts>
+Prueba reproducible: scripts/validate_qgis_runtime.py.
 
 Siguen pendientes sesiones manuales completas, otras plataformas/versiones de
 QGIS y validación científica con DEM reales y referencias independientes.
@@ -232,8 +233,7 @@ Resultado de la primera revisión (antes de añadir geomorphons LOS):
 - Sintaxis de QGIS, escritorio, CLI, núcleo y API: comprobada con compileall.
 - Revisión de diferencias: sin errores de espacios mediante git diff --check.
 
-Entorno comprobado: Windows, CPython 3.11. Wheel final conservado en
-<local-session-artifacts>
+Entorno comprobado: Windows, CPython 3.11.
 
 Las pruebas cubren planos con solución conocida, orientación cardinal, altura
 solar, TRI analítico, depresión cerrada, conservación del flujo, planos D8,
@@ -263,7 +263,6 @@ realizó una validación científica sobre DEM reales con referencia independien
 - [RichDEM: métricas de flujo y D8](https://richdem.readthedocs.io/en/latest/flow_metrics.html).
 - [SAGA: definición del TWI](https://saga-gis.sourceforge.io/saga_tool_doc/9.12.0/ta_hydrology_20.html).
 
-
 ## Ampliación: geomorphons y bloques compartidos
 
 Segunda revisión del 25 de octubre de 2026:
@@ -285,14 +284,10 @@ sintéticas, los 6.561 patrones, invariancia, huecos, equivalencia de bloques y
 cinco adaptadores Processing con I/O real y API QGIS sustituida.
 La sintaxis de todos los paquetes y del plugin también pasa compileall.
 
-Wheel de esta ampliación:
-<local-session-artifacts>
-
 Consulte GEOMORPHONS.md para la regla anglev1, sus empates en perfiles planos,
 la política de NoData y las opciones que aún no se implementan. La comparación
 con un ejecutable externo y las pruebas interactivas de QGIS siguen pendientes.
 Los cambios se conservan locales; no se ha creado commit ni publicado una versión.
-
 
 ## Ampliación del 26 de octubre de 2026
 
@@ -316,20 +311,13 @@ Los cambios se conservan locales; no se ha creado commit ni publicado una versi�
 
 Paquete wheel compilado e instalado fuera del checkout: 154 pruebas correctas,
 cero omitidas. Los resultados corresponden a Windows y CPython 3.11.
-Wheel:
-<local-session-artifacts>
 
 Consulte ESCALABILIDAD_Y_HIDROLOGIA.md para uso, memoria, espacio de disco y
 límites de los nuevos algoritmos. No se ejecutó commit/push ni otro apagado.
 
+### Reproducción de la campaña del 26/10
 
-### Entregables conservados de la ampliación del 26/10
-
-- [ZIP QGIS con núcleo Python](../dist/qgis/morphodem_rrim_suite_20261026T145924620390Z.zip).
-- [Notebook fuente](../notebooks/01_synthetic_validation.ipynb).
-- [Notebook ejecutado](../benchmarks/out/scientific_validation/20261026T150038647358Z/01_synthetic_validation.executed.ipynb).
-- [Informe sintético](../benchmarks/out/scientific_validation/20261026T150038647358Z/science_20261026T150046387310Z/validation.md).
-- [Figura PDF](../benchmarks/out/scientific_validation/20261026T150038647358Z/science_20261026T150046387310Z/synthetic_validation.pdf).
+La [guía de empaquetado](DEVELOPMENT.md) describe cómo generar el ZIP. El [notebook fuente](../notebooks/01_synthetic_validation.ipynb) y sus [instrucciones de ejecución](../notebooks/README.md) permiten regenerar el informe y las figuras.
 
 La última compilación del wheel y su instalación aislada repitieron las 154
 pruebas sin omisiones. El ejecutor del notebook y sus dependencias opcionales

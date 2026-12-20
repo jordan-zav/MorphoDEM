@@ -26,7 +26,7 @@ de escritorio; la CLI y el núcleo compartido permiten automatización. La versi
 | --- | --- |
 | [Desarrollo, en inglés](DEVELOPMENT.md) | Entorno, empaquetado y verificaciones |
 | [Plan de implementación](IMPLEMENTATION_PLAN.md) | Trabajo completado y prioridades pendientes |
-| [Cobertura conceptual](PDF_COVERAGE_STATUS.md) | Correspondencia con el diseño original |
+| [Cobertura funcional](COBERTURA.md) | Funciones implementadas y límites |
 | [Auditoría local](AUDITORIA_Y_ESTADO.md) | Pruebas históricas |
 | [Brief original](PROJECT_BRIEF.md) | Contexto histórico de planificación |
 | [Requisitos iniciales](REQUIREMENTS.md) | Alcance original y evolución del producto |

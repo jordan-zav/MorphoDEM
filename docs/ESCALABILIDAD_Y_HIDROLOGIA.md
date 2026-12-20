@@ -4,7 +4,7 @@
 
 Dominancia local, ASVF, MSRM y VAT usan bloques con solape. PCA de sombreados requiere toda la cuadrícula y su estimación de memoria crece con el número de direcciones.
 
-Candidato local 1.0.0. Catálogo compartido de 53 métodos.
+MorphoDEM 1.0.1. Catálogo compartido de 53 métodos.
 
 En 0.5.2 se añade una prevalidación conservadora de memoria para la grilla
 completa: 512 bytes por celda, con 1024 MiB por defecto configurables mediante
@@ -31,7 +31,7 @@ abiertos, buffers y el tamaño elegido de ventana también consumen memoria.
 
 Ejemplo de CLI:
 
-morphodem compute --dem dem.tif --out outputs/rrim.tif --method rrim_plus --window 15 --tile-size 512 --scratch-dir D:/MorphoDEM_Scratch
+morphodem compute --dem dem.tif --out outputs/rrim.tif --method rrim_plus --window 15 --tile-size 512 --scratch-dir scratch/rrim
 
 Los controles equivalentes están en la GUI y QGIS Suite Compute/Compute Batch.
 Un tile_size de cero sigue ejecutando el cálculo completo en memoria.
@@ -99,7 +99,7 @@ salidas parciales quedan conservadas para revisión.
 ## Distribución y validación reproducible
 
 scripts/build_qgis_plugin.py construye un ZIP instalable desde QGIS que incluye
-el núcleo Python, licencia y manifiesto de hashes. No incluye autenticación,
+el núcleo Python, licencia y manifiesto de archivos con tamaños en bytes. No incluye autenticación,
 configuraciones locales ni binarios Rust. El intérprete de QGIS debe disponer
 de NumPy y GDAL, incluidos normalmente con QGIS; Rasterio es opcional. El ZIP
 no modifica sus dependencias automáticamente.
@@ -122,7 +122,6 @@ entre el backend Python y el nativo en presencia de ventanas con NoData.
 
 - [RichDEM: métricas de flujo, Freeman y exponente](https://richdem.readthedocs.io/en/latest/flow_metrics.html).
 - [SAGA: acumulación y convergencia de Freeman](https://saga-gis.sourceforge.io/saga_tool_doc/9.9.1/ta_hydrology_1.html).
-
 
 Comandos reproducibles en este entorno:
 

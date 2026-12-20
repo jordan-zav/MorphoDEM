@@ -25,7 +25,7 @@ The seven experimental variants use multiple windowed passes. Components are
 written to disk, their ranges are collected globally, and the same normalization
 range is used over the whole DEM. This avoids independent per-block stretching.
 
-    morphodem compute --dem dem.tif --out outputs/rrim.tif --method rrim_plus --window 15 --tile-size 512 --scratch-dir D:/MorphoDEM_Scratch
+    morphodem compute --dem dem.tif --out outputs/rrim.tif --method rrim_plus --window 15 --tile-size 512 --scratch-dir scratch/rrim
 
 A zero tile size requests full-array processing. In direct QGIS Compute/Compute
 Batch tools the scratch directory can be selected. The dock uses the normal

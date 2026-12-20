@@ -14,11 +14,7 @@ Revisión sobre main, commit 90324f1, sin cambios de implementación. El checkou
 - Registradas 43 herramientas; comparados 32 métodos con el núcleo compartido usando un DEM sintético con NoData, CRS proyectado y píxeles rectangulares.
 - Ejecutados lotes, bloques, RRIM clásico, benchmarks, recetas mediante API/Processing/panel, tarea de fondo, carga de dos productos, estilo geomorphon, manifiestos de cancelación/error y descarga del proveedor.
 
-Evidencia de integración:
-
-<local-session-artifacts>
-
-La misma carpeta contiene el ZIP nuevo, las salidas sintéticas y capturas del panel. Estas comprobaciones no son una sesión manual con DEM real ni una comparación científica independiente.
+La prueba de integración generó el ZIP nuevo, las salidas sintéticas y capturas del panel. Estas comprobaciones no son una sesión manual con DEM real ni una comparación científica independiente.
 
 ## Hallazgo prioritario: el RRIM clásico cambia la grilla
 

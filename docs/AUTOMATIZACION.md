@@ -43,19 +43,22 @@ en docs/recipe.schema.json y se incluye como recipe.schema.json en el ZIP.
 Los ejemplos completos están en examples/automation y se incluyen en el ZIP.
 
 Las ventanas y escalas están en píxeles. Para exigir una resolución concreta,
-añade pixel_size_m a input_assumptions. La ejecución comprobará ambos ejes en
-metros antes de crear productos. Si cambias de DEM, revisa esa condición y las
-escalas físicas; una receta no ajusta automáticamente las ventanas al nuevo DEM.
+se añade pixel_size_m a input_assumptions. La ejecución comprobará ambos ejes en
+metros antes de crear productos. Al cambiar de DEM se revisan esa condición y las escalas físicas. Las ventanas mantienen su tamaño en píxeles.
 Se requiere un DEM local de una banda, proyectado, y elevaciones en las mismas
 unidades que las coordenadas horizontales.
 
 ## Desde el panel QGIS
 
-Elige el DEM, añade productos y pulsa Save recipe. Ese archivo puede abrirse en
+Tras seleccionar el DEM y añadir productos, Save recipe guarda el archivo. Ese archivo puede abrirse en
 la CLI o en Processing sin conversión manual. Load recipe acepta también los
 documentos antiguos del panel y las recomendaciones generadas por objetivos.
 Al importar una recomendación se conservan su resolución exigida, roles y
 justificación. Guardarla vuelve a producir el formato común.
+
+El ejemplo distribuido se encuentra en examples/automation/terrain_recipe.json en las fuentes y en examples/terrain_recipe.json dentro del ZIP. Desde la raíz del repositorio se valida con el siguiente comando.
+
+    morphodem validate-recipe --recipe examples/automation/terrain_recipe.json
 
 ## Desde Processing
 
@@ -130,7 +133,7 @@ y structural son 0.5, 0.35, 0.25 y 0.15, respectivamente.
 El panel comienza con azimut 45 y bloque 512, y guarda esos valores explícitos.
 Las herramientas de cómputo directo de Processing conservan valores históricos:
 azimut 45 y pesos directional=0.6, anisotropy=0.3 y structural=0.2. Al comparar
-una llamada directa con una receta, fija los parámetros explícitamente. Las
+una llamada directa con una receta, se fijan los parámetros explícitamente. Las
 interfaces comparten motor numérico, pero no todos sus valores iniciales de GUI.
 run_recipe usa los valores del archivo.
 
@@ -143,8 +146,7 @@ las unidades de elevación y usa escalas impares (scales=[5, 11, 21]). PCA neces
 todo el DEM.
 
 Los comandos compute y compute-batch aceptan --min-radius, --max-radius,
---directions, --altitude-deg y --z-factor. Usa --azimuth en ASVF/VAT y --scales en MSRM.
-
+--directions, --altitude-deg y --z-factor. ASVF y VAT utilizan --azimuth y MSRM utiliza --scales.
 
 ## Resultados, errores y conservación
 
@@ -175,8 +177,7 @@ los archivos nuevos se escriben como morphodem-recipe 1.0. Otros formatos o
 versiones se rechazan. Los nombres de métodos y sus identificadores Processing
 previos se conservan. El proveedor incluye 64 herramientas, con los 53 métodos del catálogo compartido.
 
-La automatización no cambia los límites científicos: RRIM sigue siendo
-experimental, geomorphons implementa el modo básico documentado y la hidrología
-necesita contexto global en memoria. Comprueba resultados, escala y unidades
+La automatización no cambia los límites científicos: las siete variantes RRIM del núcleo siguen siendo experimentales, geomorphons implementa el modo básico documentado y la hidrología
+necesita contexto global en memoria. Se comprueban resultados, escala y unidades
 antes de utilizarlos para interpretación. La integración QGIS se verifica con
 perfil aislado y Qt fuera de pantalla; no reemplaza la validación de campo.
