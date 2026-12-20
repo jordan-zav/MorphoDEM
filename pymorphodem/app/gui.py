@@ -4,12 +4,11 @@ from __future__ import annotations
 
 import threading
 import tkinter as tk
-from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
 from pymorphodem.methods import METHODS, RELIEF_DESCRIPTIONS, RELIEF_LABELS
 from pymorphodem.api import compute_rrim, compute_rrim_batch
-from pymorphodem.benchmark import run_benchmark_batch, run_benchmark_suite
+from pymorphodem.benchmark import run_benchmark_suite
 
 METHOD_DEFS = [
     {

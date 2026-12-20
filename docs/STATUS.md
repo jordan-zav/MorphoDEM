@@ -1,7 +1,7 @@
 # Status and known issues
 
-The [MorphoDEM Workbench plugin](https://plugins.qgis.org/plugins/morphodem/) is at version 1.0.1 in this checkout. The [user guide](USER_GUIDE.md) shows the current interface.
-Core package version is 0.1.0. [Español](AUDITORIA_Y_ESTADO.md).
+The [MorphoDEM Workbench plugin](https://plugins.qgis.org/plugins/morphodem/) is at version 1.1.0 in this checkout. The [user guide](USER_GUIDE.md) shows the current interface.
+The Python distribution shares version 1.1.0. [Español](AUDITORIA_Y_ESTADO.md).
 
 ## Historical assessment
 

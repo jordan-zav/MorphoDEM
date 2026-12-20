@@ -23,8 +23,12 @@ with zipfile.ZipFile(args.bundle) as archive:
         if relative.startswith("vendor/"):source=repo/relative[len("vendor/"):]
         elif relative.startswith("examples/"):source=repo/"examples/automation"/relative[len("examples/"):]
         elif relative in ("AUTOMATION.md","AUTOMATIZACION.md","recipe.schema.json"):source=repo/"docs"/relative
+        elif relative.startswith("images/"):source=repo/"docs"/relative
         elif relative=="LICENSE":source=repo/relative
         else:source=repo/"qgis_plugin"/relative
-        assert data==source.read_bytes(),str(source)
+        expected = source.read_bytes()
+        if relative in {"README.md", "README.es.md"}:
+            expected = expected.replace(b"](../docs/images/qgis_", b"](images/qgis_")
+        assert data == expected, str(source)
 print(json.dumps(dict(status="pass",files=len(manifest["files"]),
     bundle=str(args.bundle),sha256=hashlib.sha256(args.bundle.read_bytes()).hexdigest()),indent=2))

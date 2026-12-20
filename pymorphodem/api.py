@@ -8,6 +8,7 @@ from typing import Any, Iterable
 
 import numpy as np
 
+from pymorphodem._version import __version__
 from pymorphodem.methods import METHODS
 from pymorphodem.core.hydrology import (
     fill_depressions, flow_accumulation_d8, twi_d8, d8_drainage_products,
@@ -460,7 +461,7 @@ def compute_rrim(
 
         metadata = {
             "framework": "MorphoDEM",
-            "version": "0.1.0",
+            "version": __version__,
             "method": method,
             "scales": used_scales,
             "parameters": metadata_params,
@@ -510,7 +511,7 @@ def compute_rrim(
 
         metadata = {
             "framework": "MorphoDEM",
-            "version": "0.1.0",
+            "version": __version__,
             "method": method,
             "scales": used_scales,
             "parameters": metadata_params,

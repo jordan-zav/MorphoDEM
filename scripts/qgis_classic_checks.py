@@ -1,7 +1,6 @@
 """Regression checks run inside the real QGIS runtime against the bundled plugin."""
 from pathlib import Path
 import json
-import os
 import time
 import numpy as np
 
@@ -10,7 +9,7 @@ def run(root, provider_id, source):
     from osgeo import gdal, osr
     from qgis.core import QgsRasterLayer, QgsProcessingContext, QgsProcessingFeedback
     import processing
-    from morphodem.rrim_rgb_composer import export_rrim_geotiff, _compose_rgb
+    from morphodem.rrim_rgb_composer import export_rrim_geotiff
     from morphodem.rrim_openness import compute_openness_raster, _calculate_openness
 
     folder = Path(root) / "classic_regressions"
@@ -50,10 +49,9 @@ def run(root, provider_id, source):
     compute_openness_raster(str(source),str(whole),block_size=512)
     compute_openness_raster(str(source),str(tiled),block_size=7)
     np.testing.assert_allclose(values(whole),values(tiled),atol=2e-5,rtol=2e-5,equal_nan=True)
-    src=gdal.Open(str(source)); a=values(source)
+    a=values(source)
     expected=_calculate_openness(a,10,16,3,2)
     np.testing.assert_allclose(values(whole),expected,atol=2e-5,rtol=2e-5,equal_nan=True)
-    src=None
     # Analytically known RGB endpoints, interior mask holes and valid black.
     slopes=np.array([[0,90,45],[0,-9999,0]],dtype=np.float32)
     openness=np.array([[-50,50,0],[50,50,50]],dtype=np.float32)

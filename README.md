@@ -58,7 +58,7 @@ Derivatives account for rectangular cells. Plan curvature returns zero where the
 
 ## Installation
 
-For the Python API and console tools, install the candidate wheel with Python 3.10 or newer. From a checkout, run **python -m pip install .** or **python -m pip install ".[raster]"** for GeoTIFF I/O with Rasterio. The base package requires NumPy. The standalone commands are **morphodem-standalone** and **morphodem-gui** (Tk required for the GUI).
+For the Python API and console tools, use Python 3.10 or newer. To install the release wheel, run **python -m pip install morphodem-1.1.0-py3-none-any.whl** in its download directory. From a checkout, run **python -m pip install .** or **python -m pip install ".[raster]"** for GeoTIFF I/O with Rasterio. The base package requires NumPy. The standalone commands are **morphodem-standalone** and **morphodem-gui** (Tk required for the GUI).
 
 The [QGIS plugin repository](https://plugins.qgis.org/plugins/morphodem/) lists **MorphoDEM Workbench** under Plugins → Manage and Install Plugins. The [release ZIP](https://github.com/jordan-zav/MorphoDEM/releases/latest) also works with **Install from ZIP**. The plugin folder is named **morphodem**.
 

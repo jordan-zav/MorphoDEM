@@ -1,7 +1,5 @@
 import numpy as np
-import pytest
 import rasterio
-from pathlib import Path
 
 from pymorphodem.core.io import read_dem
 from pymorphodem.api import compute_rrim
