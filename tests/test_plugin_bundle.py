@@ -1,3 +1,4 @@
+import configparser
 import importlib.util
 import json
 import subprocess
@@ -21,7 +22,11 @@ def test_plugin_zip_contains_a_standalone_python_core_and_verified_manifest(tmp_
                 path = f"images/qgis_{view}.png"
                 assert f"]({path})" in guide
                 assert archive.read(prefix + path) == (repo / "docs" / path).read_bytes()
-        assert prefix + "metadata.txt" in names
+        from pymorphodem import __version__
+
+        metadata = configparser.ConfigParser()
+        metadata.read_string(archive.read(prefix + "metadata.txt").decode("utf-8"))
+        assert metadata["general"]["version"] == __version__
         assert prefix + "vendor/pymorphodem/streaming.py" in names
         assert prefix + "workbench.py" in names
         assert prefix + "recipe_algorithm.py" in names

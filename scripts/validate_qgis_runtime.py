@@ -39,8 +39,7 @@ def exercise(app):
         archive.extractall(root / "plugins")
     metadata = configparser.ConfigParser()
     metadata.read(root / "plugins/morphodem/metadata.txt", encoding="utf-8")
-    assert metadata["general"]["name"] == "MorphoDEM"
-    assert metadata["general"]["version"] == "1.0.0"
+    assert metadata["general"]["name"] == "MorphoDEM Workbench"
     sys.path.insert(0, str(root / "plugins"))
     # Processing ships with QGIS but is outside the default Python module path.
     sys.path.append(str(Path(QgsApplication.prefixPath()) / "python/plugins"))
@@ -69,7 +68,9 @@ def exercise(app):
     assert not bundle_icon.isNull() and not bundle_icon.pixmap(32, 32).isNull()
     icon_pixels = QPixmap(icon_path)
     assert (icon_pixels.width(), icon_pixels.height()) == (256, 256)
+    from pymorphodem import __version__
     from pymorphodem.core.io import read_dem
+    assert metadata["general"]["version"] == __version__
     from pymorphodem.validation import inspect_dem
     from morphodem.workbench import validate_recipe, ProductTask
     y, x = np.mgrid[:25, :27]

@@ -72,7 +72,7 @@ El proveedor **morphodem_rrim_suite** registra 53 métodos individuales, ocho he
 
 ## Python y CLI
 
-La biblioteca se importa como **pymorphodem**. El comando instalado es **morphodem**. Desde el código fuente se utiliza **python -m pymorphodem.cli**. La [guía de desarrollo](docs/DEVELOPMENT.md) detalla las dependencias ráster y las herramientas de Rust para compilar el paquete.
+La biblioteca se importa como **pymorphodem**. El comando instalado es **morphodem**. Desde el código fuente se utiliza **python -m pymorphodem.cli**. La [guía de desarrollo](docs/DEVELOPMENT.md) detalla las dependencias ráster y el acelerador opcional de desarrollo en Rust.
 
     morphodem validate-recipe --recipe examples/automation/terrain_recipe.json
     morphodem compute --dem dem.tif --out slrm.tif --method slrm --window 31 --tile-size 512

@@ -1,7 +1,7 @@
 # Development and packaging
 
 See [Status](STATUS.md) before treating experimental methods as validated.
-The QGIS plugin and Python package have separate version numbers and build paths.
+The QGIS plugin and Python package share a release version and have separate build paths.
 
 ## Build the QGIS ZIP
 
@@ -30,26 +30,30 @@ Run from the repository root. The CLI module supports the same arguments as the
 installed morphodem command. Tests that require the compiled extension are
 skipped when it is absent. A passing Python fallback suite is not a Rust build.
 
-## Build/install the optional Python package
+## Build the Python distribution
 
-To install the package and its command entry points, use Python 3.10+ and a Rust
-toolchain compatible with the project's Maturin/PyO3 setup:
+From the repository root:
 
-    python -m pip install ".[raster,dev]"
+    python -m pip install ".[dev]"
+    python -m build
+    python -m twine check --strict dist/*
 
-The maturin build backend compiles the Rust extension. Install a wheel built for
-your own Python ABI and platform; a CPython 3.11 Windows wheel is not a QGIS
-Python 3.12 dependency. The QGIS ZIP deliberately avoids this binary requirement.
+The wheel and source distribution use Hatchling. The wheel installs pymorphodem
+and three console entry points. For release steps see [Releasing](RELEASING.md).
 
-To build a release wheel explicitly:
+## Optional Rust accelerator for development
 
-    python -m pip install maturin
-    python -m maturin build --release --out dist/wheels
+In an activated development environment with Rust and Cargo installed:
 
-Validate an installed wheel outside the checkout so imports cannot accidentally
-resolve to source. The Windows helper scripts/validate_package.ps1 performs
-that workflow on the managed local session workstation. It requires the local
-launcher and is not a portable prerequisite for plugin users.
+    python -m pip install "maturin>=1,<2"
+    cd core_rs
+    python -m maturin develop --release
+    cd ..
+    python -c "from pymorphodem import morphodem_core_rs"
+    python -m pytest tests/test_rust_kernels.py
+
+Maturin builds the native module for the current interpreter. The PyPI wheel
+and QGIS ZIP use the Python implementation and exclude native libraries.
 
 ## Checks
 
@@ -61,7 +65,7 @@ launcher and is not a portable prerequisite for plugin users.
 | Real QGIS runtime | scripts/validate_qgis_runtime.py with QGIS's own Python launcher |
 | Synthetic science notebook | python scripts/execute_validation_notebook.py --out-dir benchmarks/out/scientific_validation |
 
-The real-host script reads DEVRESOURCES_SESSION. Its metadata assertions target the historical 1.0.0 build and require alignment with the current plugin before a full replay. It builds
+The real-host script reads DEVRESOURCES_SESSION. It builds
 and extracts a ZIP into that session, uses an isolated QGIS profile and offscreen
 Qt, and leaves artifacts and a report. It does not activate a plugin in the
 normal user profile. On the configured Windows workstation, run it through:

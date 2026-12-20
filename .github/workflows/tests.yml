@@ -1,4 +1,4 @@
-name: Python and Rust package
+name: Python package and optional Rust kernels
 on: [push, pull_request]
 jobs:
   test:
@@ -12,19 +12,31 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
-      - uses: dtolnay/rust-toolchain@stable
-      - run: python -m pip install maturin pytest numpy rasterio matplotlib
-      - name: Check Python fallback
-        run: python -m pytest -q
-      - name: Build and install complete wheel
+      - run: python -m pip install ".[dev]"
+      - run: python -m pytest -q
+      - run: python -m build
+      - name: Exercise release wheel outside checkout
         shell: bash
         run: |
-          python -m maturin build --release --out dist -j 2
-          python -m pip install --no-deps dist/*.whl
-      - name: Test installed package and Rust outside checkout
-        shell: bash
-        run: |
+          python -m pip install --force-reinstall --no-deps dist/*.whl
           cd "$RUNNER_TEMP"
-          python -c "from pymorphodem import morphodem_core_rs"
-          python -m pytest "$GITHUB_WORKSPACE/tests" --import-mode=importlib -q
+          python -c "import pymorphodem; print(pymorphodem.__version__)"
           morphodem --help
+          morphodem-standalone --help
+
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Test the development accelerator
+        run: |
+          python -m venv "$RUNNER_TEMP/rust-env"
+          source "$RUNNER_TEMP/rust-env/bin/activate"
+          python -m pip install "maturin>=1,<2" numpy pytest
+          (cd core_rs && maturin develop --release)
+          python -c "from pymorphodem import morphodem_core_rs"
+          python -m pytest tests/test_rust_kernels.py -q
