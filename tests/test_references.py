@@ -75,6 +75,7 @@ def test_guides_match_catalogue(es):
 )
 def test_fixed_tools_have_scientific_help(tool):
     for es in (True, False):
+        assert help_url(tool, es).split("#")[1] in render(es)
         rendered = tool_help(tool, es)
         assert rendered.count('href="https://') >= 2
         assert ("Fórmula" if es else "Formula") in rendered

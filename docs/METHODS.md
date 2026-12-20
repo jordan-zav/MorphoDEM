@@ -286,7 +286,7 @@ $$
 
 **Parameters and units.** Cell spacing dx, dy in elevation units. Odd square width W in pixels, including the centre. Angles a in degrees from east towards increasing rows. Directional weight 0 ≤ w ≤ 1.
 
-Experimental MorphoDEM scalar composition. Classic RRIM uses slope and differential openness. N(x) = (x − min)/(max − min) uses global finite extrema and maps constants to zero. B = 0.6 N(local range) + 0.4 N(slope in degrees). D = N(maxₐ |p cos a + q sin a|), zero without angles. p and q are eastward and southward derivatives of elevation z. Central differences become one-sided at edges. g = p² + q². 
+Experimental MorphoDEM scalar composition. Classic RRIM uses slope and differential openness. N(x) = (x − min)/(max − min) uses global finite extrema and maps constants to zero. B = 0.6 N(local range) + 0.4 N(slope in degrees). D = N(maxₐ |p cos a + q sin a|), zero without angles. p and q are eastward and southward derivatives of elevation z. Central differences become one-sided at edges. g = p² + q².
 
 **Original or basis** [Chiba et al., 2008](#ref-chiba) · **Implementation or context** [Chiba et al., 2019](#ref-rrim) · [Source](../core_py/morphodem_core/rrim.py)
 
@@ -318,7 +318,7 @@ $$
 
 **Parameters and units.** Cell spacing dx, dy in elevation units. Odd square width W in pixels, including the centre. Angles a in degrees from east towards increasing rows.
 
-Experimental MorphoDEM scalar composition. Classic RRIM uses slope and differential openness. N(x) = (x − min)/(max − min) uses global finite extrema and maps constants to zero. X, Y, Z are window means of p², pq, q². φ = atan2(2Y,X−Z)/2. C = √((X−Z)²+4Y²)/(X+Z+10⁻⁹). Empty angles give alignment 1. p and q are eastward and southward derivatives of elevation z. Central differences become one-sided at edges. g = p² + q². 
+Experimental MorphoDEM scalar composition. Classic RRIM uses slope and differential openness. N(x) = (x − min)/(max − min) uses global finite extrema and maps constants to zero. X, Y, Z are window means of p², pq, q². φ = atan2(2Y,X−Z)/2. C = √((X−Z)²+4Y²)/(X+Z+10⁻⁹). Empty angles give alignment 1. p and q are eastward and southward derivatives of elevation z. Central differences become one-sided at edges. g = p² + q².
 
 **Original or basis** [Bigun et al., 1991](#ref-tensor) · **Implementation or context** [Chiba et al., 2019](#ref-rrim) · [Source](../core_py/morphodem_core/rrim.py)
 
@@ -899,6 +899,106 @@ $$
 Priority-Flood opens edges and cells touching NoData. Flats drain to the flood parent. The entire grid is used. F is filled elevation and r is the receiver. D8 selects the steepest positive drop per distance. Ties follow clockwise order from north. Specific area a = C√(dx dy) uses contributing count C including self. b is the gradient magnitude on the filled DEM.
 
 **Original or basis** [Moore & Burch, 1986](#ref-sti) · **Implementation or context** [Moore et al., 1991](#ref-moore) · [Source](../core_py/morphodem_core/hydrology.py)
+
+## Fixed Processing tools
+
+<a id="rrim-generator"></a>
+
+#### RRIM classic generator
+
+Produces native QGIS slope and differential openness for classic RRIM.
+
+Op(z) = mean(90° − max atan(Δz/d)), D = (Op(z) − Op(−z))/2
+
+Projected north-up DEM, matching units, vertical factor 1. Radius 10 cells, 16 directions. Missing samples are skipped. Optional displays clip slope to 0–90° and D to ±50°. Use distinct new output files.
+
+[Chiba et al., 2008](#ref-chiba) · [Chiba et al., 2019](#ref-rrim)
+
+<a id="rrim-rgb-composer"></a>
+
+#### RRIM classic RGB composer
+
+Combines aligned slope and differential openness rasters into an RGB GeoTIFF.
+
+RGB = round(Reds(β/βmax) × clip((D − Dmin)/(Dmax − Dmin),0,1))
+
+Slope limit and openness bounds in degrees. Linear interpolation on the nine-stop red ramp, 8 bits per channel. Input grids must match.
+
+[Chiba et al., 2008](#ref-chiba) · [Chiba et al., 2019](#ref-rrim)
+
+<a id="mdem-curvature"></a>
+
+#### Curvature set (profile, plan, mean)
+
+[Profile curvature](#curvature-profile) · [Plan curvature](#curvature-plan) · [Mean curvature](#curvature-mean)
+
+<a id="mdem-tpi-twi"></a>
+
+#### TPI and wetness proxy
+
+TPI uses both windows. Wetness uses the smaller window.
+
+[Topographic position index (TPI)](#tpi) · [Wetness proxy](#wetness-proxy)
+
+<a id="mdem-geomorphons"></a>
+
+#### Geomorphons, simplified (legacy)
+
+MorphoDEM legacy model samples eight endpoints. It uses nine classes instead of the line-of-sight table.
+
+P = count(Δz > t), N = count(Δz &lt; −t), confidence = |P − N|/8
+
+Radius in cells, t in elevation units. In order, assign 0 for P=N=0, 1 for P≥6 and N=0, 2 for N≥6 and P=0, 3 for both ≥4, 4 for N≥4 and P≤2, 5 for P≥4 and N≤2, 6 for N>P, 7 for P>N, otherwise 8. Confidence measures imbalance.
+
+[Jasiewicz & Stepinski, 2013](#ref-geom) · [Jasiewicz & Stepinski, 2026](#ref-grass)
+
+<a id="mdem-geomorphons-los"></a>
+
+#### Geomorphons, line of sight (10 forms)
+
+Radius R in cells corresponds to W = 2R + 1.
+
+[Geomorphons](#geomorphons) · [Geomorphon ternary pattern](#geomorphon-ternary)
+
+<a id="mdem-suite-compute"></a>
+
+#### Compute any method
+
+<p>Computes one selected method on a DEM. The GeoTIFF has a metadata sidecar.</p><b>Formula</b><br>Yᵢ = fᵢ(DEM, θᵢ)<p><b>Parameters</b><br>Each method f uses its own parameters θ. Windows and tile sizes are in pixels.</p>
+
+Method sources appear in the cards above.
+
+<a id="mdem-suite-compute-batch"></a>
+
+#### Compute any method on a folder of DEMs
+
+<p>Applies the selected method to each DEM matching the folder pattern.</p><b>Formula</b><br>Yᵢ = fᵢ(DEM, θᵢ)<p><b>Parameters</b><br>Each method f uses its own parameters θ. Windows and tile sizes are in pixels.</p>
+
+Method sources appear in the cards above.
+
+<a id="mdem-suite-benchmark"></a>
+
+#### Benchmark methods
+
+<p>Times seven RRIM variants on a supplied or synthetic grid.</p><b>Formula</b><br>μ = Σtᵢ/n, σ = √(Σ(tᵢ−μ)²/n)<p><b>Parameters</b><br>Repetitions n, runtime t in ms, window and scales in pixels.</p>
+
+Method sources appear in the cards above.
+
+<a id="mdem-suite-benchmark-batch"></a>
+
+#### Benchmark methods on a folder of DEMs
+
+<p>Times seven RRIM variants for each DEM matching the folder pattern.</p><b>Formula</b><br>μ = Σtᵢ/n, σ = √(Σ(tᵢ−μ)²/n)<p><b>Parameters</b><br>Repetitions n, runtime t in ms, window and scales in pixels.</p>
+
+Method sources appear in the cards above.
+
+<a id="run-recipe"></a>
+
+#### Run portable recipe
+
+<p>Runs every JSON product on the original DEM in a fresh folder. The manifest records status and hashes. Cancellation preserves completed products.</p><b>Formula</b><br>Yᵢ = fᵢ(DEM, θᵢ)<p><b>Parameters</b><br>Each method f uses its own parameters θ. Windows and tile sizes are in pixels.</p>
+
+Method sources appear in the cards above.
 
 ## Bibliography
 

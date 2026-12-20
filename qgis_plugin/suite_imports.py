@@ -37,5 +37,5 @@ def processing_help(algorithm, *, url=False):
     method = getattr(algorithm, "method_id", None)
     es = spanish_help()
     if url:
-        return help_url(method, es)
+        return help_url(method or algorithm.name(), es)
     return method_help(method, es) if method else tool_help(algorithm.name(), es)

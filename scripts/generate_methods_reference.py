@@ -9,10 +9,14 @@ sys.path.insert(0, str(ROOT))
 from core_py.morphodem_core.geomorphons import FORM_TABLE
 from pymorphodem.catalogue import CATEGORIES, TOOLS_GROUP, method_label
 from pymorphodem.references import (
+    _FIXED,
+    _SETS,
     METHODS_REFERENCE,
     SOURCES,
+    TOOL_LABELS,
     citation_text,
     short_citation,
+    tool_help,
 )
 
 
@@ -111,6 +115,36 @@ def render(es=False):
                         ),
                     ]
                 )
+    lines.append(tr("## Fixed Processing tools", "## Herramientas fijas de Processing"))
+    for tool, name in TOOL_LABELS.items():
+        lines.extend([f'<a id="{tool.replace("_", "-")}"></a>', f"#### {name}"])
+        if tool in _SETS:
+            intro = tool_help(tool, es, overview=True)
+            if intro:
+                lines.append(intro)
+            lines.append(
+                " · ".join(
+                    f"[{method_label(m)}](#{m.replace('_', '-')})" for m in _SETS[tool]
+                )
+            )
+        elif tool in _FIXED:
+            a, b, summary, formula, params = _FIXED[tool]
+            lines.extend(
+                [
+                    summary[es],
+                    formula.replace("<", "&lt;"),
+                    params[es],
+                    " · ".join(f"[{short_citation(k)}](#ref-{k})" for k in (a, b)),
+                ]
+            )
+        else:
+            lines.append(tool_help(tool, es, overview=True))
+            lines.append(
+                tr(
+                    "Method sources appear in the cards above.",
+                    "Las fuentes de cada método figuran en las fichas anteriores.",
+                )
+            )
     lines.append(tr("## Bibliography", "## Bibliografía"))
     for k in sorted(SOURCES, key=short_citation):
         body, url = citation_text(k).rsplit(" ", 1)

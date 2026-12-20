@@ -286,7 +286,7 @@ $$
 
 **Parámetros y unidades.** Pasos dx, dy en unidades de elevación. Ancho cuadrado impar W en píxeles, con el centro incluido. Ángulos a en grados desde el este hacia las filas crecientes. Peso direccional 0 ≤ w ≤ 1.
 
-Composición escalar experimental de MorphoDEM. El RRIM clásico usa pendiente y apertura diferencial. N(x) = (x − mín)/(máx − mín) usa extremos globales válidos y convierte las constantes en cero. B = 0.6 N(rango local) + 0.4 N(pendiente en grados). D = N(máxₐ |p cos a + q sin a|), cero sin ángulos. p y q son derivadas de la cota z hacia el este y el sur. Se usan diferencias centrales y unilaterales en los bordes. g = p² + q². 
+Composición escalar experimental de MorphoDEM. El RRIM clásico usa pendiente y apertura diferencial. N(x) = (x − mín)/(máx − mín) usa extremos globales válidos y convierte las constantes en cero. B = 0.6 N(rango local) + 0.4 N(pendiente en grados). D = N(máxₐ |p cos a + q sin a|), cero sin ángulos. p y q son derivadas de la cota z hacia el este y el sur. Se usan diferencias centrales y unilaterales en los bordes. g = p² + q².
 
 **Origen o base** [Chiba et al., 2008](#ref-chiba) · **Implementación o contexto** [Chiba et al., 2019](#ref-rrim) · [Código](../core_py/morphodem_core/rrim.py)
 
@@ -318,7 +318,7 @@ $$
 
 **Parámetros y unidades.** Pasos dx, dy en unidades de elevación. Ancho cuadrado impar W en píxeles, con el centro incluido. Ángulos a en grados desde el este hacia las filas crecientes.
 
-Composición escalar experimental de MorphoDEM. El RRIM clásico usa pendiente y apertura diferencial. N(x) = (x − mín)/(máx − mín) usa extremos globales válidos y convierte las constantes en cero. X, Y, Z son medias de p², pq, q² en la ventana. φ = atan2(2Y,X−Z)/2. C = √((X−Z)²+4Y²)/(X+Z+10⁻⁹). Sin ángulos, la alineación vale 1. p y q son derivadas de la cota z hacia el este y el sur. Se usan diferencias centrales y unilaterales en los bordes. g = p² + q². 
+Composición escalar experimental de MorphoDEM. El RRIM clásico usa pendiente y apertura diferencial. N(x) = (x − mín)/(máx − mín) usa extremos globales válidos y convierte las constantes en cero. X, Y, Z son medias de p², pq, q² en la ventana. φ = atan2(2Y,X−Z)/2. C = √((X−Z)²+4Y²)/(X+Z+10⁻⁹). Sin ángulos, la alineación vale 1. p y q son derivadas de la cota z hacia el este y el sur. Se usan diferencias centrales y unilaterales en los bordes. g = p² + q².
 
 **Origen o base** [Bigun et al., 1991](#ref-tensor) · **Implementación o contexto** [Chiba et al., 2019](#ref-rrim) · [Código](../core_py/morphodem_core/rrim.py)
 
@@ -899,6 +899,106 @@ $$
 Priority-Flood abre los bordes y las celdas junto a NoData. Las zonas planas drenan al predecesor del relleno. Se usa toda la malla. F es la cota rellena y r el receptor. D8 elige el mayor descenso positivo por distancia. Los empates se resuelven en sentido horario desde el norte. El área específica a = C√(dx dy) usa el aporte C incluida la propia celda. b es la magnitud del gradiente en el MDE relleno.
 
 **Origen o base** [Moore & Burch, 1986](#ref-sti) · **Implementación o contexto** [Moore et al., 1991](#ref-moore) · [Código](../core_py/morphodem_core/hydrology.py)
+
+## Herramientas fijas de Processing
+
+<a id="rrim-generator"></a>
+
+#### RRIM classic generator
+
+Genera pendiente nativa de QGIS y apertura diferencial para RRIM clásico.
+
+Op(z) = mean(90° − max atan(Δz/d)), D = (Op(z) − Op(−z))/2
+
+MDE proyectado con norte arriba, unidades iguales y factor vertical 1. Radio 10 celdas, 16 direcciones. Se omiten muestras ausentes. La visualización opcional limita pendiente a 0–90° y D a ±50°. Se requieren archivos nuevos distintos.
+
+[Chiba et al., 2008](#ref-chiba) · [Chiba et al., 2019](#ref-rrim)
+
+<a id="rrim-rgb-composer"></a>
+
+#### RRIM classic RGB composer
+
+Combina rásteres alineados de pendiente y apertura diferencial en un GeoTIFF RGB.
+
+RGB = round(Reds(β/βmax) × clip((D − Dmin)/(Dmax − Dmin),0,1))
+
+Límite de pendiente y extremos de apertura en grados. Interpolación lineal en nueve tonos de rojo, 8 bits por canal. Las mallas deben coincidir.
+
+[Chiba et al., 2008](#ref-chiba) · [Chiba et al., 2019](#ref-rrim)
+
+<a id="mdem-curvature"></a>
+
+#### Curvature set (profile, plan, mean)
+
+[Profile curvature](#curvature-profile) · [Plan curvature](#curvature-plan) · [Mean curvature](#curvature-mean)
+
+<a id="mdem-tpi-twi"></a>
+
+#### TPI and wetness proxy
+
+TPI usa ambas ventanas. La humedad usa la menor.
+
+[Topographic position index (TPI)](#tpi) · [Wetness proxy](#wetness-proxy)
+
+<a id="mdem-geomorphons"></a>
+
+#### Geomorphons, simplified (legacy)
+
+El modelo heredado de MorphoDEM muestrea ocho extremos. Usa nueve clases en lugar de la matriz de líneas de visión.
+
+P = count(Δz > t), N = count(Δz &lt; −t), confidence = |P − N|/8
+
+Radio en celdas, t en unidades de cota. En orden, 0 si P=N=0, 1 si P≥6 y N=0, 2 si N≥6 y P=0, 3 si ambos ≥4, 4 si N≥4 y P≤2, 5 si P≥4 y N≤2, 6 si N>P, 7 si P>N y 8 en otro caso. La confianza mide desequilibrio.
+
+[Jasiewicz & Stepinski, 2013](#ref-geom) · [Jasiewicz & Stepinski, 2026](#ref-grass)
+
+<a id="mdem-geomorphons-los"></a>
+
+#### Geomorphons, line of sight (10 forms)
+
+El radio R en celdas equivale a W = 2R + 1.
+
+[Geomorphons](#geomorphons) · [Geomorphon ternary pattern](#geomorphon-ternary)
+
+<a id="mdem-suite-compute"></a>
+
+#### Compute any method
+
+<p>Calcula un método sobre el MDE. El GeoTIFF lleva un archivo de metadatos.</p><b>Fórmula</b><br>Yᵢ = fᵢ(DEM, θᵢ)<p><b>Parámetros</b><br>Cada método f usa sus parámetros θ. Ventanas y bloques en píxeles.</p>
+
+Las fuentes de cada método figuran en las fichas anteriores.
+
+<a id="mdem-suite-compute-batch"></a>
+
+#### Compute any method on a folder of DEMs
+
+<p>Aplica el método elegido a cada MDE que coincide con el patrón de carpeta.</p><b>Fórmula</b><br>Yᵢ = fᵢ(DEM, θᵢ)<p><b>Parámetros</b><br>Cada método f usa sus parámetros θ. Ventanas y bloques en píxeles.</p>
+
+Las fuentes de cada método figuran en las fichas anteriores.
+
+<a id="mdem-suite-benchmark"></a>
+
+#### Benchmark methods
+
+<p>Cronometra siete variantes RRIM sobre una malla suministrada o sintética.</p><b>Fórmula</b><br>μ = Σtᵢ/n, σ = √(Σ(tᵢ−μ)²/n)<p><b>Parámetros</b><br>Repeticiones n, tiempo t en ms, ventana y escalas en píxeles.</p>
+
+Las fuentes de cada método figuran en las fichas anteriores.
+
+<a id="mdem-suite-benchmark-batch"></a>
+
+#### Benchmark methods on a folder of DEMs
+
+<p>Cronometra siete variantes RRIM por cada MDE que coincide con el patrón de carpeta.</p><b>Fórmula</b><br>μ = Σtᵢ/n, σ = √(Σ(tᵢ−μ)²/n)<p><b>Parámetros</b><br>Repeticiones n, tiempo t en ms, ventana y escalas en píxeles.</p>
+
+Las fuentes de cada método figuran en las fichas anteriores.
+
+<a id="run-recipe"></a>
+
+#### Run portable recipe
+
+<p>Ejecuta cada producto JSON sobre el MDE original en una carpeta nueva. El manifiesto registra estado y hashes. La cancelación conserva los productos terminados.</p><b>Fórmula</b><br>Yᵢ = fᵢ(DEM, θᵢ)<p><b>Parámetros</b><br>Cada método f usa sus parámetros θ. Ventanas y bloques en píxeles.</p>
+
+Las fuentes de cada método figuran en las fichas anteriores.
 
 ## Bibliografía
 

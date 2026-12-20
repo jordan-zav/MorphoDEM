@@ -379,7 +379,7 @@ def _add(key, summary, text, latex, parameters, sources, notes):
 
 
 def _join(*pairs):
-    return tuple(" ".join(parts) for parts in zip(*pairs))
+    return tuple(" ".join(filter(None, parts)) for parts in zip(*pairs))
 
 
 _GRID = (
@@ -1389,6 +1389,20 @@ def help_url(method=None, es=False):
     )
 
 
+TOOL_LABELS = {
+    "rrim_generator": "RRIM classic generator",
+    "rrim_rgb_composer": "RRIM classic RGB composer",
+    "mdem_curvature": "Curvature set (profile, plan, mean)",
+    "mdem_tpi_twi": "TPI and wetness proxy",
+    "mdem_geomorphons": "Geomorphons, simplified (legacy)",
+    "mdem_geomorphons_los": "Geomorphons, line of sight (10 forms)",
+    "mdem_suite_compute": "Compute any method",
+    "mdem_suite_compute_batch": "Compute any method on a folder of DEMs",
+    "mdem_suite_benchmark": "Benchmark methods",
+    "mdem_suite_benchmark_batch": "Benchmark methods on a folder of DEMs",
+    "run_recipe": "Run portable recipe",
+}
+
 _SETS = {
     "mdem_curvature": ("curvature_profile", "curvature_plan", "curvature_mean"),
     "mdem_tpi_twi": ("tpi", "wetness_proxy"),
@@ -1459,7 +1473,7 @@ _RUNS = {
 }
 
 
-def tool_help(tool, es=False):
+def tool_help(tool, es=False, *, overview=False):
     """Describe fixed tools without attributing orchestration to scientific authors."""
     if tool in _SETS:
         prefix = {
@@ -1472,6 +1486,8 @@ def tool_help(tool, es=False):
                 "El radio R en celdas equivale a W = 2R + 1.",
             ),
         }.get(tool, ("", ""))
+        if overview:
+            return prefix[es]
         return prefix[es] + "".join(
             f"<h3>{escape(method_label(m))}</h3>" + method_help(m, es)
             for m in _SETS[tool]
@@ -1499,6 +1515,9 @@ def tool_help(tool, es=False):
         "References below describe the terrain methods.",
         "Las referencias describen los métodos de terreno.",
     )
+    header = f"<p>{_RUNS[tool][es]}</p><b>{'Fórmula' if es else 'Formula'}</b><br>{formula}<p><b>{'Parámetros' if es else 'Parameters'}</b><br>{params[es]}</p>"
+    if overview:
+        return header
     cards = []
     for m, e in METHODS_REFERENCE.items():
         if bench and not m.startswith("rrim_"):
@@ -1511,7 +1530,7 @@ def tool_help(tool, es=False):
             f"<p><b>{escape(method_label(m))}</b><br>{escape(e['formula_text'])}<br>{cites}</p>"
         )
     return (
-        f"<p>{_RUNS[tool][es]}</p><b>{'Fórmula' if es else 'Formula'}</b><br>{formula}<p><b>{'Parámetros' if es else 'Parameters'}</b><br>{params[es]}</p>"
-        f"<p>{intro[es]} {'Origen y contexto' if es else 'Original and context'}</p>"
+        header
+        + f"<p>{intro[es]} {'Origen y contexto' if es else 'Original and context'}</p>"
         + "".join(cards)
     )
