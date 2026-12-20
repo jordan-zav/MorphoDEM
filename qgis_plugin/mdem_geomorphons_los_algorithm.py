@@ -1,5 +1,6 @@
 """Ten-class line-of-sight geomorphons; separate ID from the legacy model."""
 
+from .ui_labels import ui
 from qgis.core import QgsProcessingParameterNumber, QgsProcessingParameterRasterDestination
 
 from .mdem_geomorphons_algorithm import MDEMGeomorphonsAlgorithm
@@ -14,7 +15,7 @@ class MDEMGeomorphonsLOSAlgorithm(MDEMGeomorphonsAlgorithm):
         return "mdem_geomorphons_los"
 
     def displayName(self):
-        return "Geomorphons, line of sight (10 forms)"
+        return ui("Geomorphons, line of sight (10 forms)")
 
     def shortHelpString(self):
         from .suite_imports import processing_help

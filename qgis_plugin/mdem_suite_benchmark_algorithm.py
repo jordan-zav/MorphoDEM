@@ -1,4 +1,5 @@
 from __future__ import annotations
+from .ui_labels import ui
 
 import os
 
@@ -31,7 +32,7 @@ class MDEMSuiteBenchmarkAlgorithm(QgsProcessingAlgorithm):
         return "Benchmark methods"
 
     def group(self):
-        return "Batch, recipes and benchmarks"
+        return ui("Batch, recipes and benchmarks")
 
     def groupId(self):
         return "batch_tools"

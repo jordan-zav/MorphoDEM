@@ -20,6 +20,8 @@ Run and add layers creates a separate run folder and loads completed layers. Run
 
 [Empty workbench](../docs/images/qgis_workbench_empty.png) · [Completed run](../docs/images/qgis_workbench_results.png) · [Processing toolbox](../docs/images/qgis_processing_toolbox.png) · [Geomorphons parameters](../docs/images/qgis_geomorphons_dialog.png)
 
+Octagon earthworks in Newark, Ohio. The simple local relief model (SLRM, 31-pixel window) overlays multidirectional hillshade. The public-domain [USGS 3DEP](https://www.usgs.gov/3d-elevation-program) lidar DEM was reprojected from WGS 84 (EPSG:4326) to WGS 84 / UTM zone 17N (EPSG:32617) at 1 m spacing.
+
 ## Processing and automation
 
 The catalogue includes Gaussian SLRM, Hesse LRM with local interpolation at zero

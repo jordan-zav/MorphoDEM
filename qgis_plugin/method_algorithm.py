@@ -1,4 +1,5 @@
 """Named Processing algorithms for every shared method; no numerical duplication."""
+from .ui_labels import ui
 from .mdem_suite_compute_algorithm import MDEMSuiteComputeAlgorithm
 from .relief_parameters import RELIEF_FIELDS
 
@@ -13,7 +14,7 @@ class MDEMMethodAlgorithm(MDEMSuiteComputeAlgorithm):
 
     def displayName(self):
         from pymorphodem.catalogue import method_label
-        return method_label(self.method_id)
+        return ui(method_label(self.method_id))
 
     def groupId(self):
         from pymorphodem.catalogue import CATEGORY_OF
@@ -21,7 +22,7 @@ class MDEMMethodAlgorithm(MDEMSuiteComputeAlgorithm):
 
     def group(self):
         from pymorphodem.catalogue import CATEGORY_LABELS
-        return CATEGORY_LABELS[self.groupId()]
+        return ui(CATEGORY_LABELS[self.groupId()])
 
     def initAlgorithm(self, config=None):
         super().initAlgorithm(config)
@@ -42,6 +43,7 @@ class MDEMMethodAlgorithm(MDEMSuiteComputeAlgorithm):
             relevant.update({self.FLATNESS, self.GEOMORPHON_SKIP})
         relevant.update(RELIEF_FIELDS[key][0] for key in RELIEF_PARAMETERS.get(self.method_id, {}))
         for parameter in self.parameterDefinitions():
+            parameter.setDescription(ui(parameter.description()))
             if parameter.name() not in relevant:
                 parameter.setFlags(parameter.flags() | QgsProcessingParameterDefinition.FlagAdvanced)
 

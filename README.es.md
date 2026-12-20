@@ -52,14 +52,14 @@ Las derivadas respetan el espaciado rectangular. En curvatura en planta se devue
 
 | Grupo de Processing | Métodos y herramientas |
 | --- | --- |
-| **Relief visualization** | Hillshade · Multidirectional hillshade · Hillshade PCA · Sky-view factor · Anisotropic sky-view factor · Positive openness · Negative openness · Openness difference · Local dominance · Simple local relief model (SLRM) · Local relief model (Hesse) · Multi-scale relief model (MSRM) · Multi-scale topographic position (MSTP) · Visualization for archaeological topography (VAT) |
-| **Red relief image map (RRIM)** | RRIM baseline · RRIM multiscale · RRIM anisotropic · RRIM anisotropic multiscale · RRIM structural · RRIM structural multiscale · RRIM plus · RRIM classic generator · RRIM classic RGB composer |
-| **Slope and aspect** | Slope · Aspect · Northness · Eastness |
-| **Curvature** | Profile curvature · Plan curvature · Tangential curvature · Mean curvature · Gaussian curvature · Curvature set (profile, plan, mean) |
-| **Topographic position and roughness** | Topographic position index (TPI) · Deviation from mean elevation (DEV) · Local relief · Elevation standard deviation · Terrain ruggedness index (TRI) · Terrain ruggedness index (Riley) · Vector ruggedness measure (VRM) · Surface area ratio · TPI and wetness proxy |
-| **Landforms** | Geomorphons · Geomorphon ternary pattern · Geomorphons, simplified (legacy) · Geomorphons, line of sight (10 forms) |
-| **Hydrology** | Fill depressions · Flow direction (D8) · Flow accumulation (D8) · Flow accumulation (MFD) · Flow length (D8) · Drainage basins (D8) · Strahler stream order · Height above nearest drainage (HAND) · Topographic wetness index (D8) · Topographic wetness index (MFD) · Wetness proxy · Stream power index (D8) · Sediment transport index (D8) |
-| **Batch, recipes and benchmarks** | Compute any method · Compute any method on a folder of DEMs · Run portable recipe · Benchmark methods · Benchmark methods on a folder of DEMs |
+| **Visualización del relieve** | Sombreado · Sombreado multidireccional · Hillshade PCA · Sky-view factor · Anisotropic sky-view factor · Positive openness · Negative openness · Openness difference · Local dominance · Modelo simple de relieve local (SLRM) · Local relief model (Hesse) · Multi-scale relief model (MSRM) · Multi-scale topographic position (MSTP) · Visualization for archaeological topography (VAT) |
+| **Mapa de relieve rojo (RRIM)** | RRIM baseline · RRIM multiscale · RRIM anisotropic · RRIM anisotropic multiscale · RRIM structural · RRIM structural multiscale · RRIM plus · RRIM classic generator · RRIM classic RGB composer |
+| **Pendiente y orientación** | Pendiente · Orientación · Componente norte · Componente este |
+| **Curvatura** | Profile curvature · Plan curvature · Tangential curvature · Mean curvature · Gaussian curvature · Curvature set (profile, plan, mean) |
+| **Posición topográfica y rugosidad** | Topographic position index (TPI) · Deviation from mean elevation (DEV) · Local relief · Elevation standard deviation · Terrain ruggedness index (TRI) · Terrain ruggedness index (Riley) · Vector ruggedness measure (VRM) · Surface area ratio · TPI and wetness proxy |
+| **Formas del terreno** | Geomorfones · Patrón ternario de geomorfones · Geomorfones simplificados (versión anterior) · Geomorfones por línea de visión (10 formas) |
+| **Hidrología** | Fill depressions · Flow direction (D8) · Flow accumulation (D8) · Flow accumulation (MFD) · Flow length (D8) · Drainage basins (D8) · Strahler stream order · Height above nearest drainage (HAND) · Topographic wetness index (D8) · Topographic wetness index (MFD) · Wetness proxy · Stream power index (D8) · Sediment transport index (D8) |
+| **Lotes, recetas y pruebas de rendimiento** | Compute any method · Compute any method on a folder of DEMs · Run portable recipe · Benchmark methods · Benchmark methods on a folder of DEMs |
 
 Las siete variantes RRIM del núcleo son composiciones experimentales. Las dos herramientas clásicas producen las capas de visualización y la imagen RGB.
 
@@ -69,11 +69,13 @@ En Complementos → Administrar e instalar complementos figura **MorphoDEM Workb
 
 ## Panel de terreno en QGIS
 
-**Ráster → MorphoDEM → MorphoDEM** abre el panel. En **Products**, **Add product** guarda el método y sus parámetros. **Run and add layers** calcula cada producto a partir del DEM original. El ejemplo muestra la pendiente y los geomorphons de una grilla sintética. El mapa representa las clases de terreno.
+**Ráster → MorphoDEM → MorphoDEM** abre el panel. En **Productos**, **Añadir producto** guarda el método y sus parámetros. **Ejecutar y añadir capas** calcula cada producto a partir del DEM original.
 
-![Mapa de geomorphons y registro de la ejecución terminada](docs/images/qgis_workbench_results.png)
+![Relieve local del octógono de Newark sobre sombreado multidireccional](docs/images/qgis_workbench_results_es.png)
 
-[Panel vacío](docs/images/qgis_workbench_empty.png) · [Ejecución terminada](docs/images/qgis_workbench_results.png) · [Caja de herramientas de Processing](docs/images/qgis_processing_toolbox.png) · [Parámetros de geomorphons](docs/images/qgis_geomorphons_dialog.png)
+Terraplenes del octógono de Newark, Ohio. El modelo simple de relieve local (SLRM, ventana de 31 píxeles) se superpone al sombreado multidireccional. MDE LiDAR de [USGS 3DEP](https://www.usgs.gov/3d-elevation-program), de dominio público, reproyectado de WGS 84 (EPSG:4326) a WGS 84 / UTM 17N (EPSG:32617) con celdas de 1 m.
+
+[Panel vacío](docs/images/qgis_workbench_empty_es.png) · [Ejecución terminada](docs/images/qgis_workbench_results_es.png) · [Caja de herramientas de Processing](docs/images/qgis_processing_toolbox_es.png) · [Parámetros de geomorfones](docs/images/qgis_geomorphons_dialog_es.png)
 
 El proveedor **morphodem_rrim_suite** registra 53 métodos individuales, ocho herramientas de la suite, dos de RRIM clásico y una de recetas. La [guía de uso](docs/USER_GUIDE.es.md) describe las entradas, las salidas y Processing.
 

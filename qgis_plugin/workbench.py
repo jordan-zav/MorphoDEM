@@ -1,5 +1,6 @@
 """Dockable DEM product workflow, inspired by TerraWorkbench's panel structure."""
 from __future__ import annotations
+from .ui_labels import ui
 
 from datetime import datetime
 import json
@@ -44,7 +45,7 @@ ALL_METHODS = "All methods"
 
 
 def method_label(method):
-    return catalogue_label(method)
+    return ui(catalogue_label(method))
 
 
 def validate_recipe(data):
@@ -104,16 +105,16 @@ class MorphoDEMDock(QDockWidget):
         self.setWindowIcon(QIcon(str(Path(__file__).with_name("icon.png"))))
         body = QWidget(self)
         layout = QVBoxLayout(body)
-        header = QLabel("<h2>MorphoDEM</h2>Terrain products from your DEM")
+        header = QLabel(ui("<h2>MorphoDEM</h2>Terrain products from your DEM"))
         layout.addWidget(header)
-        source = QGroupBox("1 · Input DEM")
+        source = QGroupBox(ui("1 · Input DEM"))
         form = QFormLayout(source)
         self.layer_combo = QgsMapLayerComboBox()
         self.layer_combo.setFilters(QgsMapLayerProxyModel.RasterLayer)
         self.layer_combo.setAllowEmptyLayer(True)
         self.layer_combo.setLayer(iface.activeLayer() if isinstance(iface.activeLayer(), QgsRasterLayer) else None)
-        form.addRow("Project layer", self.layer_combo)
-        self.source_info = QLabel("Choose a single-band DEM with known elevation units.")
+        form.addRow(ui("Project layer"), self.layer_combo)
+        self.source_info = QLabel(ui("Choose a single-band DEM with known elevation units."))
         self.source_info.setWordWrap(True)
         form.addRow(self.source_info)
         self.layer_combo.layerChanged.connect(self.update_source_info)
@@ -124,12 +125,12 @@ class MorphoDEMDock(QDockWidget):
         scroll.setWidgetResizable(True)
         products = QWidget()
         product_layout = QVBoxLayout(products)
-        selector = QGroupBox("2 · Terrain products")
+        selector = QGroupBox(ui("2 · Terrain products"))
         select_layout = QVBoxLayout(selector)
         self.category = QComboBox()
         for category_id, label, _methods in CATEGORIES:
-            self.category.addItem(label, category_id)
-        self.category.addItem(ALL_METHODS, "")
+            self.category.addItem(ui(label), category_id)
+        self.category.addItem(ui(ALL_METHODS), "")
         self.method = QComboBox()
         select_layout.addWidget(self.category)
         select_layout.addWidget(self.method)
@@ -139,7 +140,7 @@ class MorphoDEMDock(QDockWidget):
         self.category.currentIndexChanged.connect(self.refresh_methods)
         self.method.currentIndexChanged.connect(self.update_parameters)
         product_layout.addWidget(selector)
-        parameters = QGroupBox("3 · Parameters")
+        parameters = QGroupBox(ui("3 · Parameters"))
         parameter_form = QFormLayout(parameters)
         self.parameter_form = parameter_form
         self.window = QSpinBox(); self.window.setRange(3, 4095); self.window.setSingleStep(2); self.window.setValue(9)
@@ -148,8 +149,8 @@ class MorphoDEMDock(QDockWidget):
         self.tile_size = QSpinBox(); self.tile_size.setRange(0, 8192); self.tile_size.setSingleStep(256); self.tile_size.setValue(512)
         self.flatness = QDoubleSpinBox(); self.flatness.setRange(0.000001, 89.999999); self.flatness.setDecimals(6); self.flatness.setValue(1)
         self.skip = QSpinBox(); self.skip.setRange(0, 2046)
-        for label, widget in (("Window (pixels)", self.window), ("Scales (pixels)", self.scales),
-                              ("Azimuth(s), degrees", self.azimuth), ("Block size; 0 = whole DEM", self.tile_size),
+        for label, widget in ((ui("Window (pixels)"), self.window), ("Scales (pixels)", self.scales),
+                              ("Azimuth(s), degrees", self.azimuth), (ui("Block size; 0 = whole DEM"), self.tile_size),
                               ("Geomorphon flatness (°)", self.flatness), ("Inner steps to skip", self.skip)):
             parameter_form.addRow(label, widget)
         self.relief_widgets = {}
@@ -176,10 +177,10 @@ class MorphoDEMDock(QDockWidget):
             self.weights[name] = spin
             parameter_form.addRow(name.replace("_", " ").capitalize(), spin)
         product_layout.addWidget(parameters)
-        add = QPushButton("Add product")
+        add = QPushButton(ui("Add product"))
         add.clicked.connect(self.add_product)
         product_layout.addWidget(add)
-        note = QLabel("Every product uses the original DEM. This list is not a chain of filters.")
+        note = QLabel(ui("Every product uses the original DEM. This list is not a chain of filters."))
         note.setWordWrap(True)
         product_layout.addWidget(note)
         self.product_list = QListWidget()
@@ -187,15 +188,15 @@ class MorphoDEMDock(QDockWidget):
         self.product_list.setMaximumHeight(140)
         product_layout.addWidget(self.product_list)
         row = QHBoxLayout()
-        for label, callback in (("Remove selected", self.remove_selected), ("Load recipe", self.load_recipe),
-                                ("Save recipe", self.save_recipe)):
+        for label, callback in ((ui("Remove selected"), self.remove_selected), (ui("Load recipe"), self.load_recipe),
+                                (ui("Save recipe"), self.save_recipe)):
             button = QPushButton(label); button.clicked.connect(callback); row.addWidget(button)
         product_layout.addLayout(row)
         product_layout.addStretch()
         scroll.setWidget(products)
-        self.tabs.addTab(scroll, "Products")
+        self.tabs.addTab(scroll, ui("Products"))
         self.log = QTextBrowser()
-        self.tabs.addTab(self.log, "Run log")
+        self.tabs.addTab(self.log, ui("Run log"))
         guide = QTextBrowser()
         guide.setHtml("<h3>DEM → terrain products → QGIS layers</h3><p>Add a projected, single-band DEM to the project. "
                       "Select methods and parameters, then run. Outputs and metadata go to a new run folder.</p>"
@@ -207,20 +208,20 @@ class MorphoDEMDock(QDockWidget):
                       "are not loaded as results. Full-grid calculations have a configurable memory preflight.</p>"
                       "<p>Processing tools also work with QGIS batch jobs and Model Designer. "
                       "Use the classic RRIM generator and RGB composer for the existing colour workflow.</p>")
-        self.tabs.addTab(guide, "Guide")
-        output = QGroupBox("4 · Outputs")
+        self.tabs.addTab(guide, ui("Guide"))
+        output = QGroupBox(ui("4 · Outputs"))
         output_layout = QVBoxLayout(output)
         directory_row = QHBoxLayout()
         self.output_dir = QLineEdit(QgsSettings().value("MorphoDEM/output_directory", QgsProject.instance().homePath(), type=str))
-        browse = QPushButton("Browse…"); browse.clicked.connect(self.browse_output)
+        browse = QPushButton(ui("Browse…")); browse.clicked.connect(self.browse_output)
         directory_row.addWidget(self.output_dir); directory_row.addWidget(browse)
         output_layout.addLayout(directory_row)
         self.progress = QProgressBar()
         output_layout.addWidget(self.progress)
         actions = QHBoxLayout()
-        self.run_button = QPushButton("Run and add layers")
+        self.run_button = QPushButton(ui("Run and add layers"))
         self.run_button.clicked.connect(self.run_products)
-        self.cancel_button = QPushButton("Cancel after current product")
+        self.cancel_button = QPushButton(ui("Cancel after current product"))
         self.cancel_button.setEnabled(False)
         self.cancel_button.clicked.connect(self.cancel_run)
         actions.addWidget(self.run_button); actions.addWidget(self.cancel_button)
@@ -283,10 +284,10 @@ class MorphoDEMDock(QDockWidget):
     def update_source_info(self, *_args):
         layer = self.layer_combo.currentLayer()
         if layer is None:
-            self.source_info.setText("Choose a single-band DEM with known elevation units.")
+            self.source_info.setText(ui("Choose a single-band DEM with known elevation units."))
         else:
             self.source_info.setText(f"{layer.width()} × {layer.height()} · {layer.crs().authid()} · "
-                                     f"pixel {layer.rasterUnitsPerPixelX():g} × {layer.rasterUnitsPerPixelY():g}")
+                                     f"{ui('pixel')} {layer.rasterUnitsPerPixelX():g} × {layer.rasterUnitsPerPixelY():g}")
 
     def current_product(self):
         params = dict(window=self.window.value(), scales=[int(s.strip()) for s in self.scales.text().split(",") if s.strip()],
@@ -383,7 +384,7 @@ class MorphoDEMDock(QDockWidget):
             self.task.progressChanged.connect(lambda value: self.progress.setValue(int(value)))
             self.run_button.setEnabled(False); self.cancel_button.setEnabled(True)
             self.progress.setValue(0)
-            self.log.append("Starting independent DEM products…")
+            self.log.append(ui("Starting independent DEM products…"))
             self.tabs.setCurrentIndex(1)
             QgsApplication.taskManager().addTask(self.task)
         except Exception as error:
@@ -404,8 +405,8 @@ class MorphoDEMDock(QDockWidget):
                            for i, (label, color) in enumerate(zip(labels, colors))]
                 layer.setRenderer(QgsPalettedRasterRenderer(layer.dataProvider(), 1, classes))
                 layer.triggerRepaint()
-            self.log.append("Added: " + output["path"])
-        self.log.append(("Complete" if result else "Failed: " + task.error if task.error else "Cancelled") +
-                        f" · {len(task.outputs)} products · {task.run_directory}")
+            self.log.append(ui("Added: ") + output["path"])
+        self.log.append((ui("Complete") if result else "Failed: " + task.error if task.error else "Cancelled") +
+                        f" · {len(task.outputs)} {ui('products')} · {task.run_directory}")
         self.task = None
         self.run_button.setEnabled(True); self.cancel_button.setEnabled(False)

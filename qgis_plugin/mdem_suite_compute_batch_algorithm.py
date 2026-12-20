@@ -1,4 +1,5 @@
 from __future__ import annotations
+from .ui_labels import ui
 
 import os
 
@@ -50,7 +51,7 @@ class MDEMSuiteComputeBatchAlgorithm(QgsProcessingAlgorithm):
         return "Compute any method on a folder of DEMs"
 
     def group(self):
-        return "Batch, recipes and benchmarks"
+        return ui("Batch, recipes and benchmarks")
 
     def groupId(self):
         return "batch_tools"

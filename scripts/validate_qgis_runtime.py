@@ -234,7 +234,7 @@ def exercise(app):
     dock = plugin.dock
     assert dock.windowTitle() == plugin.actions[0].text() == "MorphoDEM"
     assert iface.menu_names and set(iface.menu_names) == {"MorphoDEM"}
-    dock.category.setCurrentText("Relief visualization")
+    dock.category.setCurrentIndex(dock.category.findData("relief_visualization"))
     from pymorphodem.recipes import RELIEF_PARAMETERS
     for method, defaults in RELIEF_PARAMETERS.items():
         if method in {"mstp", "hand", "stream_order_strahler"}:
@@ -272,7 +272,7 @@ def exercise(app):
     dock.window.setValue(5)
     dock.tile_size.setValue(7)
     dock.add_product()
-    dock.category.setCurrentText("Relief visualization")
+    dock.category.setCurrentIndex(dock.category.findData("relief_visualization"))
     dock.method.setCurrentIndex(dock.method.findData("vat"))
     dock.relief_widgets["azimuth_deg"].setValue(30)
     dock.add_product()
@@ -316,7 +316,8 @@ def exercise(app):
     workflow = json.loads(manifests[0].read_text())
     assert workflow["status"] == "complete", workflow
     assert len(workflow["outputs"]) == 3
-    classes = [l for l in QgsProject.instance().mapLayers().values() if l.name() == "geomorphons"]
+    from morphodem.workbench import method_label
+    classes = [l for l in QgsProject.instance().mapLayers().values() if l.name() == method_label("geomorphons")]
     assert classes and classes[0].renderer().type() == "paletted"
     cancelled = ProductTask(str(source), root / "cancelled", [product], dock)
     cancelled.cancel()
@@ -327,7 +328,7 @@ def exercise(app):
     assert not failed.run()
     failed_manifest = json.loads((failed.run_directory / "workflow.json").read_text())
     assert failed_manifest["status"] == "failed" and failed_manifest["error"]
-    dock.category.setCurrentText("Relief visualization")
+    dock.category.setCurrentIndex(dock.category.findData("relief_visualization"))
     dock.method.setCurrentIndex(dock.method.findData("vat"))
     dock.tabs.setCurrentIndex(0)
     app.processEvents()

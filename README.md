@@ -71,9 +71,11 @@ The [QGIS plugin repository](https://plugins.qgis.org/plugins/morphodem/) lists 
 
 ## Terrain Workbench in QGIS
 
-**Raster → MorphoDEM → MorphoDEM** opens the panel. In **Products**, **Add product** records the selected method and parameters. **Run and add layers** processes each product from the original DEM. The example shows slope and geomorphons on a synthetic grid. The map displays terrain classes.
+**Raster → MorphoDEM → MorphoDEM** opens the panel. In **Products**, **Add product** records the selected method and parameters. **Run and add layers** processes each product from the original DEM.
 
-![Geomorphons map and completed run log](https://raw.githubusercontent.com/jordan-zav/MorphoDEM/main/docs/images/qgis_workbench_results.png)
+![Local relief of the Newark Octagon over multidirectional hillshade](https://raw.githubusercontent.com/jordan-zav/MorphoDEM/main/docs/images/qgis_workbench_results.png)
+
+Octagon earthworks in Newark, Ohio. The simple local relief model (SLRM, 31-pixel window) overlays multidirectional hillshade. The public-domain [USGS 3DEP](https://www.usgs.gov/3d-elevation-program) lidar DEM was reprojected from WGS 84 (EPSG:4326) to WGS 84 / UTM zone 17N (EPSG:32617) at 1 m spacing.
 
 [Empty workbench](https://github.com/jordan-zav/MorphoDEM/blob/main/docs/images/qgis_workbench_empty.png) · [Completed run](https://github.com/jordan-zav/MorphoDEM/blob/main/docs/images/qgis_workbench_results.png) · [Processing toolbox](https://github.com/jordan-zav/MorphoDEM/blob/main/docs/images/qgis_processing_toolbox.png) · [Geomorphons parameters](https://github.com/jordan-zav/MorphoDEM/blob/main/docs/images/qgis_geomorphons_dialog.png)
 

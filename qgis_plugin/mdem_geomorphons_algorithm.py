@@ -1,4 +1,5 @@
 from __future__ import annotations
+from .ui_labels import ui
 
 import os
 
@@ -26,10 +27,10 @@ class MDEMGeomorphonsAlgorithm(QgsProcessingAlgorithm):
         return "mdem_geomorphons"
 
     def displayName(self):
-        return "Geomorphons, simplified (legacy)"
+        return ui("Geomorphons, simplified (legacy)")
 
     def group(self):
-        return "Landforms"
+        return ui("Landforms")
 
     def groupId(self):
         return "landforms"

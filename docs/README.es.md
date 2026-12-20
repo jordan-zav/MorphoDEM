@@ -8,7 +8,9 @@ La introducción figura en el [README en español](../README.es.md). QGIS es la 
 de escritorio; la CLI y el núcleo compartido permiten automatización. La versión
 1.0.1 incluye 53 métodos y 64 herramientas de Processing.
 
-[Panel vacío](images/qgis_workbench_empty.png) · [Ejecución terminada](images/qgis_workbench_results.png) · [Caja de herramientas de Processing](images/qgis_processing_toolbox.png) · [Parámetros de geomorphons](images/qgis_geomorphons_dialog.png)
+[Panel vacío](images/qgis_workbench_empty_es.png) · [Ejecución terminada](images/qgis_workbench_results_es.png) · [Caja de herramientas de Processing](images/qgis_processing_toolbox_es.png) · [Parámetros de geomorfones](images/qgis_geomorphons_dialog_es.png)
+
+Terraplenes del octógono de Newark, Ohio. El modelo simple de relieve local (SLRM, ventana de 31 píxeles) se superpone al sombreado multidireccional. MDE LiDAR de [USGS 3DEP](https://www.usgs.gov/3d-elevation-program), de dominio público, reproyectado de WGS 84 (EPSG:4326) a WGS 84 / UTM 17N (EPSG:32617) con celdas de 1 m.
 
 ## Guías para usuarios
 
