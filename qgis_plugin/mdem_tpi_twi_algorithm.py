@@ -1,4 +1,5 @@
 from __future__ import annotations
+from .ui_labels import ui
 
 import os
 
@@ -30,7 +31,7 @@ class MDEMTPITWIAlgorithm(QgsProcessingAlgorithm):
         return "TPI and wetness proxy"
 
     def group(self):
-        return "Topographic position and roughness"
+        return ui("Topographic position and roughness")
 
     def groupId(self):
         return "position_roughness"

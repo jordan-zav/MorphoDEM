@@ -16,6 +16,7 @@
 import os
 
 import numpy as np
+from .ui_labels import ui
 from qgis.core import (
     QgsProcessingAlgorithm, QgsProcessingException,
     QgsProcessingParameterRasterLayer, QgsProcessingParameterNumber,
@@ -133,7 +134,7 @@ class RRIMRGBComposer(QgsProcessingAlgorithm):
         return "RRIM classic RGB composer"
 
     def group(self):
-        return "Red relief image map (RRIM)"
+        return ui("Red relief image map (RRIM)")
 
     def groupId(self):
         return "rrim"

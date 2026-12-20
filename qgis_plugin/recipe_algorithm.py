@@ -1,4 +1,5 @@
 """Execute the same portable recipes used by the dock, CLI and Python API."""
+from .ui_labels import ui
 from qgis.core import (
     QgsProcessingAlgorithm, QgsProcessingException, QgsProcessingOutputFile,
     QgsProcessingParameterFile, QgsProcessingParameterFolderDestination,
@@ -16,7 +17,7 @@ class MDEMRecipeAlgorithm(QgsProcessingAlgorithm):
         return "Run portable recipe"
 
     def group(self):
-        return "Batch, recipes and benchmarks"
+        return ui("Batch, recipes and benchmarks")
 
     def groupId(self):
         return "batch_tools"

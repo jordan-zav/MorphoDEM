@@ -23,6 +23,7 @@ following Chiba, Kaneta & Suzuki (2008).
 
 import os
 import uuid
+from .ui_labels import ui
 from typing import ClassVar
 
 from qgis.core import (
@@ -128,7 +129,7 @@ class RRIMGenerator(QgsProcessingAlgorithm):
         return "RRIM classic generator"
 
     def group(self):
-        return "Red relief image map (RRIM)"
+        return ui("Red relief image map (RRIM)")
 
     def groupId(self):
         return "rrim"

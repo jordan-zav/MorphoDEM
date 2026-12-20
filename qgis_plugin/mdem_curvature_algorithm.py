@@ -1,4 +1,5 @@
 from __future__ import annotations
+from .ui_labels import ui
 
 import os
 
@@ -27,7 +28,7 @@ class MDEMCurvatureAlgorithm(QgsProcessingAlgorithm):
         return "Curvature set (profile, plan, mean)"
 
     def group(self):
-        return "Curvature"
+        return ui("Curvature")
 
     def groupId(self):
         return "curvature"
