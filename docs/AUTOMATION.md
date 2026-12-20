@@ -63,7 +63,7 @@ In the QGIS Python console with MorphoDEM enabled:
     })
     print(result["MANIFEST"])
 
-Run portable recipe is in the Automation group. It supports Processing batches
+Run portable recipe is in the **Batch, recipes and benchmarks** group. It supports Processing batches
 and Model Designer. Use different output directories for different jobs. This
 tool returns an output folder and manifest; the workbench additionally loads
 product layers into the project.

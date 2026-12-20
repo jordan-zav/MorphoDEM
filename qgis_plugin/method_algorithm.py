@@ -46,25 +46,17 @@ class MDEMMethodAlgorithm(MDEMSuiteComputeAlgorithm):
                 parameter.setFlags(parameter.flags() | QgsProcessingParameterDefinition.FlagAdvanced)
 
     def shortHelpString(self):
-        text = "Compute " + self.displayName() + " from a single-band DEM. NoData is preserved; windows are in pixels. "
-        if self.groupId() == "microrelief":
+        from .suite_imports import processing_help
+
+        if self.groupId() == "microrelief":  # Compatibility with earlier catalogues.
             from pymorphodem.methods import RELIEF_DESCRIPTIONS
-            return text + RELIEF_DESCRIPTIONS[self.method_id]
-        if self.groupId() == "rrim_experimental":
-            text += "Experimental composition using DEM spacing for gradients and pixel windows for local statistics."
-        elif self.groupId() == "hydrology_additional":
-            text += "Global hydrology loads the full DEM even when a block size is supplied."
-        else:
-            text += "Use a projected CRS and matching horizontal/elevation units."
-        if self.method_id == "sti_d8":
-            text += " Use a projected CRS and elevations in metres."
-        elif self.method_id == "hand":
-            text += " Height above the first downstream stream cell. Unconnected cells are NoData."
-        elif self.method_id == "stream_order_strahler":
-            text += " Headwaters have order one. Valid non-stream cells are zero."
-        elif self.method_id == "mstp":
-            text += " Selects the signed DEV of greatest magnitude across three odd windows."
-        return text
+            return RELIEF_DESCRIPTIONS[self.method_id]
+        return processing_help(self)
+
+    def helpUrl(self):
+        from .suite_imports import processing_help
+
+        return processing_help(self, url=True)
 
     def selected_method(self, parameters, context):
         return self.method_id

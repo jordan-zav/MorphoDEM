@@ -1,5 +1,7 @@
 # MorphoDEM para QGIS
 
+[Methods and references](../docs/METHODS.md) · [Métodos y referencias](../docs/METODOS.md)
+
 <img src="icon.png" alt="Icono de MorphoDEM" width="64">
 
 [English](README.md) | Español
@@ -38,7 +40,7 @@ El ID del proveedor es morphodem_rrim_suite. Sus 64 herramientas incluyen:
 - benchmarks individuales y de carpetas;
 - bloques de curvatura, TPI/humedad y dos modelos geomorphon;
 - generación y composición RGB de RRIM clásico;
-- run_recipe, mostrado como Run portable recipe en el grupo Automation.
+- run_recipe, mostrado como Run portable recipe en el grupo **Batch, recipes and benchmarks**.
 
 Se mantienen los diez IDs originales y las 43 posiciones previas del catálogo
 para los modelos existentes. La automatización admite lotes y Model Designer. Cada
@@ -52,9 +54,7 @@ no permiten sustituir las rutas de entrada/salida ni ejecutar código Python.
 
 ## Métodos, memoria y límites conocidos
 
-Geomorfometría incluye curvatura tangencial y gaussiana, norte y este del aspecto,
-VRM, DEV, desviación estándar de elevación, razón de área superficial y diferencia
-de aperturas. Hidrología incluye SPI y STI D8 sobre el DEM rellenado. STI exige
+**Slope and aspect** reúne pendiente, orientación y sus componentes. **Curvature** incluye cinco curvaturas. **Topographic position and roughness** reúne las estadísticas locales. **Relief visualization** incluye la diferencia de aperturas. **Landforms** reúne los modelos de geomorfones. Hydrology incluye SPI y STI D8 sobre el DEM rellenado. STI exige
 metros. Los gradientes de RRIM usan el espaciado rectangular del DEM.
 
 Las siete variantes RRIM del núcleo son experimentales y distintas del generador y

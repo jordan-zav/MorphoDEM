@@ -134,35 +134,14 @@ class RRIMGenerator(QgsProcessingAlgorithm):
         return "rrim"
 
     def shortHelpString(self):
-        return (
-            "Generates the geomorphometric products required for "
-            "Red Relief Image Map (RRIM):<br><br>"
-            "&bull; Slope (native QGIS)<br>"
-            "&bull; Differential Openness = (Positive &minus; Negative) / 2 (internal algorithm)<br><br>"
-            "Requires a single-band, north-up DEM in a projected CRS with consistent "
-            "horizontal and elevation units (slope Z factor = 1). "
-            "Openness uses a fixed radius of 10 cells and 16 directions; no RVT plugin is required.<br><br>"
-            "Optional normalization additionally creates display-ready copies:<br>"
-            "&bull; Normalized Slope: Reds, 0 to 90<br>"
-            "&bull; Normalized Differential Openness: Grays, -50 to 50<br><br>"
-            "Intermediate rasters are written to the system TEMP directory "
-            "and removed after processing.<br><br>"
-            "<b>VISUALIZATION NOTE:</b><br>"
-            "For the Normalized Slope output, the style is fixed to the RRIM "
-            "red ramp from <b>0 to 90</b> with <b>Multiply</b> blending.<br>"
-            "For the Normalized Differential Openness output, the style is "
-            "fixed to grayscale from <b>-50 to 50</b>.<br><br>"
-            "RRIM RGB generation is handled separately by the RRIM RGB Composer.<br><br>"
-            "All output paths must differ from the DEM, its VRT dependencies and each other. "
-            "Choose a new filename when a destination has external masks, overviews or PAM sidecars. "
-            "Cancellation preserves the destination being written; outputs already completed "
-            "by earlier stages remain.<br><br>"
-            "Workflow follows <a href='https://www.researchgate.net/publication/237517308_Red_relief_image_map_New_visualization_method_for_three_dimensional_data'>Chiba et al. (2008)</a>.<br><br>"
-            "-----------------------------------------------------------<br>"
-            "&copy; 2025 <a href='https://linkedin.com/in/jordan-zav'><b>Zavaleta, J.</b></a><br>"
-            "<i>Geological Engineering Undergraduate Student at UNI</i><br>"
-            "Released under the GNU GPLv3 License"
-        )
+        from .suite_imports import processing_help
+
+        return processing_help(self)
+
+    def helpUrl(self):
+        from .suite_imports import processing_help
+
+        return processing_help(self, url=True)
 
     def icon(self):
         return QIcon(os.path.join(os.path.dirname(__file__), "icon.png"))

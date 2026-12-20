@@ -48,7 +48,7 @@ ejecución completa.
 Las composiciones experimentales RRIM usan el espaciado rectangular para los
 gradientes y ventanas en píxeles para los estadísticos focales.
 
-## Métodos hidrológicos adicionales
+## Hydrology
 
 | Método | Producto y convención |
 | --- | --- |

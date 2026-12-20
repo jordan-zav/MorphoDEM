@@ -44,7 +44,7 @@ Neither path promises an exact process-wide memory ceiling.
 Both streaming and full-array RRIM use rectangular cell spacing for gradients.
 Local statistics use pixel windows and the seven compositions remain experimental.
 
-## Additional hydrology
+## Hydrology
 
 Full-grid file computation has a conservative estimate of 512 bytes per cell,
 with a default 1024 MiB budget configured through MORPHODEM_MEMORY_LIMIT_MB.

@@ -1,5 +1,7 @@
 # Documentación de MorphoDEM
 
+[Methods and references](METHODS.md) · [Métodos y referencias](METODOS.md)
+
 [English](README.md) | Español
 
 La introducción figura en el [README en español](../README.es.md). QGIS es la interfaz principal

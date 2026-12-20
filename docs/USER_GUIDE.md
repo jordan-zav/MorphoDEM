@@ -1,5 +1,7 @@
 # MorphoDEM user guide
 
+[Methods and references](METHODS.md) · [Métodos y referencias](METODOS.md)
+
 English | [Español](USER_GUIDE.es.md)
 
 ## Installation and input
@@ -10,12 +12,12 @@ The input is a local single-band DEM, preferably a GeoTIFF with a NoData mask. P
 
 ## Terrain Workbench
 
-**Raster → MorphoDEM → MorphoDEM** opens the dock. **Project layer** lists project rasters. The empty panel shows the default slope method.
+**Raster → MorphoDEM → MorphoDEM** opens the dock. **Project layer** lists project rasters. The panel opens at **Relief visualization → Hillshade**. Hovering over the summary displays the formula and full references.
 
 ![Empty panel before selection of a DEM](images/qgis_workbench_empty.png)
 
 1. The DEM is selected under **Input DEM**. The dimensions, CRS and pixel spacing appear below it.
-2. In **Products**, **Geomorphometry → slope** and **Terrain forms → geomorphons** are added separately with **Add product**. Each entry preserves its parameters and uses the original DEM. Removing and adding an entry updates its settings. An empty list runs the current selection.
+2. In **Products**, **Slope and aspect → Slope** and **Landforms → Geomorphons** are added separately with **Add product**. Each entry preserves its parameters and uses the original DEM. Removing and adding an entry updates its settings. An empty list runs the current selection.
 3. **Save recipe** writes portable JSON. **Load recipe** also accepts earlier formats. A resolution assumption applies to both axes. Pixel windows represent different physical distances at different resolutions.
 4. With an output folder selected, **Run and add layers** starts a background task. **Run log** shows completed paths and errors. Cancellation takes effect at safe checkpoints and preserves finished products.
 
@@ -25,13 +27,13 @@ The 79 × 65 synthetic grid has 3 × 2 m cells in WGS 84 / UTM zone 18S. The map
 
 ## Processing
 
-**Processing → Toolbox → MorphoDEM → Terrain forms → geomorphons** opens the single-product dialog. The provider morphodem_rrim_suite contains 53 individual terrain methods, eight mdem_ tools, two classic RRIM tools and Run portable recipe.
+**Processing → Toolbox → MorphoDEM → Landforms → Geomorphons** opens the single-product dialog. Processing lists 53 individual methods and 11 fixed tools.
 
-![Expanded Terrain forms group](images/qgis_processing_toolbox.png)
+![Expanded Landforms group](images/qgis_processing_toolbox.png)
 
 ![Geomorphons input and output settings](images/qgis_geomorphons_dialog.png)
 
-The example uses a 9-pixel window, 1° flatness and zero skipped inner steps. Tile size 0 selects the full grid. The [geomorphons guide](GEOMORPHONS.md) explains the physical search distance and NoData. The two-output tool mdem_geomorphons_los also writes the ternary pattern.
+The example uses a 9-pixel window, 1° flatness and zero skipped inner steps. Tile size 0 selects the full grid. The [geomorphons guide](GEOMORPHONS.md) explains the physical search distance and NoData. The two-output tool **Geomorphons, line of sight (10 forms)** also writes the ternary pattern.
 
 ## Output folder
 

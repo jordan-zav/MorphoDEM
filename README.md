@@ -48,13 +48,20 @@ Derivatives account for rectangular cells. Plan curvature returns zero where the
 
 ## Method Catalogue (53 methods)
 
-| Domain | Example resolution | Methods |
-| --- | --- | --- |
-| **Micro-relief visualization** (RVT-inspired, pure NumPy) | 0.25–5 m | `local_dominance`, `anisotropic_svf`, `hillshade_pca`, `msrm`, `vat`, `slrm` (Gaussian circular), `lrm_hesse` (zero-crossing trend) |
-| **Geomorphometry** | All scales | `slope`, `aspect`, `northness`, `eastness`, `hillshade`, `multidirectional_hillshade`, `positive_openness`, `negative_openness`, `openness_difference`, `sky_view_factor`, `curvature_profile`, `curvature_plan`, `curvature_mean`, `curvature_tangential`, `curvature_gaussian`, `tpi`, `dev`, `mstp`, `tri`, `tri_riley`, `vrm`, `elevation_std`, `local_relief`, `surface_area_ratio`, `wetness_proxy` |
-| **Landforms** | 1–30 m | `geomorphons` (10 classes, auto-styled in QGIS), `geomorphon_ternary` |
-| **Classic RRIM & experimental composites** | 0.25–30 m | Classic RRIM Generator + direct block-wise RGB Composer (Chiba et al. 2008). Seven legacy core variants (`rrim_baseline`, `rrim_multiscale`, `rrim_anisotropic`, `rrim_anisotropic_multiscale`, `rrim_structural`, `rrim_structural_multiscale`, `rrim_plus`) are kept labeled as **experimental visual composites**. |
-| **Morphological hydrology** (full-grid memory) | 10–90 m | `fill_depressions`, `flow_direction_d8`, `flow_accumulation_d8`, `flow_length_d8`, `drainage_basins_d8`, `twi_d8`, `flow_accumulation_mfd`, `twi_mfd`, `spi_d8`, `sti_d8`, `hand`, `stream_order_strahler` |
+[Methods and references](docs/METHODS.md) · [Métodos y referencias](docs/METODOS.md)
+
+| Processing group | Methods and tools |
+| --- | --- |
+| **Relief visualization** | Hillshade · Multidirectional hillshade · Hillshade PCA · Sky-view factor · Anisotropic sky-view factor · Positive openness · Negative openness · Openness difference · Local dominance · Simple local relief model (SLRM) · Local relief model (Hesse) · Multi-scale relief model (MSRM) · Multi-scale topographic position (MSTP) · Visualization for archaeological topography (VAT) |
+| **Red relief image map (RRIM)** | RRIM baseline · RRIM multiscale · RRIM anisotropic · RRIM anisotropic multiscale · RRIM structural · RRIM structural multiscale · RRIM plus · RRIM classic generator · RRIM classic RGB composer |
+| **Slope and aspect** | Slope · Aspect · Northness · Eastness |
+| **Curvature** | Profile curvature · Plan curvature · Tangential curvature · Mean curvature · Gaussian curvature · Curvature set (profile, plan, mean) |
+| **Topographic position and roughness** | Topographic position index (TPI) · Deviation from mean elevation (DEV) · Local relief · Elevation standard deviation · Terrain ruggedness index (TRI) · Terrain ruggedness index (Riley) · Vector ruggedness measure (VRM) · Surface area ratio · TPI and wetness proxy |
+| **Landforms** | Geomorphons · Geomorphon ternary pattern · Geomorphons, simplified (legacy) · Geomorphons, line of sight (10 forms) |
+| **Hydrology** | Fill depressions · Flow direction (D8) · Flow accumulation (D8) · Flow accumulation (MFD) · Flow length (D8) · Drainage basins (D8) · Strahler stream order · Height above nearest drainage (HAND) · Topographic wetness index (D8) · Topographic wetness index (MFD) · Wetness proxy · Stream power index (D8) · Sediment transport index (D8) |
+| **Batch, recipes and benchmarks** | Compute any method · Compute any method on a folder of DEMs · Run portable recipe · Benchmark methods · Benchmark methods on a folder of DEMs |
+
+The seven core RRIM variants are experimental compositions. The two classic tools produce display layers and an RGB image.
 
 ## Installation
 

@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "Please cite MorphoDEM and the sources for the terrain methods used."
+title: MorphoDEM
+type: software
+authors:
+  - family-names: Zavaleta
+    given-names: Jordan
+repository-code: "https://github.com/jordan-zav/MorphoDEM"
+license: GPL-3.0-or-later

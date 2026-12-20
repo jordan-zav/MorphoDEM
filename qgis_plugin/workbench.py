@@ -244,16 +244,25 @@ class MorphoDEMDock(QDockWidget):
         if not hasattr(self, "weights"):
             return
         method = self.method.currentData() or ""
-        if method in HYDROLOGY:
-            self.method_info.setText("Additional hydrology tool: loads the full DEM. Block size does not bound RAM.")
-        elif method in RELIEF_METHODS:
+        from pymorphodem.references import (
+            METHODS_REFERENCE,
+            method_help,
+            short_citation,
+        )
+
+        from .suite_imports import spanish_help
+
+        if method in RELIEF_METHODS and method not in METHODS_REFERENCE:
             self.method_info.setText(RELIEF_DESCRIPTIONS[method])
-        elif method.startswith("rrim_"):
-            self.method_info.setText("Experimental visual composite. Use the Classic RRIM generator for the classic workflow.")
-        elif method.startswith("geomorphon"):
-            self.method_info.setText("Line-of-sight terrain forms. Window is a pixel diameter; NoData limits the search.")
+            self.method_info.setToolTip("")
+        elif method:
+            es = spanish_help()
+            entry = METHODS_REFERENCE[method]
+            self.method_info.setText(f"{entry['summary'][es]} ({short_citation(entry['original'])})")
+            self.method_info.setToolTip(method_help(method, es))
         else:
-            self.method_info.setText("Terrain derivative from the original DEM. Review resolution and elevation units.")
+            self.method_info.clear()
+            self.method_info.setToolTip("")
         widgets = {
             self.window: method in WINDOW_METHODS - {"local_dominance", "msrm"},
             self.scales: method.endswith("multiscale"),

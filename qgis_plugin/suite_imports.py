@@ -20,3 +20,22 @@ def ensure_suite_importable() -> None:
         repo_root_str = str(repo_root)
         if repo_root_str not in sys.path:
             sys.path.insert(0, repo_root_str)
+
+
+def spanish_help():
+    """Follow the active QGIS translation."""
+    from qgis.core import QgsApplication
+
+    return QgsApplication.locale().lower().startswith("es")
+
+
+def processing_help(algorithm, *, url=False):
+    """Load bundled references even when a fixed tool is used directly."""
+    ensure_suite_importable()
+    from pymorphodem.references import help_url, method_help, tool_help
+
+    method = getattr(algorithm, "method_id", None)
+    es = spanish_help()
+    if url:
+        return help_url(method or algorithm.name(), es)
+    return method_help(method, es) if method else tool_help(algorithm.name(), es)
