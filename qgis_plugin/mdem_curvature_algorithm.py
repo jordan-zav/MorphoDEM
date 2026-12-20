@@ -33,7 +33,14 @@ class MDEMCurvatureAlgorithm(QgsProcessingAlgorithm):
         return "curvature"
 
     def shortHelpString(self):
-        return "Computes profile, plan, and mean curvature (Zevenbergen & Thorne style derivatives)."
+        from .suite_imports import processing_help
+
+        return processing_help(self)
+
+    def helpUrl(self):
+        from .suite_imports import processing_help
+
+        return processing_help(self, url=True)
 
     def icon(self):
         return QIcon(os.path.join(os.path.dirname(__file__), "icon.png"))

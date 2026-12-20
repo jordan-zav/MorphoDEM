@@ -17,14 +17,14 @@ class MDEMGeomorphonsLOSAlgorithm(MDEMGeomorphonsAlgorithm):
         return "Geomorphons, line of sight (10 forms)"
 
     def shortHelpString(self):
-        return (
-            "Eight-direction zenith/nadir horizons, basic anglev1 comparison. "
-            "Classes: 1 flat, 2 peak, 3 ridge, 4 shoulder, 5 spur, 6 slope, "
-            "7 hollow, 8 footslope, 9 valley, 10 pit. Flatness is in degrees. "
-            "NoData stops rays; all eight rays must have samples. Equal absolute "
-            "zenith/nadir angles produce a neutral sign, including exact planar profiles. "
-            "No extended form correction. Outputs include a canonical ternary pattern."
-        )
+        from .suite_imports import processing_help
+
+        return processing_help(self)
+
+    def helpUrl(self):
+        from .suite_imports import processing_help
+
+        return processing_help(self, url=True)
 
     def initAlgorithm(self, config=None):
         # Import here as the base module already provides QGIS' raster parameter.

@@ -11,85 +11,13 @@ from pymorphodem.methods import METHODS, RELIEF_DESCRIPTIONS, RELIEF_LABELS
 from pymorphodem.api import compute_rrim, compute_rrim_batch
 from pymorphodem.benchmark import run_benchmark_batch, run_benchmark_suite
 
+from pymorphodem.catalogue import method_label
+from pymorphodem.references import method_help
+
 METHOD_DEFS = [
-    {
-        "key": "rrim_baseline",
-        "name": "Red Relief Image Map Baseline",
-        "help": "Combina relieve local y pendiente para una visualizacion base del relieve.",
-    },
-    {
-        "key": "rrim_multiscale",
-        "name": "Red Relief Image Map Multi Scale",
-        "help": "Promedia la respuesta Red Relief Image Map en multiples escalas de ventana.",
-    },
-    {
-        "key": "rrim_anisotropic",
-        "name": "Red Relief Image Map Directional",
-        "help": "Integra un componente direccional segun azimuth para resaltar orientacion del relieve.",
-    },
-    {
-        "key": "rrim_anisotropic_multiscale",
-        "name": "Red Relief Image Map Directional Multi Scale",
-        "help": "Version direccional en multiples escalas para patrones orientados persistentes.",
-    },
-    {
-        "key": "rrim_structural",
-        "name": "Structural Tensor Relief Response",
-        "help": "Usa coherencia y alineacion estructural para resaltar organizacion geomorfologica.",
-    },
-    {
-        "key": "rrim_plus",
-        "name": "Extended Red Relief Image Map",
-        "help": "Fusiona baseline, componente direccional, rugosidad y estructura en una salida compuesta.",
-    },
-    {"key": "slope", "name": "Slope in Degrees", "help": "Calcula la pendiente en grados para cada pixel."},
-    {"key": "aspect", "name": "Aspect in Degrees", "help": "Calcula la orientacion de ladera en grados (0 a 360)."},
-    {"key": "hillshade", "name": "Hillshade", "help": "Genera sombreado topografico segun iluminacion y azimuth."},
-    {
-        "key": "curvature_profile",
-        "name": "Profile Curvature",
-        "help": "Curvatura en la direccion de maxima pendiente (aceleracion o frenado de flujo).",
-    },
-    {
-        "key": "curvature_plan",
-        "name": "Plan Curvature",
-        "help": "Curvatura en planta (convergencia o divergencia lateral del flujo).",
-    },
-    {"key": "curvature_mean", "name": "Mean Curvature", "help": "Curvatura media de la superficie."},
-    {"key": "tpi", "name": "Topographic Position Index", "help": "Diferencia entre elevacion local y media vecina."},
-    {"key": "tri", "name": "Terrain Ruggedness Index", "help": "Rango local heredado; usa Tri Riley para el indice de Riley."},
-    {
-        "key": "wetness_proxy",
-        "name": "Topographic Wetness Proxy",
-        "help": "Indicador aproximado de humedad potencial basado en pendiente y relieve local.",
-    },
+    {"key": key, "name": method_label(key), "help": method_help(key, es=True, html=False)}
+    for key in METHODS
 ]
-_EXTRA_HELP = {
-    "flow_direction_d8": "Direccion D8: 0 salida, 1 norte y 2 a 8 en sentido horario.",
-    "drainage_basins_d8": "Cuencas de las salidas D8; etiquetas en orden de filas.",
-    "flow_length_d8": "Distancia aguas abajo hasta la salida, en unidades del CRS.",
-    "flow_accumulation_mfd": "Area contribuyente fraccionaria por flujo multiple Freeman, exponente 1.1.",
-    "twi_mfd": "Humedad topografica con area de flujo multiple y pendiente del DEM rellenado.",
-    "geomorphons": "Diez formas por lineas de vision en ocho direcciones; umbral angular en grados.",
-    "geomorphon_ternary": "Patron ternario invariante a rotaciones y reflexiones (498 clases).",
-    "rrim_structural_multiscale": "Tensor estructural en multiples escalas y orientaciones.",
-    "multidirectional_hillshade": "Promedio de ocho direcciones de iluminacion.",
-    "positive_openness": "Apertura positiva del horizonte en grados.",
-    "negative_openness": "Apertura negativa del relieve invertido en grados.",
-    "sky_view_factor": "Fraccion visible aproximada del cielo.",
-    "local_relief": "Rango local de elevaciones: maximo menos minimo.",
-    "tri_riley": "Raiz de la suma de diferencias cuadraticas con ocho vecinos.",
-    "fill_depressions": "Rellena depresiones con Priority-Flood; bordes NoData abiertos.",
-    "flow_accumulation_d8": "Acumulacion D8 en celdas contribuyentes, incluida la propia.",
-    "twi_d8": "Humedad topografica D8 con area contribuyente y pendiente fisica.",
-}
-_EXTRA_HELP.update(RELIEF_DESCRIPTIONS)
-_known_methods = {item["key"] for item in METHOD_DEFS}
-METHOD_DEFS.extend(
-    {"key": key, "name": RELIEF_LABELS.get(key, key.replace("_", " ").title()),
-     "help": _EXTRA_HELP.get(key, "Terrain product from the input DEM.")}
-    for key in METHODS if key not in _known_methods
-)
 METHOD_NAME_TO_KEY = {item["name"]: item["key"] for item in METHOD_DEFS}
 METHOD_NAME_TO_HELP = {item["name"]: item["help"] for item in METHOD_DEFS}
 METHOD_NAMES = [item["name"] for item in METHOD_DEFS]

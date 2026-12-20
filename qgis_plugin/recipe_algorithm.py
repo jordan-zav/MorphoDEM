@@ -22,10 +22,14 @@ class MDEMRecipeAlgorithm(QgsProcessingAlgorithm):
         return "batch_tools"
 
     def shortHelpString(self):
-        return ("Run a JSON recipe exported by the panel, CLI or Python API. Legacy formats "
-                "are accepted. Every product uses the original DEM. Existing outputs are "
-                "rejected; choose a fresh folder. Cancellation uses cooperative computation checkpoints. "
-                "The JSON manifest records hashes, completed products and status.")
+        from .suite_imports import processing_help
+
+        return processing_help(self)
+
+    def helpUrl(self):
+        from .suite_imports import processing_help
+
+        return processing_help(self, url=True)
 
     def initAlgorithm(self, config=None):
         self.addParameter(QgsProcessingParameterRasterLayer("INPUT_DEM", "Input DEM"))

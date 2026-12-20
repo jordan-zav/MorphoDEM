@@ -35,11 +35,14 @@ class MDEMGeomorphonsAlgorithm(QgsProcessingAlgorithm):
         return "landforms"
 
     def shortHelpString(self):
-        return (
-            "Simplified geomorphons-style landform classification based on directional "
-            "elevation sign patterns around each pixel.\n"
-            "Class IDs: 0 flat, 1 pit, 2 peak, 3 saddle, 4 ridge, 5 valley, 6 upper_slope, 7 lower_slope, 8 slope."
-        )
+        from .suite_imports import processing_help
+
+        return processing_help(self)
+
+    def helpUrl(self):
+        from .suite_imports import processing_help
+
+        return processing_help(self, url=True)
 
     def icon(self):
         return QIcon(os.path.join(os.path.dirname(__file__), "icon.png"))

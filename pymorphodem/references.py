@@ -357,15 +357,15 @@ DOC_URL = "https://github.com/jordan-zav/MorphoDEM/blob/main/docs/"
 
 def _add(key, summary, text, latex, parameters, sources, notes):
     original, modern = sources.split()
-    METHODS_REFERENCE[key] = dict(
-        summary=summary,
-        formula_text=text,
-        formula_latex=latex,
-        parameters=parameters,
-        original=original,
-        modern=modern,
-        notes=notes,
-    )
+    METHODS_REFERENCE[key] = {
+        "summary": summary,
+        "formula_text": text,
+        "formula_latex": latex,
+        "parameters": parameters,
+        "original": original,
+        "modern": modern,
+        "notes": notes,
+    }
 
 
 def _join(*pairs):
@@ -455,7 +455,7 @@ for _kind, _description, _text, _math in [
             "Measures bending along the slope. Convex profiles are positive.",
             "Mide la flexión a lo largo de la pendiente. Los perfiles convexos son positivos.",
         ),
-        "−(rp² + 2spq + tq²) / [g(1 + g)³ᐟ²]",
+        "−(rp² + 2spq + tq²) / [g(1 + g)^(3/2)]",
         r"-\frac{rp^2+2spq+tq^2}{g(1+g)^{3/2}}",
     ),
     (
@@ -464,7 +464,7 @@ for _kind, _description, _text, _math in [
             "Measures horizontal contour bending. Positive values indicate convergence.",
             "Mide la curvatura horizontal de las curvas de nivel. Los valores positivos indican convergencia.",
         ),
-        "(rq² − 2spq + tp²) / g³ᐟ²",
+        "(rq² − 2spq + tp²) / g^(3/2)",
         r"\frac{rq^2-2spq+tp^2}{g^{3/2}}",
     ),
     (
@@ -482,7 +482,7 @@ for _kind, _description, _text, _math in [
             "Averages principal curvatures to highlight convex ground with positive values.",
             "Promedia las curvaturas principales y resalta con valores positivos las superficies convexas.",
         ),
-        "−[(1 + q²)r − 2pqs + (1 + p²)t] / [2(1 + g)³ᐟ²]",
+        "−[(1 + q²)r − 2pqs + (1 + p²)t] / [2(1 + g)^(3/2)]",
         r"-\frac{(1+q^2)r-2pqs+(1+p^2)t}{2(1+g)^{3/2}}",
     ),
     (
@@ -521,7 +521,7 @@ _add(
         "Compares elevation with its surroundings to distinguish ridges from hollows.",
         "Compara la cota con su entorno para distinguir crestas y depresiones.",
     ),
-    "TPI = z − μᵂ",
+    "TPI = z − μ_W",
     r"\mathrm{TPI}=z-\mu_W",
     _join(_WINDOW, _UNIT),
     "weiss mstp",
@@ -539,7 +539,7 @@ _add(
         "Standardizes local position for comparison across relief amplitudes.",
         "Estandariza la posición local para comparar distintas amplitudes de relieve.",
     ),
-    "DEV = (z − μᵂ)/σᵂ",
+    "DEV = (z − μ_W)/σ_W",
     r"\mathrm{DEV}=\frac{z-\mu_W}{\sigma_W}",
     _join(_WINDOW, _RATIO),
     "weiss mstp",
@@ -588,7 +588,7 @@ _add(
         "Measures how strongly the centre differs from its eight neighbours.",
         "Mide cuánto difiere el centro de sus ocho vecinos.",
     ),
-    "TRI = √Σᵢ₌₁⁸(zᵢ − z)²",
+    "TRI = √(Σ(zᵢ − z)²)",
     r"\mathrm{TRI}=\sqrt{\sum_{i=1}^8(z_i-z)^2}",
     _join(("Fixed 3×3 pixels.", "Ventana fija de 3×3 píxeles."), _UNIT),
     "riley rough",
@@ -660,7 +660,7 @@ _add(
         "Reduces lighting bias by averaging eight views.",
         "Reduce el sesgo de iluminación al promediar ocho vistas.",
     ),
-    "Σᵢ₌₀⁷ H(45°i)/8",
+    "Σ(i=0…7) H(45°i)/8",
     r"\frac18\sum_{i=0}^7H(45^\circ i)",
     _join(
         _GRID,
@@ -699,7 +699,10 @@ _RAYS = (
 )
 _RAD = _join(
     _GRID,
-    ("Radius ⌊W/2⌋ pixels, 16 directions.", "Radio ⌊W/2⌋ píxeles, 16 direcciones."),
+    (
+        "Radius floor(W/2) pixels, 16 directions.",
+        "Radio floor(W/2) píxeles, 16 direcciones.",
+    ),
 )
 _add(
     "positive_openness",
@@ -758,8 +761,8 @@ _add(
 _FLEX = _join(
     _GRID,
     (
-        "Radius ⌊W/2⌋ pixels, N ≥ 4 rays, azimuth a (°). Output 0–1.",
-        "Radio ⌊W/2⌋ píxeles, N ≥ 4 rayos, acimut a (°). Salida 0–1.",
+        "Radius floor(W/2) pixels, N ≥ 4 rays, azimuth a (°). Output 0–1.",
+        "Radio floor(W/2) píxeles, N ≥ 4 rayos, acimut a (°). Salida 0–1.",
     ),
 )
 _add(
@@ -805,7 +808,7 @@ _GAUSS = _join(
     _GRID,
     _WINDOW,
     _UNIT,
-    ("R = ⌊W/2⌋ min(dx,dy), σ = R/2.", "R = ⌊W/2⌋ mín(dx,dy), σ = R/2."),
+    ("R = floor(W/2) min(dx,dy), σ = R/2.", "R = floor(W/2) mín(dx,dy), σ = R/2."),
 )
 _add(
     "slrm",
@@ -847,7 +850,7 @@ _add(
         "Combines residual relief at several feature sizes.",
         "Combina relieve residual a varios tamaños de rasgo.",
     ),
-    "M = meanᵂ(z − μᵂ)",
+    "M = mean_W(z − μ_W)",
     r"M=\frac1n\sum_{W}(z-\mu_W)",
     _join(_SCALES, _UNIT),
     "msrm guide",
@@ -936,7 +939,7 @@ _add(
         "Averages relief contrast across feature sizes.",
         "Promedia el contraste del relieve a distintas escalas.",
     ),
-    "meanᵂ(Bᵂ)",
+    "mean_W(B_W)",
     r"\frac1n\sum_W B_W",
     _join(_GRID, _MULTI),
     "chiba rrim",
@@ -959,13 +962,13 @@ for _multi in (False, True):
             "Highlights gradients along selected axes.",
             "Resalta gradientes en los ejes seleccionados.",
         ),
-        "meanᵂ((1−w)Bᵂ + wD)" if _multi else "A = (1−w)B + wD",
+        "mean_W((1−w)B_W + wD)" if _multi else "A = (1−w)B + wD",
         r"\frac1n\sum_W[(1-w)B_W+wD]" if _multi else r"A_W=(1-w)B_W+wD",
         _join(
             _GRID,
             _size,
             _AXIS,
-            ("Directional weight w ∈ [0,1].", "Peso direccional w ∈ [0,1]."),
+            ("Directional weight 0 ≤ w ≤ 1.", "Peso direccional 0 ≤ w ≤ 1."),
         ),
         "chiba rrim",
         _join(_RR, _BASE, _DIRECT, _GRAD, _avg),
@@ -976,7 +979,9 @@ for _multi in (False, True):
             "Detects aligned gradients using tensor coherence.",
             "Detecta gradientes alineados mediante la coherencia del tensor.",
         ),
-        "meanᵂ(N(Cᵂ maxₐ |cos(φᵂ − a)|))" if _multi else "T = N(C maxₐ |cos(φ − a)|)",
+        "mean_W(N(C_W maxₐ |cos(φ_W − a)|))"
+        if _multi
+        else "T = N(C maxₐ |cos(φ − a)|)",
         r"\frac1n\sum_W N(C_W\max_a|\cos(\phi_W-a)|)"
         if _multi
         else r"T_W=N(C_W\max_a|\cos(\phi_W-a)|)",
@@ -1018,8 +1023,8 @@ _LOS = (
     "En cada uno de ocho rayos, H y L son el máximo y el mínimo de atan2(Δz,d). Empates y máx(|H|,|L|) ≤ θ dan cero. NoData corta el rayo. Se requieren los ocho rayos. Se usa anglev1 sin corrección extendida.",
 )
 _SEARCH = (
-    "Odd W ≥ 5 pixels, skip initial steps, θ in degrees. d < ⌊W/2⌋ max(dx,dy).",
-    "W impar ≥ 5 píxeles, pasos iniciales omitidos, θ en grados. d < ⌊W/2⌋ máx(dx,dy).",
+    "Odd W ≥ 5 pixels, skip initial steps, θ in degrees. d < floor(W/2) max(dx,dy).",
+    "W impar ≥ 5 píxeles, pasos iniciales omitidos, θ en grados. d < floor(W/2) máx(dx,dy).",
 )
 _add(
     "geomorphons",
@@ -1027,11 +1032,17 @@ _add(
         "Classifies terrain into ten landforms from lines of sight.",
         "Clasifica el terreno en diez formas mediante líneas de visión.",
     ),
-    "s = sign(|H| − |L|), class = table(count(−1), count(+1))",
+    "s = sign(|H| − |L|), F = T(n−, n+)",
     r"s_i=\operatorname{sgn}(|H_i|-|L_i|)\,\mathbf{1}_{\max(|H_i|,|L_i|)>\theta},\quad F=T(n_-,n_+)",
     _SEARCH,
     "geom grass",
-    _LOS,
+    _join(
+        _LOS,
+        (
+            "T uses the counts of negative and positive signs. Classes 1–10 are flat, peak, ridge, shoulder, spur, slope, hollow, footslope, valley and pit.",
+            "T usa los recuentos de signos negativos y positivos. Clases 1–10 en orden de llanura, cima, cresta, hombro, espolón, ladera, concavidad, pie de ladera, valle y depresión.",
+        ),
+    ),
 )
 _add(
     "geomorphon_ternary",
@@ -1039,7 +1050,7 @@ _add(
         "Groups equivalent landform patterns regardless of orientation.",
         "Agrupa patrones equivalentes independientemente de su orientación.",
     ),
-    "s = sign(|H| − |L|), code = min Σᵢ₌₀⁷ (sᵢ + 1)3ⁱ",
+    "s = sign(|H| − |L|), code = min Σ(i=0…7) (sᵢ + 1)3ⁱ",
     r"P=\min_{\pi\in D_8}\sum_{i=0}^7(s_{\pi(i)}+1)3^i",
     _SEARCH,
     "geom grass",
@@ -1112,7 +1123,7 @@ _add(
         "Counts contributing cells, including the centre, to trace channels.",
         "Cuenta celdas aportantes, incluido el centro, para trazar cauces.",
     ),
-    "Cᵢ = 1 + Σ{ⱼ:r(j)=i} Cⱼ",
+    "Cᵢ = 1 + Σ[r(j)=i] Cⱼ",
     r"C_i=1+\sum_{j:r(j)=i}C_j",
     _join(_GRID, ("Cell count.", "Número de celdas.")),
     "d8 rich",
@@ -1124,7 +1135,7 @@ _add(
         "Distributes contributing area among downhill neighbours.",
         "Reparte el área aportante entre vecinos descendentes.",
     ),
-    "Cᵢ = 1 + Σⱼ Cⱼ wⱼᵢ, wⱼᵢ = sⱼᵢ¹·¹/Σₖ sⱼₖ¹·¹",
+    "Cᵢ = 1 + Σⱼ Cⱼ wⱼᵢ, wⱼᵢ = sⱼᵢ^1.1/Σₖ sⱼₖ^1.1",
     r"C_i=1+\sum_j C_j\frac{s_{ji}^{1.1}}{\sum_k s_{jk}^{1.1}}",
     _join(
         _GRID,
@@ -1157,7 +1168,7 @@ _add(
         "Groups cells draining to the same outlet.",
         "Agrupa celdas que drenan a una misma salida.",
     ),
-    "Bᵢ = Bᵣ₍ᵢ₎",
+    "Bᵢ = B[r(i)]",
     r"B_i=B_{r(i)}",
     _join(
         _GRID,

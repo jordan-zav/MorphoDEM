@@ -37,7 +37,14 @@ class MDEMSuiteBenchmarkAlgorithm(QgsProcessingAlgorithm):
         return "batch_tools"
 
     def shortHelpString(self):
-        return "Benchmark MorphoDEM suite methods on one DEM (or synthetic if DEM is empty)."
+        from .suite_imports import processing_help
+
+        return processing_help(self)
+
+    def helpUrl(self):
+        from .suite_imports import processing_help
+
+        return processing_help(self, url=True)
 
     def icon(self):
         return QIcon(os.path.join(os.path.dirname(__file__), "icon.png"))

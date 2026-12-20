@@ -139,25 +139,14 @@ class RRIMRGBComposer(QgsProcessingAlgorithm):
         return "rrim"
 
     def shortHelpString(self):
-        return (
-            "Generates a georeferenced RRIM RGB GeoTIFF from existing "
-            "Slope and Differential Openness rasters.<br><br>"
-            "The composer renders a single packed RGB raster using:<br>"
-            "&bull; Slope as the red multiply layer<br>"
-            "&bull; Differential Openness as the grayscale base layer<br><br>"
-            "User-defined display ranges are supported.<br><br>"
-            "Requires two single-band, north-up rasters with identical pixel grids and "
-            "the same valid CRS. Pixels are composed without resampling; an internal mask "
-            "preserves NoData and valid black pixels remain valid.<br><br>"
-            "The output must differ from both inputs and their VRT dependencies. "
-            "Choose a new filename when a destination has external masks, overviews or PAM sidecars. "
-            "Cancellation or a failed write preserves the previous destination.<br><br>"
-            "Workflow follows <a href='https://www.researchgate.net/publication/237517308_Red_relief_image_map_New_visualization_method_for_three_dimensional_data'>Chiba et al. (2008)</a>.<br><br>"
-            "-----------------------------------------------------------<br>"
-            "&copy; 2025 <a href='https://linkedin.com/in/jordan-zav'><b>Zavaleta, J.</b></a><br>"
-            "<i>Geological Engineering Undergraduate Student at UNI</i><br>"
-            "Released under the GNU GPLv3 License"
-        )
+        from .suite_imports import processing_help
+
+        return processing_help(self)
+
+    def helpUrl(self):
+        from .suite_imports import processing_help
+
+        return processing_help(self, url=True)
 
     def icon(self):
         return QIcon(

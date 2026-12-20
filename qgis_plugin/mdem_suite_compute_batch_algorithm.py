@@ -56,7 +56,14 @@ class MDEMSuiteComputeBatchAlgorithm(QgsProcessingAlgorithm):
         return "batch_tools"
 
     def shortHelpString(self):
-        return "Run MorphoDEM suite methods for all DEM files in a folder."
+        from .suite_imports import processing_help
+
+        return processing_help(self)
+
+    def helpUrl(self):
+        from .suite_imports import processing_help
+
+        return processing_help(self, url=True)
 
     def icon(self):
         return QIcon(os.path.join(os.path.dirname(__file__), "icon.png"))
