@@ -28,7 +28,7 @@ $$
 
 H es el sombreado con acimut a, altura solar h, orientación A y pendiente β tras escalar la vertical. Se limita a 0 y 255. Las diferencias centrales sustituyen al esquema ponderado de Horn.
 
-**Origen o base** [Horn, 1981](#ref-horn) · **Implementación o contexto** [Kokalj & Hesse, 2017](#ref-guide) · [Código](../core_py/morphodem_core/terrain.py)
+**Origen o base** [Horn, 1981](#ref-horn) · **Implementación o contexto** [Kokalj & Hesse, 2017](#ref-guide) · [Código](../pymorphodem/core/terrain.py)
 
 <a id="multidirectional-hillshade"></a>
 
@@ -44,7 +44,7 @@ $$
 
 H es el sombreado con acimut a, altura solar h, orientación A y pendiente β tras escalar la vertical. Se limita a 0 y 255.
 
-**Origen o base** [Horn, 1981](#ref-horn) · **Implementación o contexto** [Kokalj & Hesse, 2017](#ref-guide) · [Código](../core_py/morphodem_core/terrain.py)
+**Origen o base** [Horn, 1981](#ref-horn) · **Implementación o contexto** [Kokalj & Hesse, 2017](#ref-guide) · [Código](../pymorphodem/core/terrain.py)
 
 <a id="hillshade-pca"></a>
 
@@ -60,7 +60,7 @@ $$
 
 Se centra cada banda sobre píxeles válidos comunes. PC1 se orienta hacia el sombreado medio. Si la correlación es nula, la carga de mayor magnitud queda positiva. Las escenas constantes dan NoData. Se usa toda la malla.
 
-**Origen o base** [Devereux et al., 2008](#ref-pca) · **Implementación o contexto** [Kokalj & Hesse, 2017](#ref-guide) · [Código](../core_py/morphodem_core/rvt.py)
+**Origen o base** [Devereux et al., 2008](#ref-pca) · **Implementación o contexto** [Kokalj & Hesse, 2017](#ref-guide) · [Código](../pymorphodem/core/rvt.py)
 
 <a id="sky-view-factor"></a>
 
@@ -76,7 +76,7 @@ $$
 
 hᵢ = máx atan(Δz/d) en cada rayo redondeado a distancia física d. Se replican los bordes y NoData corta el rayo.
 
-**Origen o base** [Zakšek et al., 2011](#ref-svf) · **Implementación o contexto** [Kokalj & Hesse, 2017](#ref-guide) · [Código](../core_py/morphodem_core/terrain.py)
+**Origen o base** [Zakšek et al., 2011](#ref-svf) · **Implementación o contexto** [Kokalj & Hesse, 2017](#ref-guide) · [Código](../pymorphodem/core/terrain.py)
 
 <a id="anisotropic-svf"></a>
 
@@ -92,7 +92,7 @@ $$
 
 hᵢ = máx atan(Δz/d) en cada rayo redondeado a distancia física d. Se replican los bordes y NoData corta el rayo. MorphoDEM pondera simétricamente los horizontes válidos respecto al eje. Un peso total nulo da NoData.
 
-**Origen o base** [Zakšek et al., 2011](#ref-svf) · **Implementación o contexto** [Kokalj & Hesse, 2017](#ref-guide) · [Código](../core_py/morphodem_core/rvt.py)
+**Origen o base** [Zakšek et al., 2011](#ref-svf) · **Implementación o contexto** [Kokalj & Hesse, 2017](#ref-guide) · [Código](../pymorphodem/core/rvt.py)
 
 <a id="positive-openness"></a>
 
@@ -108,7 +108,7 @@ $$
 
 hᵢ = máx atan(Δz/d) en cada rayo redondeado a distancia física d. Se replican los bordes y NoData corta el rayo.
 
-**Origen o base** [Yokoyama et al., 2002](#ref-yoko) · **Implementación o contexto** [Doneus, 2013](#ref-dom) · [Código](../core_py/morphodem_core/terrain.py)
+**Origen o base** [Yokoyama et al., 2002](#ref-yoko) · **Implementación o contexto** [Doneus, 2013](#ref-dom) · [Código](../pymorphodem/core/terrain.py)
 
 <a id="negative-openness"></a>
 
@@ -124,7 +124,7 @@ $$
 
 hᵢ = máx atan(Δz/d) en cada rayo redondeado a distancia física d. Se replican los bordes y NoData corta el rayo.
 
-**Origen o base** [Yokoyama et al., 2002](#ref-yoko) · **Implementación o contexto** [Doneus, 2013](#ref-dom) · [Código](../core_py/morphodem_core/terrain.py)
+**Origen o base** [Yokoyama et al., 2002](#ref-yoko) · **Implementación o contexto** [Doneus, 2013](#ref-dom) · [Código](../pymorphodem/core/terrain.py)
 
 <a id="openness-difference"></a>
 
@@ -140,7 +140,7 @@ $$
 
 hᵢ = máx atan(Δz/d) en cada rayo redondeado a distancia física d. Se replican los bordes y NoData corta el rayo. MorphoDEM combina la apertura sobre z y −z en grados.
 
-**Origen o base** [Yokoyama et al., 2002](#ref-yoko) · **Implementación o contexto** [Chiba et al., 2008](#ref-chiba) · [Código](../core_py/morphodem_core/terrain.py)
+**Origen o base** [Yokoyama et al., 2002](#ref-yoko) · **Implementación o contexto** [Chiba et al., 2008](#ref-chiba) · [Código](../pymorphodem/core/terrain.py)
 
 <a id="local-dominance"></a>
 
@@ -156,7 +156,7 @@ $$
 
 MorphoDEM omite la altura del observador y promedia ángulos con signo en posiciones distintas por rayo dentro del anillo inclusivo. Bordes y vacíos interrumpen el muestreo. Los valores positivos indican un entorno más alto.
 
-**Origen o base** [Hesse, 2016](#ref-livt) · **Implementación o contexto** [Kokalj & Hesse, 2017](#ref-guide) · [Código](../core_py/morphodem_core/rvt.py)
+**Origen o base** [Hesse, 2016](#ref-livt) · **Implementación o contexto** [Kokalj & Hesse, 2017](#ref-guide) · [Código](../pymorphodem/core/rvt.py)
 
 <a id="slrm"></a>
 
@@ -172,7 +172,7 @@ $$
 
 MorphoDEM usa muestras válidas en un disco de radio R y omite la reconstrucción de la tendencia.
 
-**Origen o base** [Hesse, 2010](#ref-hesse) · **Implementación o contexto** [Kokalj & Hesse, 2017](#ref-guide) · [Código](../core_py/morphodem_core/local_models.py)
+**Origen o base** [Hesse, 2010](#ref-hesse) · **Implementación o contexto** [Kokalj & Hesse, 2017](#ref-guide) · [Código](../pymorphodem/core/local_models.py)
 
 <a id="lrm-hesse"></a>
 
@@ -188,7 +188,7 @@ $$
 
 MorphoDEM interpola cotas del MDE en cruces lineales por cero del residuo SLRM en aristas horizontales y verticales. Los ceros exactos se conservan. Sin puntos de apoyo dentro de R se mantiene SLRM.
 
-**Origen o base** [Hesse, 2010](#ref-hesse) · **Implementación o contexto** [Kokalj & Hesse, 2017](#ref-guide) · [Código](../core_py/morphodem_core/local_models.py)
+**Origen o base** [Hesse, 2010](#ref-hesse) · **Implementación o contexto** [Kokalj & Hesse, 2017](#ref-guide) · [Código](../pymorphodem/core/local_models.py)
 
 <a id="msrm"></a>
 
@@ -204,7 +204,7 @@ $$
 
 Se replican los bordes. Un dato ausente invalida la ventana. MorphoDEM promedia residuos respecto a la media de cada ventana cuadrada en lugar de restar suavizados sucesivos.
 
-**Origen o base** [Orengo & Petrie, 2018](#ref-msrm) · **Implementación o contexto** [Kokalj & Hesse, 2017](#ref-guide) · [Código](../core_py/morphodem_core/rvt.py)
+**Origen o base** [Orengo & Petrie, 2018](#ref-msrm) · **Implementación o contexto** [Kokalj & Hesse, 2017](#ref-guide) · [Código](../pymorphodem/core/rvt.py)
 
 <a id="mstp"></a>
 
@@ -220,7 +220,7 @@ $$
 
 MorphoDEM selecciona una banda DEV con signo. En empates prevalece la primera escala válida. Sin escalas válidas se devuelve NoData.
 
-**Origen o base** [Weiss, 2001](#ref-weiss) · **Implementación o contexto** [Lindsay et al., 2015](#ref-mstp) · [Código](../core_py/morphodem_core/local_models.py)
+**Origen o base** [Weiss, 2001](#ref-weiss) · **Implementación o contexto** [Lindsay et al., 2015](#ref-mstp) · [Código](../pymorphodem/core/local_models.py)
 
 <a id="vat"></a>
 
@@ -236,7 +236,7 @@ $$
 
 MorphoDEM promedia cuatro componentes en gris con pesos iguales. El factor vertical solo afecta al sombreado H. La pendiente β usa cotas originales. Ambos términos de cielo requieren todos los rayos.
 
-**Origen o base** [Kokalj & Somrak, 2019](#ref-vat) · **Implementación o contexto** [Zakšek et al., 2011](#ref-svf) · [Código](../core_py/morphodem_core/rvt.py)
+**Origen o base** [Kokalj & Somrak, 2019](#ref-vat) · **Implementación o contexto** [Zakšek et al., 2011](#ref-svf) · [Código](../pymorphodem/core/rvt.py)
 
 <a id="group-2"></a>
 
@@ -256,7 +256,7 @@ $$
 
 Composición escalar experimental de MorphoDEM. El RRIM clásico usa pendiente y apertura diferencial. N(x) = (x − mín)/(máx − mín) usa extremos globales válidos y convierte las constantes en cero. B = 0.6 N(rango local) + 0.4 N(pendiente en grados).
 
-**Origen o base** [Chiba et al., 2008](#ref-chiba) · **Implementación o contexto** [Chiba et al., 2019](#ref-rrim) · [Código](../core_py/morphodem_core/rrim.py)
+**Origen o base** [Chiba et al., 2008](#ref-chiba) · **Implementación o contexto** [Chiba et al., 2019](#ref-rrim) · [Código](../pymorphodem/core/rrim.py)
 
 <a id="rrim-multiscale"></a>
 
@@ -272,7 +272,7 @@ $$
 
 Composición escalar experimental de MorphoDEM. El RRIM clásico usa pendiente y apertura diferencial. N(x) = (x − mín)/(máx − mín) usa extremos globales válidos y convierte las constantes en cero. B = 0.6 N(rango local) + 0.4 N(pendiente en grados).
 
-**Origen o base** [Chiba et al., 2008](#ref-chiba) · **Implementación o contexto** [Chiba et al., 2019](#ref-rrim) · [Código](../core_py/morphodem_core/rrim.py)
+**Origen o base** [Chiba et al., 2008](#ref-chiba) · **Implementación o contexto** [Chiba et al., 2019](#ref-rrim) · [Código](../pymorphodem/core/rrim.py)
 
 <a id="rrim-anisotropic"></a>
 
@@ -288,7 +288,7 @@ $$
 
 Composición escalar experimental de MorphoDEM. El RRIM clásico usa pendiente y apertura diferencial. N(x) = (x − mín)/(máx − mín) usa extremos globales válidos y convierte las constantes en cero. B = 0.6 N(rango local) + 0.4 N(pendiente en grados). D = N(máxₐ |p cos a + q sin a|), cero sin ángulos. p y q son derivadas de la cota z hacia el este y el sur. Se usan diferencias centrales y unilaterales en los bordes. g = p² + q².
 
-**Origen o base** [Chiba et al., 2008](#ref-chiba) · **Implementación o contexto** [Chiba et al., 2019](#ref-rrim) · [Código](../core_py/morphodem_core/rrim.py)
+**Origen o base** [Chiba et al., 2008](#ref-chiba) · **Implementación o contexto** [Chiba et al., 2019](#ref-rrim) · [Código](../pymorphodem/core/rrim.py)
 
 <a id="rrim-anisotropic-multiscale"></a>
 
@@ -304,7 +304,7 @@ $$
 
 Composición escalar experimental de MorphoDEM. El RRIM clásico usa pendiente y apertura diferencial. N(x) = (x − mín)/(máx − mín) usa extremos globales válidos y convierte las constantes en cero. B = 0.6 N(rango local) + 0.4 N(pendiente en grados). D = N(máxₐ |p cos a + q sin a|), cero sin ángulos. p y q son derivadas de la cota z hacia el este y el sur. Se usan diferencias centrales y unilaterales en los bordes. g = p² + q². La media aritmética combina todas las escalas.
 
-**Origen o base** [Chiba et al., 2008](#ref-chiba) · **Implementación o contexto** [Chiba et al., 2019](#ref-rrim) · [Código](../core_py/morphodem_core/rrim.py)
+**Origen o base** [Chiba et al., 2008](#ref-chiba) · **Implementación o contexto** [Chiba et al., 2019](#ref-rrim) · [Código](../pymorphodem/core/rrim.py)
 
 <a id="rrim-structural"></a>
 
@@ -320,7 +320,7 @@ $$
 
 Composición escalar experimental de MorphoDEM. El RRIM clásico usa pendiente y apertura diferencial. N(x) = (x − mín)/(máx − mín) usa extremos globales válidos y convierte las constantes en cero. X, Y, Z son medias de p², pq, q² en la ventana. φ = atan2(2Y,X−Z)/2. C = √((X−Z)²+4Y²)/(X+Z+10⁻⁹). Sin ángulos, la alineación vale 1. p y q son derivadas de la cota z hacia el este y el sur. Se usan diferencias centrales y unilaterales en los bordes. g = p² + q².
 
-**Origen o base** [Bigun et al., 1991](#ref-tensor) · **Implementación o contexto** [Chiba et al., 2019](#ref-rrim) · [Código](../core_py/morphodem_core/rrim.py)
+**Origen o base** [Bigun et al., 1991](#ref-tensor) · **Implementación o contexto** [Chiba et al., 2019](#ref-rrim) · [Código](../pymorphodem/core/rrim.py)
 
 <a id="rrim-structural-multiscale"></a>
 
@@ -336,7 +336,7 @@ $$
 
 Composición escalar experimental de MorphoDEM. El RRIM clásico usa pendiente y apertura diferencial. N(x) = (x − mín)/(máx − mín) usa extremos globales válidos y convierte las constantes en cero. X, Y, Z son medias de p², pq, q² en la ventana. φ = atan2(2Y,X−Z)/2. C = √((X−Z)²+4Y²)/(X+Z+10⁻⁹). Sin ángulos, la alineación vale 1. p y q son derivadas de la cota z hacia el este y el sur. Se usan diferencias centrales y unilaterales en los bordes. g = p² + q². La media aritmética combina todas las escalas.
 
-**Origen o base** [Bigun et al., 1991](#ref-tensor) · **Implementación o contexto** [Chiba et al., 2019](#ref-rrim) · [Código](../core_py/morphodem_core/rrim.py)
+**Origen o base** [Bigun et al., 1991](#ref-tensor) · **Implementación o contexto** [Chiba et al., 2019](#ref-rrim) · [Código](../pymorphodem/core/rrim.py)
 
 <a id="rrim-plus"></a>
 
@@ -352,7 +352,7 @@ $$
 
 Composición escalar experimental de MorphoDEM. El RRIM clásico usa pendiente y apertura diferencial. N(x) = (x − mín)/(máx − mín) usa extremos globales válidos y convierte las constantes en cero. B = 0.6 N(rango local) + 0.4 N(pendiente en grados). D = N(máxₐ |p cos a + q sin a|), cero sin ángulos. σ es la desviación poblacional. T es la respuesta RRIM estructural.
 
-**Origen o base** [Chiba et al., 2008](#ref-chiba) · **Implementación o contexto** [Bigun et al., 1991](#ref-tensor) · [Código](../core_py/morphodem_core/rrim.py)
+**Origen o base** [Chiba et al., 2008](#ref-chiba) · **Implementación o contexto** [Bigun et al., 1991](#ref-tensor) · [Código](../pymorphodem/core/rrim.py)
 
 <a id="group-3"></a>
 
@@ -372,7 +372,7 @@ $$
 
 p y q son derivadas de la cota z hacia el este y el sur. Se usan diferencias centrales y unilaterales en los bordes. g = p² + q².
 
-**Origen o base** [Zevenbergen & Thorne, 1987](#ref-zt) · **Implementación o contexto** [Florinsky, 1998](#ref-flor) · [Código](../core_py/morphodem_core/terrain.py)
+**Origen o base** [Zevenbergen & Thorne, 1987](#ref-zt) · **Implementación o contexto** [Florinsky, 1998](#ref-flor) · [Código](../pymorphodem/core/terrain.py)
 
 <a id="aspect"></a>
 
@@ -388,7 +388,7 @@ $$
 
 p y q son derivadas de la cota z hacia el este y el sur. Se usan diferencias centrales y unilaterales en los bordes. g = p² + q². La orientación queda indefinida en zonas planas.
 
-**Origen o base** [Zevenbergen & Thorne, 1987](#ref-zt) · **Implementación o contexto** [Florinsky, 1998](#ref-flor) · [Código](../core_py/morphodem_core/terrain.py)
+**Origen o base** [Zevenbergen & Thorne, 1987](#ref-zt) · **Implementación o contexto** [Florinsky, 1998](#ref-flor) · [Código](../pymorphodem/core/terrain.py)
 
 <a id="northness"></a>
 
@@ -404,7 +404,7 @@ $$
 
 A es el rumbo en grados desde el norte en sentido horario. La orientación queda indefinida en zonas planas.
 
-**Origen o base** [Zevenbergen & Thorne, 1987](#ref-zt) · **Implementación o contexto** [Wilson et al., 2007](#ref-wilson) · [Código](../core_py/morphodem_core/terrain.py)
+**Origen o base** [Zevenbergen & Thorne, 1987](#ref-zt) · **Implementación o contexto** [Wilson et al., 2007](#ref-wilson) · [Código](../pymorphodem/core/terrain.py)
 
 <a id="eastness"></a>
 
@@ -420,7 +420,7 @@ $$
 
 A es el rumbo en grados desde el norte en sentido horario. La orientación queda indefinida en zonas planas.
 
-**Origen o base** [Zevenbergen & Thorne, 1987](#ref-zt) · **Implementación o contexto** [Wilson et al., 2007](#ref-wilson) · [Código](../core_py/morphodem_core/terrain.py)
+**Origen o base** [Zevenbergen & Thorne, 1987](#ref-zt) · **Implementación o contexto** [Wilson et al., 2007](#ref-wilson) · [Código](../pymorphodem/core/terrain.py)
 
 <a id="group-4"></a>
 
@@ -440,7 +440,7 @@ $$
 
 Diferencias centrales 3×3 con extensión lineal en bordes. r = zₓₓ, s = zₓᵧ, t = zᵧᵧ. g = p² + q² con p = zₓ hacia el este y q = zᵧ hacia el sur. Devuelve cero si g < 10⁻¹² en vecindades válidas.
 
-**Origen o base** [Zevenbergen & Thorne, 1987](#ref-zt) · **Implementación o contexto** [Florinsky, 1998](#ref-flor) · [Código](../core_py/morphodem_core/terrain.py)
+**Origen o base** [Zevenbergen & Thorne, 1987](#ref-zt) · **Implementación o contexto** [Florinsky, 1998](#ref-flor) · [Código](../pymorphodem/core/terrain.py)
 
 <a id="curvature-plan"></a>
 
@@ -456,7 +456,7 @@ $$
 
 Diferencias centrales 3×3 con extensión lineal en bordes. r = zₓₓ, s = zₓᵧ, t = zᵧᵧ. g = p² + q² con p = zₓ hacia el este y q = zᵧ hacia el sur. Devuelve cero si g < 10⁻⁶ en vecindades válidas.
 
-**Origen o base** [Zevenbergen & Thorne, 1987](#ref-zt) · **Implementación o contexto** [Florinsky, 1998](#ref-flor) · [Código](../core_py/morphodem_core/terrain.py)
+**Origen o base** [Zevenbergen & Thorne, 1987](#ref-zt) · **Implementación o contexto** [Florinsky, 1998](#ref-flor) · [Código](../pymorphodem/core/terrain.py)
 
 <a id="curvature-tangential"></a>
 
@@ -472,7 +472,7 @@ $$
 
 Diferencias centrales 3×3 con extensión lineal en bordes. r = zₓₓ, s = zₓᵧ, t = zᵧᵧ. g = p² + q² con p = zₓ hacia el este y q = zᵧ hacia el sur. Devuelve cero si g < 10⁻¹² en vecindades válidas.
 
-**Origen o base** [Zevenbergen & Thorne, 1987](#ref-zt) · **Implementación o contexto** [Florinsky, 1998](#ref-flor) · [Código](../core_py/morphodem_core/terrain.py)
+**Origen o base** [Zevenbergen & Thorne, 1987](#ref-zt) · **Implementación o contexto** [Florinsky, 1998](#ref-flor) · [Código](../pymorphodem/core/terrain.py)
 
 <a id="curvature-mean"></a>
 
@@ -488,7 +488,7 @@ $$
 
 Diferencias centrales 3×3 con extensión lineal en bordes. r = zₓₓ, s = zₓᵧ, t = zᵧᵧ. g = p² + q² con p = zₓ hacia el este y q = zᵧ hacia el sur. Devuelve cero si g < 10⁻¹² en vecindades válidas.
 
-**Origen o base** [Zevenbergen & Thorne, 1987](#ref-zt) · **Implementación o contexto** [Florinsky, 1998](#ref-flor) · [Código](../core_py/morphodem_core/terrain.py)
+**Origen o base** [Zevenbergen & Thorne, 1987](#ref-zt) · **Implementación o contexto** [Florinsky, 1998](#ref-flor) · [Código](../pymorphodem/core/terrain.py)
 
 <a id="curvature-gaussian"></a>
 
@@ -504,7 +504,7 @@ $$
 
 Diferencias centrales 3×3 con extensión lineal en bordes. r = zₓₓ, s = zₓᵧ, t = zᵧᵧ. g = p² + q² con p = zₓ hacia el este y q = zᵧ hacia el sur.
 
-**Origen o base** [Zevenbergen & Thorne, 1987](#ref-zt) · **Implementación o contexto** [Florinsky, 1998](#ref-flor) · [Código](../core_py/morphodem_core/terrain.py)
+**Origen o base** [Zevenbergen & Thorne, 1987](#ref-zt) · **Implementación o contexto** [Florinsky, 1998](#ref-flor) · [Código](../pymorphodem/core/terrain.py)
 
 <a id="group-5"></a>
 
@@ -524,7 +524,7 @@ $$
 
 Se replican los bordes. Un dato ausente invalida la ventana. μ es la media del cuadrado, incluido el centro.
 
-**Origen o base** [Weiss, 2001](#ref-weiss) · **Implementación o contexto** [Lindsay et al., 2015](#ref-mstp) · [Código](../core_py/morphodem_core/terrain.py)
+**Origen o base** [Weiss, 2001](#ref-weiss) · **Implementación o contexto** [Lindsay et al., 2015](#ref-mstp) · [Código](../pymorphodem/core/terrain.py)
 
 <a id="dev"></a>
 
@@ -540,7 +540,7 @@ $$
 
 Se replican los bordes. Un dato ausente invalida la ventana. Una desviación poblacional nula da cero.
 
-**Origen o base** [Weiss, 2001](#ref-weiss) · **Implementación o contexto** [Lindsay et al., 2015](#ref-mstp) · [Código](../core_py/morphodem_core/terrain.py)
+**Origen o base** [Weiss, 2001](#ref-weiss) · **Implementación o contexto** [Lindsay et al., 2015](#ref-mstp) · [Código](../pymorphodem/core/terrain.py)
 
 <a id="local-relief"></a>
 
@@ -556,7 +556,7 @@ $$
 
 Se replican los bordes. Un dato ausente invalida la ventana. MorphoDEM usa el mismo rango para relieve local y TRI heredado. Riley usa ocho diferencias.
 
-**Origen o base** [Wilson et al., 2007](#ref-wilson) · **Implementación o contexto** [Grohmann et al., 2011](#ref-rough) · [Código](../core_py/morphodem_core/terrain.py)
+**Origen o base** [Wilson et al., 2007](#ref-wilson) · **Implementación o contexto** [Grohmann et al., 2011](#ref-rough) · [Código](../pymorphodem/core/terrain.py)
 
 <a id="elevation-std"></a>
 
@@ -572,7 +572,7 @@ $$
 
 Se replican los bordes. Un dato ausente invalida la ventana. Denominador poblacional n = W².
 
-**Origen o base** [Wilson et al., 2007](#ref-wilson) · **Implementación o contexto** [Grohmann et al., 2011](#ref-rough) · [Código](../core_py/morphodem_core/terrain.py)
+**Origen o base** [Wilson et al., 2007](#ref-wilson) · **Implementación o contexto** [Grohmann et al., 2011](#ref-rough) · [Código](../pymorphodem/core/terrain.py)
 
 <a id="tri"></a>
 
@@ -588,7 +588,7 @@ $$
 
 Se replican los bordes. Un dato ausente invalida la ventana. MorphoDEM usa el mismo rango para relieve local y TRI heredado. Riley usa ocho diferencias.
 
-**Origen o base** [Wilson et al., 2007](#ref-wilson) · **Implementación o contexto** [Grohmann et al., 2011](#ref-rough) · [Código](../core_py/morphodem_core/terrain.py)
+**Origen o base** [Wilson et al., 2007](#ref-wilson) · **Implementación o contexto** [Grohmann et al., 2011](#ref-rough) · [Código](../pymorphodem/core/terrain.py)
 
 <a id="tri-riley"></a>
 
@@ -604,7 +604,7 @@ $$
 
 Se replican los bordes. Un dato ausente invalida la ventana.
 
-**Origen o base** [Riley et al., 1999](#ref-riley) · **Implementación o contexto** [Grohmann et al., 2011](#ref-rough) · [Código](../core_py/morphodem_core/terrain.py)
+**Origen o base** [Riley et al., 1999](#ref-riley) · **Implementación o contexto** [Grohmann et al., 2011](#ref-rough) · [Código](../pymorphodem/core/terrain.py)
 
 <a id="vrm"></a>
 
@@ -620,7 +620,7 @@ $$
 
 p y q son derivadas de la cota z hacia el este y el sur. Se usan diferencias centrales y unilaterales en los bordes. g = p² + q². Se replican los bordes. Un dato ausente invalida la ventana.
 
-**Origen o base** [Sappington et al., 2007](#ref-vrm) · **Implementación o contexto** [Grohmann et al., 2011](#ref-rough) · [Código](../core_py/morphodem_core/terrain.py)
+**Origen o base** [Sappington et al., 2007](#ref-vrm) · **Implementación o contexto** [Grohmann et al., 2011](#ref-rough) · [Código](../pymorphodem/core/terrain.py)
 
 <a id="surface-area-ratio"></a>
 
@@ -636,7 +636,7 @@ $$
 
 p y q son derivadas de la cota z hacia el este y el sur. Se usan diferencias centrales y unilaterales en los bordes. g = p² + q². Aproximación por el plano tangente local.
 
-**Origen o base** [Wilson et al., 2007](#ref-wilson) · **Implementación o contexto** [Grohmann et al., 2011](#ref-rough) · [Código](../core_py/morphodem_core/terrain.py)
+**Origen o base** [Wilson et al., 2007](#ref-wilson) · **Implementación o contexto** [Grohmann et al., 2011](#ref-rough) · [Código](../pymorphodem/core/terrain.py)
 
 <a id="group-6"></a>
 
@@ -656,7 +656,7 @@ $$
 
 En cada uno de ocho rayos, H y L son el máximo y el mínimo de atan2(Δz,d). Empates y máx(|H|,|L|) ≤ θ dan cero. NoData corta el rayo. Se requieren los ocho rayos. Se usa anglev1 sin corrección extendida. T usa los recuentos de signos negativos y positivos. Las clases 1–10 corresponden, en orden, a llanura, cima, cresta, hombro, espolón, ladera, concavidad, pie de ladera, valle y depresión.
 
-**Origen o base** [Jasiewicz & Stepinski, 2013](#ref-geom) · **Implementación o contexto** [Jasiewicz & Stepinski, 2026](#ref-grass) · [Código](../core_py/morphodem_core/geomorphons.py)
+**Origen o base** [Jasiewicz & Stepinski, 2013](#ref-geom) · **Implementación o contexto** [Jasiewicz & Stepinski, 2026](#ref-grass) · [Código](../pymorphodem/core/geomorphons.py)
 
 Las filas cuentan signos negativos y las columnas signos positivos. Un guion indica una combinación imposible.
 
@@ -686,7 +686,7 @@ $$
 
 En cada uno de ocho rayos, H y L son el máximo y el mínimo de atan2(Δz,d). Empates y máx(|H|,|L|) ≤ θ dan cero. NoData corta el rayo. Se requieren los ocho rayos. Se usa anglev1 sin corrección extendida. MorphoDEM toma el mínimo de ocho rotaciones y sus reflejos, lo que da 498 códigos posibles.
 
-**Origen o base** [Jasiewicz & Stepinski, 2013](#ref-geom) · **Implementación o contexto** [Jasiewicz & Stepinski, 2026](#ref-grass) · [Código](../core_py/morphodem_core/geomorphons.py)
+**Origen o base** [Jasiewicz & Stepinski, 2013](#ref-geom) · **Implementación o contexto** [Jasiewicz & Stepinski, 2026](#ref-grass) · [Código](../pymorphodem/core/geomorphons.py)
 
 <a id="group-7"></a>
 
@@ -706,7 +706,7 @@ $$
 
 Priority-Flood abre los bordes y las celdas junto a NoData. Las zonas planas drenan al predecesor del relleno. Se usa toda la malla. Se extrae la celda rellena más baja i, con desempate por índice de fila y columna. Se marca cada vecino nuevo j al insertarlo. Sin incremento de cota.
 
-**Origen o base** [Wang & Liu, 2006](#ref-wang) · **Implementación o contexto** [Barnes et al., 2014](#ref-flood) · [Código](../core_py/morphodem_core/hydrology.py)
+**Origen o base** [Wang & Liu, 2006](#ref-wang) · **Implementación o contexto** [Barnes et al., 2014](#ref-flood) · [Código](../pymorphodem/core/hydrology.py)
 
 <a id="flow-direction-d8"></a>
 
@@ -722,7 +722,7 @@ $$
 
 Priority-Flood abre los bordes y las celdas junto a NoData. Las zonas planas drenan al predecesor del relleno. Se usa toda la malla. F es la cota rellena y r el receptor. D8 elige el mayor descenso positivo por distancia. Los empates se resuelven en sentido horario desde el norte.
 
-**Origen o base** [O'Callaghan & Mark, 1984](#ref-d8) · **Implementación o contexto** [Barnes et al., 2014](#ref-flood) · [Código](../core_py/morphodem_core/hydrology.py)
+**Origen o base** [O'Callaghan & Mark, 1984](#ref-d8) · **Implementación o contexto** [Barnes et al., 2014](#ref-flood) · [Código](../pymorphodem/core/hydrology.py)
 
 <a id="flow-accumulation-d8"></a>
 
@@ -738,7 +738,7 @@ $$
 
 Priority-Flood abre los bordes y las celdas junto a NoData. Las zonas planas drenan al predecesor del relleno. Se usa toda la malla. F es la cota rellena y r el receptor. D8 elige el mayor descenso positivo por distancia. Los empates se resuelven en sentido horario desde el norte.
 
-**Origen o base** [O'Callaghan & Mark, 1984](#ref-d8) · **Implementación o contexto** [Barnes, 2017](#ref-rich) · [Código](../core_py/morphodem_core/hydrology.py)
+**Origen o base** [O'Callaghan & Mark, 1984](#ref-d8) · **Implementación o contexto** [Barnes, 2017](#ref-rich) · [Código](../pymorphodem/core/hydrology.py)
 
 <a id="flow-accumulation-mfd"></a>
 
@@ -754,7 +754,7 @@ $$
 
 Priority-Flood abre los bordes y las celdas junto a NoData. Las zonas planas drenan al predecesor del relleno. Se usa toda la malla. Las fracciones de Freeman usan pendientes de bajada s = máx(0, ΔF/d) elevadas a 1.1, sin pesos de contorno.
 
-**Origen o base** [Freeman, 1991](#ref-mfd) · **Implementación o contexto** [Barnes et al., 2014](#ref-flood) · [Código](../core_py/morphodem_core/hydrology.py)
+**Origen o base** [Freeman, 1991](#ref-mfd) · **Implementación o contexto** [Barnes et al., 2014](#ref-flood) · [Código](../pymorphodem/core/hydrology.py)
 
 <a id="flow-length-d8"></a>
 
@@ -770,7 +770,7 @@ $$
 
 Priority-Flood abre los bordes y las celdas junto a NoData. Las zonas planas drenan al predecesor del relleno. Se usa toda la malla. F es la cota rellena y r el receptor. D8 elige el mayor descenso positivo por distancia. Los empates se resuelven en sentido horario desde el norte.
 
-**Origen o base** [O'Callaghan & Mark, 1984](#ref-d8) · **Implementación o contexto** [Barnes et al., 2014](#ref-flood) · [Código](../core_py/morphodem_core/hydrology.py)
+**Origen o base** [O'Callaghan & Mark, 1984](#ref-d8) · **Implementación o contexto** [Barnes et al., 2014](#ref-flood) · [Código](../pymorphodem/core/hydrology.py)
 
 <a id="drainage-basins-d8"></a>
 
@@ -786,7 +786,7 @@ $$
 
 Priority-Flood abre los bordes y las celdas junto a NoData. Las zonas planas drenan al predecesor del relleno. Se usa toda la malla. F es la cota rellena y r el receptor. D8 elige el mayor descenso positivo por distancia. Los empates se resuelven en sentido horario desde el norte.
 
-**Origen o base** [O'Callaghan & Mark, 1984](#ref-d8) · **Implementación o contexto** [Barnes et al., 2014](#ref-flood) · [Código](../core_py/morphodem_core/hydrology.py)
+**Origen o base** [O'Callaghan & Mark, 1984](#ref-d8) · **Implementación o contexto** [Barnes et al., 2014](#ref-flood) · [Código](../pymorphodem/core/hydrology.py)
 
 <a id="stream-order-strahler"></a>
 
@@ -802,7 +802,7 @@ $$
 
 Priority-Flood abre los bordes y las celdas junto a NoData. Las zonas planas drenan al predecesor del relleno. Se usa toda la malla. F es la cota rellena y r el receptor. D8 elige el mayor descenso positivo por distancia. Los empates se resuelven en sentido horario desde el norte. m es el máximo orden entrante. Las cabeceras empiezan en 1 y fuera del cauce se asigna 0.
 
-**Origen o base** [Strahler, 1957](#ref-strahler) · **Implementación o contexto** [O'Callaghan & Mark, 1984](#ref-d8) · [Código](../core_py/morphodem_core/hydrology.py)
+**Origen o base** [Strahler, 1957](#ref-strahler) · **Implementación o contexto** [O'Callaghan & Mark, 1984](#ref-d8) · [Código](../pymorphodem/core/hydrology.py)
 
 <a id="hand"></a>
 
@@ -818,7 +818,7 @@ $$
 
 Priority-Flood abre los bordes y las celdas junto a NoData. Las zonas planas drenan al predecesor del relleno. Se usa toda la malla. F es la cota rellena y r el receptor. D8 elige el mayor descenso positivo por distancia. Los empates se resuelven en sentido horario desde el norte. F es la cota rellena. Los cauces tienen altura cero. Las rutas desconectadas dan NoData.
 
-**Origen o base** [Nobre et al., 2011](#ref-hand) · **Implementación o contexto** [Barnes et al., 2014](#ref-flood) · [Código](../core_py/morphodem_core/hydrology.py)
+**Origen o base** [Nobre et al., 2011](#ref-hand) · **Implementación o contexto** [Barnes et al., 2014](#ref-flood) · [Código](../pymorphodem/core/hydrology.py)
 
 <a id="twi-d8"></a>
 
@@ -834,7 +834,7 @@ $$
 
 Priority-Flood abre los bordes y las celdas junto a NoData. Las zonas planas drenan al predecesor del relleno. Se usa toda la malla. F es la cota rellena y r el receptor. D8 elige el mayor descenso positivo por distancia. Los empates se resuelven en sentido horario desde el norte. El área específica a = C√(dx dy) usa el aporte C incluida la propia celda. b es la magnitud del gradiente en el MDE relleno.
 
-**Origen o base** [Beven & Kirkby, 1979](#ref-twi) · **Implementación o contexto** [Quinn et al., 1991](#ref-quinn) · [Código](../core_py/morphodem_core/hydrology.py)
+**Origen o base** [Beven & Kirkby, 1979](#ref-twi) · **Implementación o contexto** [Quinn et al., 1991](#ref-quinn) · [Código](../pymorphodem/core/hydrology.py)
 
 <a id="twi-mfd"></a>
 
@@ -850,7 +850,7 @@ $$
 
 Priority-Flood abre los bordes y las celdas junto a NoData. Las zonas planas drenan al predecesor del relleno. Se usa toda la malla. Las fracciones de Freeman usan pendientes de bajada s = máx(0, ΔF/d) elevadas a 1.1, sin pesos de contorno. El área específica a = C√(dx dy) usa el aporte C incluida la propia celda. b es la magnitud del gradiente en el MDE relleno.
 
-**Origen o base** [Beven & Kirkby, 1979](#ref-twi) · **Implementación o contexto** [Freeman, 1991](#ref-mfd) · [Código](../core_py/morphodem_core/hydrology.py)
+**Origen o base** [Beven & Kirkby, 1979](#ref-twi) · **Implementación o contexto** [Freeman, 1991](#ref-mfd) · [Código](../pymorphodem/core/hydrology.py)
 
 <a id="wetness-proxy"></a>
 
@@ -866,7 +866,7 @@ $$
 
 p y q son derivadas de la cota z hacia el este y el sur. Se usan diferencias centrales y unilaterales en los bordes. g = p² + q². MorphoDEM sustituye el área específica por el rango local más una unidad de elevación. Este índice logarítmico depende de las unidades y prescinde del enrutamiento.
 
-**Origen o base** [Beven & Kirkby, 1979](#ref-twi) · **Implementación o contexto** [Moore et al., 1991](#ref-moore) · [Código](../core_py/morphodem_core/terrain.py)
+**Origen o base** [Beven & Kirkby, 1979](#ref-twi) · **Implementación o contexto** [Moore et al., 1991](#ref-moore) · [Código](../pymorphodem/core/terrain.py)
 
 <a id="spi-d8"></a>
 
@@ -882,7 +882,7 @@ $$
 
 Priority-Flood abre los bordes y las celdas junto a NoData. Las zonas planas drenan al predecesor del relleno. Se usa toda la malla. F es la cota rellena y r el receptor. D8 elige el mayor descenso positivo por distancia. Los empates se resuelven en sentido horario desde el norte. El área específica a = C√(dx dy) usa el aporte C incluida la propia celda. b es la magnitud del gradiente en el MDE relleno. MorphoDEM aplica el logaritmo al producto con límite inferior.
 
-**Origen o base** [Moore et al., 1991](#ref-moore) · **Implementación o contexto** [O'Callaghan & Mark, 1984](#ref-d8) · [Código](../core_py/morphodem_core/hydrology.py)
+**Origen o base** [Moore et al., 1991](#ref-moore) · **Implementación o contexto** [O'Callaghan & Mark, 1984](#ref-d8) · [Código](../pymorphodem/core/hydrology.py)
 
 <a id="sti-d8"></a>
 
@@ -898,7 +898,7 @@ $$
 
 Priority-Flood abre los bordes y las celdas junto a NoData. Las zonas planas drenan al predecesor del relleno. Se usa toda la malla. F es la cota rellena y r el receptor. D8 elige el mayor descenso positivo por distancia. Los empates se resuelven en sentido horario desde el norte. El área específica a = C√(dx dy) usa el aporte C incluida la propia celda. b es la magnitud del gradiente en el MDE relleno.
 
-**Origen o base** [Moore & Burch, 1986](#ref-sti) · **Implementación o contexto** [Moore et al., 1991](#ref-moore) · [Código](../core_py/morphodem_core/hydrology.py)
+**Origen o base** [Moore & Burch, 1986](#ref-sti) · **Implementación o contexto** [Moore et al., 1991](#ref-moore) · [Código](../pymorphodem/core/hydrology.py)
 
 ## Herramientas fijas de Processing
 

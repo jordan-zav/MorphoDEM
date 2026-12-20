@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from core_py.morphodem_core.geomorphons import FORM_TABLE
+from pymorphodem.core.geomorphons import FORM_TABLE
 from pymorphodem.catalogue import CATEGORIES, TOOLS_GROUP, method_label
 from pymorphodem.references import (
     _FIXED,
@@ -94,7 +94,7 @@ def render(es=False):
                     )
                     + cite("modern")
                     + " · "
-                    + f"[{tr('Source', 'Código')}](../core_py/morphodem_core/{source}.py)",
+                    + f"[{tr('Source', 'Código')}](../pymorphodem/core/{source}.py)",
                 ]
             )
             if key == "geomorphons":
