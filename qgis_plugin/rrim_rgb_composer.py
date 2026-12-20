@@ -16,6 +16,7 @@
 import os
 
 import numpy as np
+from .compat import NumberType
 from .ui_labels import LocalizedAlgorithm, ui
 from qgis.core import (
     QgsProcessingException,
@@ -174,7 +175,7 @@ class RRIMRGBComposer(LocalizedAlgorithm):
             QgsProcessingParameterNumber(
                 self.SLOPE_MAX,
                 "Slope maximum (degrees)",
-                QgsProcessingParameterNumber.Double,
+                NumberType.Double,
                 defaultValue=90
             )
         )
@@ -183,7 +184,7 @@ class RRIMRGBComposer(LocalizedAlgorithm):
             QgsProcessingParameterNumber(
                 self.DO_MIN,
                 "Differential Openness minimum",
-                QgsProcessingParameterNumber.Double,
+                NumberType.Double,
                 defaultValue=-50
             )
         )
@@ -192,7 +193,7 @@ class RRIMRGBComposer(LocalizedAlgorithm):
             QgsProcessingParameterNumber(
                 self.DO_MAX,
                 "Differential Openness maximum",
-                QgsProcessingParameterNumber.Double,
+                NumberType.Double,
                 defaultValue=50
             )
         )

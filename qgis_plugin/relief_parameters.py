@@ -1,5 +1,6 @@
 """Processing inputs shared by individual, generic and batch relief tools."""
 
+from .compat import NumberType
 from qgis.core import QgsProcessingParameterNumber, QgsProcessingParameterString
 
 
@@ -20,8 +21,8 @@ def add_relief_parameters(algorithm):
         if value_type is str:
             algorithm.addParameter(QgsProcessingParameterString(name, label, defaultValue=default))
             continue
-        number_type = (QgsProcessingParameterNumber.Integer if value_type is int
-                       else QgsProcessingParameterNumber.Double)
+        number_type = (NumberType.Integer if value_type is int
+                       else NumberType.Double)
         bounds = {} if minimum is None else {"minValue": minimum}
         if key == "altitude_deg":
             bounds["maxValue"] = 90

@@ -1,7 +1,10 @@
 from qgis.core import QgsApplication
 from qgis.PyQt.QtCore import Qt
 from qgis.PyQt.QtGui import QIcon
-from qgis.PyQt.QtWidgets import QAction
+try:
+    from qgis.PyQt.QtGui import QAction
+except ImportError:  # Qt 5
+    from qgis.PyQt.QtWidgets import QAction
 from pathlib import Path
 from .rrim_provider import RRIMProvider
 
@@ -42,7 +45,7 @@ class MorphoDEMRRIMPlugin:
         if self.dock is None:
             from .workbench import MorphoDEMDock
             self.dock = MorphoDEMDock(self.iface)
-            self.iface.addDockWidget(Qt.RightDockWidgetArea, self.dock)
+            self.iface.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.dock)
         self.dock.show()
         self.dock.raise_()
 

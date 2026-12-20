@@ -1,4 +1,5 @@
 """Named Processing algorithms for every shared method; no numerical duplication."""
+from .compat import advanced_flag
 from .ui_labels import ui
 from .mdem_suite_compute_algorithm import MDEMSuiteComputeAlgorithm
 from .relief_parameters import RELIEF_FIELDS
@@ -27,7 +28,6 @@ class MDEMMethodAlgorithm(MDEMSuiteComputeAlgorithm):
     def initAlgorithm(self, config=None):
         super().initAlgorithm(config)
         self.removeParameter(self.METHOD)
-        from qgis.core import QgsProcessingParameterDefinition
         from pymorphodem.methods import HYDROLOGY_METHODS, WINDOW_METHODS
         from pymorphodem.recipes import RELIEF_PARAMETERS
         relevant = {self.INPUT_DEM, self.OUTPUT}
@@ -45,7 +45,7 @@ class MDEMMethodAlgorithm(MDEMSuiteComputeAlgorithm):
         for parameter in self.parameterDefinitions():
             parameter.setDescription(ui(parameter.description()))
             if parameter.name() not in relevant:
-                parameter.setFlags(parameter.flags() | QgsProcessingParameterDefinition.FlagAdvanced)
+                parameter.setFlags(parameter.flags() | advanced_flag())
 
     def shortHelpString(self):
         from .suite_imports import processing_help

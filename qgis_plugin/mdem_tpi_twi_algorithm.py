@@ -1,4 +1,5 @@
 from __future__ import annotations
+from .compat import NumberType
 from .ui_labels import LocalizedAlgorithm, ui
 
 import os
@@ -50,8 +51,8 @@ class MDEMTPITWIAlgorithm(LocalizedAlgorithm):
 
     def initAlgorithm(self, config=None):
         self.addParameter(QgsProcessingParameterRasterLayer(self.INPUT_DEM, "Input DEM"))
-        self.addParameter(QgsProcessingParameterNumber(self.WINDOW_SMALL, "Small window", QgsProcessingParameterNumber.Integer, defaultValue=11, minValue=3))
-        self.addParameter(QgsProcessingParameterNumber(self.WINDOW_LARGE, "Large window", QgsProcessingParameterNumber.Integer, defaultValue=31, minValue=5))
+        self.addParameter(QgsProcessingParameterNumber(self.WINDOW_SMALL, "Small window", NumberType.Integer, defaultValue=11, minValue=3))
+        self.addParameter(QgsProcessingParameterNumber(self.WINDOW_LARGE, "Large window", NumberType.Integer, defaultValue=31, minValue=5))
         self.addParameter(QgsProcessingParameterRasterDestination(self.OUT_TPI_SMALL, "TPI small"))
         self.addParameter(QgsProcessingParameterRasterDestination(self.OUT_TPI_LARGE, "TPI large"))
         self.addParameter(QgsProcessingParameterRasterDestination(self.OUT_WETNESS, "Wetness proxy"))

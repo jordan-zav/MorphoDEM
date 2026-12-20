@@ -1,4 +1,5 @@
 from __future__ import annotations
+from .compat import NumberType
 from .ui_labels import LocalizedAlgorithm, ui
 
 import os
@@ -49,8 +50,8 @@ class MDEMGeomorphonsAlgorithm(LocalizedAlgorithm):
 
     def initAlgorithm(self, config=None):
         self.addParameter(QgsProcessingParameterRasterLayer(self.INPUT_DEM, "Input DEM"))
-        self.addParameter(QgsProcessingParameterNumber(self.RADIUS, "Search radius (cells)", QgsProcessingParameterNumber.Integer, defaultValue=5, minValue=1))
-        self.addParameter(QgsProcessingParameterNumber(self.THRESHOLD, "Flat threshold (elevation units)", QgsProcessingParameterNumber.Double, defaultValue=0.5, minValue=0.0))
+        self.addParameter(QgsProcessingParameterNumber(self.RADIUS, "Search radius (cells)", NumberType.Integer, defaultValue=5, minValue=1))
+        self.addParameter(QgsProcessingParameterNumber(self.THRESHOLD, "Flat threshold (elevation units)", NumberType.Double, defaultValue=0.5, minValue=0.0))
         self.addParameter(QgsProcessingParameterRasterDestination(self.OUTPUT_CLASS, "Landform classes"))
         self.addParameter(QgsProcessingParameterRasterDestination(self.OUTPUT_CONF, "Classification confidence"))
 

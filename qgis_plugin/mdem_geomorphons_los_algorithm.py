@@ -1,5 +1,6 @@
 """Ten-class line-of-sight geomorphons; separate ID from the legacy model."""
 
+from .compat import NumberType
 from .ui_labels import ui
 from qgis.core import QgsProcessingParameterNumber, QgsProcessingParameterRasterDestination
 
@@ -32,15 +33,15 @@ class MDEMGeomorphonsLOSAlgorithm(MDEMGeomorphonsAlgorithm):
         from qgis.core import QgsProcessingParameterRasterLayer
         self.addParameter(QgsProcessingParameterRasterLayer(self.INPUT_DEM, "Input DEM (projected CRS)"))
         self.addParameter(QgsProcessingParameterNumber(
-            self.RADIUS, "Search radius (cells)", QgsProcessingParameterNumber.Integer,
+            self.RADIUS, "Search radius (cells)", NumberType.Integer,
             defaultValue=4, minValue=2,
         ))
         self.addParameter(QgsProcessingParameterNumber(
-            self.THRESHOLD, "Flatness threshold (degrees)", QgsProcessingParameterNumber.Double,
+            self.THRESHOLD, "Flatness threshold (degrees)", NumberType.Double,
             defaultValue=1.0, minValue=0.000001, maxValue=89.999999,
         ))
         self.addParameter(QgsProcessingParameterNumber(
-            self.SKIP, "Inner steps to skip", QgsProcessingParameterNumber.Integer,
+            self.SKIP, "Inner steps to skip", NumberType.Integer,
             defaultValue=0, minValue=0,
         ))
         self.addParameter(QgsProcessingParameterRasterDestination(self.OUTPUT_CLASS, "Landform classes (1-10)"))

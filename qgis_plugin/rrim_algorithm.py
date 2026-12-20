@@ -23,6 +23,7 @@ following Chiba, Kaneta & Suzuki (2008).
 
 import os
 import uuid
+from .compat import interpolated
 from .ui_labels import LocalizedAlgorithm, ui
 from typing import ClassVar
 
@@ -51,7 +52,7 @@ from .rrim_raster import raster_math, require_north_up, validate_output_paths, c
 
 def _build_renderer(layer, items, minimum=None, maximum=None):
     shader = QgsColorRampShader()
-    shader.setColorRampType(QgsColorRampShader.Interpolated)
+    shader.setColorRampType(interpolated())
     if minimum is not None:
         shader.setMinimumValue(minimum)
     if maximum is not None:
@@ -101,7 +102,7 @@ class _LayerNamePostProcessor(QgsProcessingLayerPostProcessorInterface):
                 (90.0, "#67000d", "90.0000"),
             ]
             layer.setRenderer(_build_renderer(layer, items, minimum=0.0, maximum=90.0))
-            layer.setBlendMode(QPainter.CompositionMode_Multiply)
+            layer.setBlendMode(QPainter.CompositionMode.CompositionMode_Multiply)
             layer.triggerRepaint()
         elif self.style_mode == "diff_norm":
             items = [

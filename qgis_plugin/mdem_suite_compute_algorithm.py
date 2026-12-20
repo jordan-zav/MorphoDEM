@@ -1,4 +1,5 @@
 from __future__ import annotations
+from .compat import NumberType
 from .ui_labels import LocalizedAlgorithm, ui
 
 import os
@@ -69,17 +70,17 @@ class MDEMSuiteComputeAlgorithm(LocalizedAlgorithm):
     def initAlgorithm(self, config=None):
         self.addParameter(QgsProcessingParameterRasterLayer(self.INPUT_DEM, "Input DEM"))
         self.addParameter(QgsProcessingParameterEnum(self.METHOD, "Method", options=_suite_methods(), defaultValue=0))
-        self.addParameter(QgsProcessingParameterNumber(self.WINDOW, "Window", QgsProcessingParameterNumber.Integer, defaultValue=9, minValue=3))
+        self.addParameter(QgsProcessingParameterNumber(self.WINDOW, "Window", NumberType.Integer, defaultValue=9, minValue=3))
         self.addParameter(QgsProcessingParameterString(self.SCALES, "Scales (comma-separated)", defaultValue="5,15,45"))
-        self.addParameter(QgsProcessingParameterNumber(self.AZIMUTH, "Azimuth", QgsProcessingParameterNumber.Double, defaultValue=45.0))
-        self.addParameter(QgsProcessingParameterNumber(self.DIRECTIONAL_WEIGHT, "Directional Weight", QgsProcessingParameterNumber.Double, defaultValue=0.6))
-        self.addParameter(QgsProcessingParameterNumber(self.ANISOTROPY_WEIGHT, "Anisotropy Weight", QgsProcessingParameterNumber.Double, defaultValue=0.3))
-        self.addParameter(QgsProcessingParameterNumber(self.ROUGHNESS_WEIGHT, "Roughness Weight", QgsProcessingParameterNumber.Double, defaultValue=0.25))
-        self.addParameter(QgsProcessingParameterNumber(self.STRUCTURAL_WEIGHT, "Structural Weight", QgsProcessingParameterNumber.Double, defaultValue=0.2))
-        self.addParameter(QgsProcessingParameterNumber(self.TILE_SIZE, "Tile size (0 = full array)", QgsProcessingParameterNumber.Integer, defaultValue=0, minValue=0))
+        self.addParameter(QgsProcessingParameterNumber(self.AZIMUTH, "Azimuth", NumberType.Double, defaultValue=45.0))
+        self.addParameter(QgsProcessingParameterNumber(self.DIRECTIONAL_WEIGHT, "Directional Weight", NumberType.Double, defaultValue=0.6))
+        self.addParameter(QgsProcessingParameterNumber(self.ANISOTROPY_WEIGHT, "Anisotropy Weight", NumberType.Double, defaultValue=0.3))
+        self.addParameter(QgsProcessingParameterNumber(self.ROUGHNESS_WEIGHT, "Roughness Weight", NumberType.Double, defaultValue=0.25))
+        self.addParameter(QgsProcessingParameterNumber(self.STRUCTURAL_WEIGHT, "Structural Weight", NumberType.Double, defaultValue=0.2))
+        self.addParameter(QgsProcessingParameterNumber(self.TILE_SIZE, "Tile size (0 = full array)", NumberType.Integer, defaultValue=0, minValue=0))
         self.addParameter(QgsProcessingParameterString(self.SCRATCH_DIR, "Temporary raster directory (optional)", defaultValue="", optional=True))
-        self.addParameter(QgsProcessingParameterNumber(self.FLATNESS, "Geomorphon flatness (degrees)", QgsProcessingParameterNumber.Double, defaultValue=1.0, minValue=0.000001, maxValue=89.999999))
-        self.addParameter(QgsProcessingParameterNumber(self.GEOMORPHON_SKIP, "Geomorphon inner steps to skip", QgsProcessingParameterNumber.Integer, defaultValue=0, minValue=0))
+        self.addParameter(QgsProcessingParameterNumber(self.FLATNESS, "Geomorphon flatness (degrees)", NumberType.Double, defaultValue=1.0, minValue=0.000001, maxValue=89.999999))
+        self.addParameter(QgsProcessingParameterNumber(self.GEOMORPHON_SKIP, "Geomorphon inner steps to skip", NumberType.Integer, defaultValue=0, minValue=0))
         add_relief_parameters(self)
         self.addParameter(QgsProcessingParameterBoolean(self.SAVE_DEBUG, "Save RRIM++ debug intermediates", defaultValue=False))
         self.addParameter(QgsProcessingParameterRasterDestination(self.OUTPUT, "Output GeoTIFF"))

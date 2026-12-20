@@ -1,4 +1,5 @@
 from __future__ import annotations
+from .compat import NumberType
 from .ui_labels import LocalizedAlgorithm, ui
 
 import os
@@ -52,12 +53,12 @@ class MDEMSuiteBenchmarkAlgorithm(LocalizedAlgorithm):
     def initAlgorithm(self, config=None):
         self.addParameter(QgsProcessingParameterRasterLayer(self.DEM, "Input DEM (optional)", optional=True))
         self.addParameter(QgsProcessingParameterFolderDestination(self.OUT_DIR, "Output folder"))
-        self.addParameter(QgsProcessingParameterNumber(self.SIZE, "Synthetic DEM size", QgsProcessingParameterNumber.Integer, defaultValue=512, minValue=32))
-        self.addParameter(QgsProcessingParameterNumber(self.REPEATS, "Repeats", QgsProcessingParameterNumber.Integer, defaultValue=3, minValue=1))
-        self.addParameter(QgsProcessingParameterNumber(self.WINDOW, "Window", QgsProcessingParameterNumber.Integer, defaultValue=9, minValue=3))
+        self.addParameter(QgsProcessingParameterNumber(self.SIZE, "Synthetic DEM size", NumberType.Integer, defaultValue=512, minValue=32))
+        self.addParameter(QgsProcessingParameterNumber(self.REPEATS, "Repeats", NumberType.Integer, defaultValue=3, minValue=1))
+        self.addParameter(QgsProcessingParameterNumber(self.WINDOW, "Window", NumberType.Integer, defaultValue=9, minValue=3))
         self.addParameter(QgsProcessingParameterString(self.SCALES, "Scales (comma-separated)", defaultValue="5,15,45"))
-        self.addParameter(QgsProcessingParameterNumber(self.AZIMUTH, "Azimuth", QgsProcessingParameterNumber.Double, defaultValue=45.0))
-        self.addParameter(QgsProcessingParameterNumber(self.TILE_SIZE, "Tile size (0 disables)", QgsProcessingParameterNumber.Integer, defaultValue=0, minValue=0))
+        self.addParameter(QgsProcessingParameterNumber(self.AZIMUTH, "Azimuth", NumberType.Double, defaultValue=45.0))
+        self.addParameter(QgsProcessingParameterNumber(self.TILE_SIZE, "Tile size (0 disables)", NumberType.Integer, defaultValue=0, minValue=0))
 
     def processAlgorithm(self, parameters, context, feedback):
         dem_layer = self.parameterAsRasterLayer(parameters, self.DEM, context)

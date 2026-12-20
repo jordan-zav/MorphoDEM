@@ -1,5 +1,6 @@
 """Dockable DEM product workflow, inspired by TerraWorkbench's panel structure."""
 from __future__ import annotations
+from .compat import can_cancel, raster_filter
 from .ui_labels import ui
 
 from datetime import datetime
@@ -18,7 +19,7 @@ from qgis.PyQt.QtWidgets import (
     QTextBrowser, QVBoxLayout, QWidget,
 )
 from qgis.core import (
-    QgsApplication, QgsMapLayerProxyModel, QgsProject, QgsRasterLayer,
+    QgsApplication, QgsProject, QgsRasterLayer,
     QgsSettings, QgsTask, QgsPalettedRasterRenderer,
 )
 from qgis.gui import QgsMapLayerComboBox
@@ -55,7 +56,7 @@ def validate_recipe(data):
 
 class ProductTask(QgsTask):
     def __init__(self, source, output_root, products, receiver, recipe=None):
-        super().__init__("MorphoDEM — DEM products", QgsTask.CanCancel)
+        super().__init__("MorphoDEM — DEM products", can_cancel())
         self.source, self.output_root, self.products = source, output_root, products
         self.recipe = normalize_recipe(recipe) if recipe is not None else create_recipe(products)
         self.receiver = weakref.ref(receiver)
@@ -110,7 +111,7 @@ class MorphoDEMDock(QDockWidget):
         source = QGroupBox(ui("1 · Input DEM"))
         form = QFormLayout(source)
         self.layer_combo = QgsMapLayerComboBox()
-        self.layer_combo.setFilters(QgsMapLayerProxyModel.RasterLayer)
+        self.layer_combo.setFilters(raster_filter())
         self.layer_combo.setAllowEmptyLayer(True)
         self.layer_combo.setLayer(iface.activeLayer() if isinstance(iface.activeLayer(), QgsRasterLayer) else None)
         form.addRow(ui("Project layer"), self.layer_combo)
@@ -309,7 +310,7 @@ class MorphoDEMDock(QDockWidget):
         if method in WINDOW_METHODS - {"local_dominance", "msrm"}:
             label += f" · window {product['parameters']['window']} px"
         item = QListWidgetItem(label)
-        item.setData(Qt.UserRole, product)
+        item.setData(Qt.ItemDataRole.UserRole, product)
         item.setToolTip(json.dumps(product["parameters"], indent=2))
         self.product_list.addItem(item)
 
@@ -323,7 +324,7 @@ class MorphoDEMDock(QDockWidget):
         self.product_list.takeItem(self.product_list.currentRow())
 
     def products(self):
-        return [self.product_list.item(i).data(Qt.UserRole) for i in range(self.product_list.count())]
+        return [self.product_list.item(i).data(Qt.ItemDataRole.UserRole) for i in range(self.product_list.count())]
 
     def save_recipe(self):
         try:

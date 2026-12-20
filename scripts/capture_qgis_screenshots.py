@@ -33,6 +33,7 @@ def capture(app, args, dem):
 
     Processing.initialize()
     from processing.gui.AlgorithmDialog import AlgorithmDialog
+    from qgis_plugin.compat import interpolated
     from qgis_plugin import classFactory
     from qgis_plugin.workbench import MorphoDEMDock
     from pymorphodem.catalogue import CATEGORY_OF
@@ -71,10 +72,10 @@ def capture(app, args, dem):
     plugin = classFactory(iface)
     plugin.initProcessing()
     dock = MorphoDEMDock(iface)
-    window.addDockWidget(Qt.LeftDockWidgetArea, dock)
+    window.addDockWidget(Qt.DockWidgetArea.LeftDockWidgetArea, dock)
     window.resize(1780, 990)
     window.show()
-    window.resizeDocks([dock], [630], Qt.Horizontal)
+    window.resizeDocks([dock], [630], Qt.Orientation.Horizontal)
     save(dock, "workbench_empty")
     source = iface.addRasterLayer(dem, "Newark · USGS 3DEP")
     project.setCrs(source.crs())
@@ -111,7 +112,7 @@ def capture(app, args, dem):
         ),
     ):
         ramp = QgsColorRampShader()
-        ramp.setColorRampType(QgsColorRampShader.Interpolated)
+        ramp.setColorRampType(interpolated())
         ramp.setColorRampItemList(
             [QgsColorRampShader.ColorRampItem(v, QColor(c)) for v, c in stops]
         )
@@ -167,7 +168,7 @@ def capture(app, args, dem):
                 group.setTitle("Parámetros avanzados")
     dialog.show()
     for split in dialog.findChildren(QSplitter):
-        if split.orientation() == Qt.Horizontal:
+        if split.orientation() == Qt.Orientation.Horizontal:
             split.setSizes([620, 880])
     QTest.qWait(250)
     help_pane = next(b for b in dialog.findChildren(QTextBrowser) if b.isVisible())
@@ -213,7 +214,7 @@ def main():
     os.chdir(work)
     from osgeo import gdal
     from qgis.core import QgsApplication, QgsSettings, Qgis
-    from qgis.PyQt.QtCore import QLocale, QTranslator
+    from qgis.PyQt.QtCore import QLocale, QTranslator, QT_VERSION_STR
     from qgis.PyQt.QtGui import QFont
 
     app = QgsApplication([], True, str(profile))
@@ -229,7 +230,7 @@ def main():
     if args.locale == "es_ES":
         if not translator.load("qgis_es", app.i18nPath()):
             raise RuntimeError("Missing QGIS Spanish translation")
-        translations = Path(app.prefixPath()).parent / "Qt5/translations"
+        translations = Path(app.prefixPath()).parent / f"Qt{QT_VERSION_STR[0]}/translations"
         if not qt.load("qtbase_es", str(translations)):
             raise RuntimeError("Missing Qt Spanish translation")
         app.installTranslator(qt)
