@@ -61,7 +61,7 @@
 
 - **Repositorio de plugins de QGIS:** una vez aprobado, busca **MorphoDEM Workbench** en *Complementos → Administrar e instalar complementos* ([plugins.qgis.org/plugins/morphodem](https://plugins.qgis.org/plugins/morphodem/)).
 - **ZIP desde GitHub Release:** descarga la última versión en [Releases](https://github.com/jordan-zav/MorphoDEM/releases/latest) e instálala con *Instalar a partir de ZIP*.
-- **API Python y CLI headless:** conserva el nombre interno de paquete `pymorphodem` por compatibilidad (`pip install -e .` y comando `pymorphodem`). Consulta [docs/AUTOMATIZACION.md](docs/AUTOMATIZACION.md).
+- **API Python y CLI headless:** el paquete se importa como `pymorphodem` (`pip install -e .`) y el comando de consola es `morphodem`. Consulta [docs/AUTOMATIZACION.md](docs/AUTOMATIZACION.md).
 
 ## Validación y licencia
 

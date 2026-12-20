@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:pymorphodem:recipe:1.0",
+  "$id": "urn:morphodem:recipe:1.0",
   "title": "MorphoDEM portable recipe 1.0",
   "type": "object",
   "required": ["format", "schema_version", "products"],

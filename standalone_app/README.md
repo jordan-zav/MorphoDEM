@@ -9,7 +9,7 @@ implementations. Launch it with morphodem-gui or run_standalone_gui.bat from a
 configured environment. The separate morphodem-standalone command provides
 compute-batch and benchmark-batch.
 
-The primary pymorphodem CLI and Python API support portable recipe automation.
+The primary morphodem CLI and Python API support portable recipe automation.
 No new standalone installer has been produced. Method, memory and validation
 limits are the same as in the shared core. See the development guide for Python
 package setup; installing the QGIS ZIP does not install standalone command entry

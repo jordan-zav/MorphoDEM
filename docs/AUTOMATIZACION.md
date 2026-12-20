@@ -12,7 +12,7 @@ no mantienen motores numéricos ni validadores de parámetros separados.
 | --- | --- |
 | QGIS sin programar | Guardar/cargar una receta del panel o usar lotes y Model Designer |
 | Consola o script de QGIS | processing.run con morphodem_rrim_suite:run_recipe |
-| Terminal y tareas programadas | pymorphodem run-recipe |
+| Terminal y tareas programadas | morphodem run-recipe |
 | Programa Python o notebook | API pública execute_recipe |
 
 Son interfaces locales. No hay que iniciar un servicio web ni exponer puertos.
@@ -79,13 +79,13 @@ DEM, recetas y carpetas de salida. Usa una carpeta distinta por ejecución.
 
 Con la CLI de MorphoDEM disponible en el entorno:
 
-    pymorphodem validate-recipe --recipe terreno.json
-    pymorphodem run-recipe --recipe terreno.json --dem dem.tif --out-dir corrida_001
+    morphodem validate-recipe --recipe terreno.json
+    morphodem run-recipe --recipe terreno.json --dem dem.tif --out-dir corrida_001
 
 Para generar una receta por objetivo o convertir una antigua al formato común:
 
-    pymorphodem recommend --objective landforms --pixel-size-m 2 --out formas.json
-    pymorphodem validate-recipe --recipe antigua.json --out portable.json
+    morphodem recommend --objective landforms --pixel-size-m 2 --out formas.json
+    morphodem validate-recipe --recipe antigua.json --out portable.json
 
 validate-recipe comprueba el documento completo sin abrir el DEM ni calcular
 productos. La resolución real se comprueba cuando se ejecuta run-recipe.

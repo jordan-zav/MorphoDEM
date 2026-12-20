@@ -70,12 +70,12 @@ Once approved, search for **MorphoDEM Workbench** in *Plugins → Manage and Ins
 3. Open **Raster → MorphoDEM → Terrain Workbench** or the **Processing Toolbox**.
 
 ### Option 3 — Headless Python API & CLI
-The Python package retains the internal name `pymorphodem` for compatibility:
+The Python package is imported as `pymorphodem`; the command-line tool is `morphodem`:
 
 ```bash
 pip install -e .
-pymorphodem compute --dem dem.tif --out slrm.tif --method slrm --window 31 --tile-size 512
-pymorphodem validate-recipe recipe.json
+morphodem compute --dem dem.tif --out slrm.tif --method slrm --window 31 --tile-size 512
+morphodem validate-recipe recipe.json
 ```
 
 See [docs/AUTOMATION.md](docs/AUTOMATION.md) for portable JSON recipes, manifests, and API usage.

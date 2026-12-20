@@ -11,7 +11,7 @@ Python API. They use the shared validator/executor in pymorphodem.recipes.
 | --- | --- |
 | QGIS, without scripting | Workbench recipes, Processing batch jobs or Model Designer |
 | QGIS Python console/scripts | processing.run with morphodem_rrim_suite:run_recipe |
-| Terminal or scheduled job | pymorphodem run-recipe |
+| Terminal or scheduled job | morphodem run-recipe |
 | Python program/notebook | Public execute_recipe API |
 
 These are local interfaces. Enable the plugin before importing its bundled core
@@ -69,13 +69,13 @@ product layers into the project.
 
 With the MorphoDEM CLI installed in the active environment:
 
-    pymorphodem validate-recipe --recipe terrain.json
-    pymorphodem run-recipe --recipe terrain.json --dem dem.tif --out-dir run_001
+    morphodem validate-recipe --recipe terrain.json
+    morphodem run-recipe --recipe terrain.json --dem dem.tif --out-dir run_001
 
 Generate an objective-based recipe or convert an old document:
 
-    pymorphodem recommend --objective landforms --pixel-size-m 2 --out forms.json
-    pymorphodem validate-recipe --recipe legacy.json --out portable.json
+    morphodem recommend --objective landforms --pixel-size-m 2 --out forms.json
+    morphodem validate-recipe --recipe legacy.json --out portable.json
 
 validate-recipe checks the whole document without opening a DEM or computing
 products. Execution checks the real DEM resolution. A normal CLI run exits with

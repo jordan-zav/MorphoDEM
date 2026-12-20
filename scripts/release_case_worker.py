@@ -29,7 +29,7 @@ def run(args, app):
     if args.install:
         with zipfile.ZipFile(args.bundle) as archive:archive.extractall(plugins)
     else:
-        assert (plugins/"morphodem_rrim_suite/metadata.txt").is_file()
+        assert (plugins/"morphodem/metadata.txt").is_file()
     sys.path.insert(0,str(plugins))
     sys.path.append(str(Path(QgsApplication.prefixPath())/"python/plugins"))
     from processing.core.Processing import Processing
@@ -59,9 +59,9 @@ def run(args, app):
     iface=Interface();utils.iface=iface
     utils.plugin_paths=[str(plugins)]
     utils.updateAvailablePlugins()
-    assert utils.loadPlugin("morphodem_rrim_suite")
-    assert utils.startPlugin("morphodem_rrim_suite")
-    plugin=utils.plugins["morphodem_rrim_suite"]
+    assert utils.loadPlugin("morphodem")
+    assert utils.startPlugin("morphodem")
+    plugin=utils.plugins["morphodem"]
     provider_id=plugin.provider.id();assert len(plugin.provider.algorithms())==43
     from pymorphodem.methods import METHODS
     from pymorphodem.api import compute_rrim
@@ -149,7 +149,7 @@ def run(args, app):
     for entry in manifest["outputs"]:
         first=Path(entry["output"]);second=output/"recipe_replay"/first.name
         np.testing.assert_equal(read_dem(first)[0],read_dem(second)[0])
-    assert utils.unloadPlugin("morphodem_rrim_suite")
+    assert utils.unloadPlugin("morphodem")
     assert QgsApplication.processingRegistry().providerById(provider_id) is None
     iface.canvas.stopRendering();iface.canvas.setLayers([])
     QgsProject.instance().clear();iface.window.close()

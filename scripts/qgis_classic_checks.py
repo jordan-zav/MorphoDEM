@@ -10,8 +10,8 @@ def run(root, provider_id, source):
     from osgeo import gdal, osr
     from qgis.core import QgsRasterLayer, QgsProcessingContext, QgsProcessingFeedback
     import processing
-    from morphodem_rrim_suite.rrim_rgb_composer import export_rrim_geotiff, _compose_rgb
-    from morphodem_rrim_suite.rrim_openness import compute_openness_raster, _calculate_openness
+    from morphodem.rrim_rgb_composer import export_rrim_geotiff, _compose_rgb
+    from morphodem.rrim_openness import compute_openness_raster, _calculate_openness
 
     folder = Path(root) / "classic_regressions"
     folder.mkdir()

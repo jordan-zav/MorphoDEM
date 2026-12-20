@@ -31,7 +31,7 @@ abiertos, buffers y el tamaño elegido de ventana también consumen memoria.
 
 Ejemplo de CLI:
 
-pymorphodem compute --dem dem.tif --out outputs/rrim.tif --method rrim_plus --window 15 --tile-size 512 --scratch-dir D:/MorphoDEM_Scratch
+morphodem compute --dem dem.tif --out outputs/rrim.tif --method rrim_plus --window 15 --tile-size 512 --scratch-dir D:/MorphoDEM_Scratch
 
 Los controles equivalentes están en la GUI y QGIS Suite Compute/Compute Batch.
 Un tile_size de cero sigue ejecutando el cálculo completo en memoria.

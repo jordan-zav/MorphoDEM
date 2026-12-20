@@ -28,7 +28,7 @@ platform. For a source checkout using the Rasterio backend:
     python -m cli.morphodem_cli --help
 
 Run from the repository root. The CLI module supports the same arguments as the
-installed pymorphodem command. Tests that require the compiled extension are
+installed morphodem command. Tests that require the compiled extension are
 skipped when it is absent. A passing Python fallback suite is not a Rust build.
 
 ## Build/install the optional Python package

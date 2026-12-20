@@ -4,7 +4,7 @@
 
 English | [Español](README.es.md)
 
-MorphoDEM 1.0.0, formerly MorphoDEM, is a local release candidate. QGIS is the primary desktop interface. The ZIP
+MorphoDEM 1.0.0 is a local release candidate. QGIS is the primary desktop interface. The ZIP
 includes the Python core and uses QGIS's NumPy/GDAL stack; Rasterio and Rust
 are optional. No dependency installer modifies the host interpreter.
 
@@ -43,7 +43,7 @@ scales before using the recipe with a different DEM resolution.
 The catalogue includes Gaussian SLRM, Hesse LRM with local interpolation at zero
 crossings, signed three-scale MSTP, HAND and D8 Strahler stream order.
 
-The provider ID remains morphodem_rrim_suite. Its 64 tools comprise:
+The provider ID is morphodem_rrim_suite. Its 64 tools comprise:
 
 - 53 named methods with terrain_ followed by the method identifier;
 - suite compute and folder compute;

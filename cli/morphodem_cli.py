@@ -34,7 +34,7 @@ def add_relief_options(parser):
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="pymorphodem", description="MorphoDEM CLI")
+    parser = argparse.ArgumentParser(prog="morphodem", description="MorphoDEM CLI")
     sub = parser.add_subparsers(dest="command", required=True)
 
     compute = sub.add_parser("compute", help="Compute RRIM products from one DEM")

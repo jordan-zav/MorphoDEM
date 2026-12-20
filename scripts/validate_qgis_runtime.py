@@ -38,7 +38,7 @@ def exercise(app):
     with zipfile.ZipFile(bundle) as archive:
         archive.extractall(root / "plugins")
     metadata = configparser.ConfigParser()
-    metadata.read(root / "plugins/morphodem_rrim_suite/metadata.txt", encoding="utf-8")
+    metadata.read(root / "plugins/morphodem/metadata.txt", encoding="utf-8")
     assert metadata["general"]["name"] == "MorphoDEM"
     assert metadata["general"]["version"] == "1.0.0"
     sys.path.insert(0, str(root / "plugins"))
@@ -47,7 +47,7 @@ def exercise(app):
     from processing.core.Processing import Processing
     import processing
     Processing.initialize()
-    from morphodem_rrim_suite import classFactory
+    from morphodem import classFactory
     plugin = classFactory(None)
     plugin.initProcessing()
     provider = plugin.provider
@@ -64,14 +64,14 @@ def exercise(app):
     assert {a for a in algorithm_ids if a.startswith(provider_id + ":terrain_")} == {
         provider_id + ":terrain_" + method for method in METHODS
     }
-    icon_path = str(root / "plugins" / "morphodem_rrim_suite" / "icon.png")
+    icon_path = str(root / "plugins" / "morphodem" / "icon.png")
     bundle_icon = QIcon(icon_path)
     assert not bundle_icon.isNull() and not bundle_icon.pixmap(32, 32).isNull()
     icon_pixels = QPixmap(icon_path)
     assert (icon_pixels.width(), icon_pixels.height()) == (256, 256)
     from core_py.morphodem_core.io import read_dem
     from pymorphodem.validation import inspect_dem
-    from morphodem_rrim_suite.workbench import validate_recipe, ProductTask
+    from morphodem.workbench import validate_recipe, ProductTask
     y, x = np.mgrid[:25, :27]
     dem = (100 + .1 * x * x + 4 * np.cos(y / 4) + .3 * y).astype(np.float32)
     dem[3, 3] = np.nan

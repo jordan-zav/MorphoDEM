@@ -25,11 +25,11 @@ root=Path(os.environ["DEVRESOURCES_SESSION"])/"port_benchmark";root.mkdir()
 bundle=build_plugin(Path(__file__).resolve().parents[1],root)
 with zipfile.ZipFile(bundle) as archive: archive.extractall(root/"plugins")
 sys.path.insert(0,str(root/"plugins"))
-from morphodem_rrim_suite.suite_imports import ensure_suite_importable
+from morphodem.suite_imports import ensure_suite_importable
 ensure_suite_importable()
 from pymorphodem.api import compute_rrim
-from morphodem_rrim_suite.rrim_openness import compute_openness_raster
-from morphodem_rrim_suite.rrim_raster import raster_math
+from morphodem.rrim_openness import compute_openness_raster
+from morphodem.rrim_raster import raster_math
 
 source=root/f"synthetic_{width}x{height}.tif"
 y=np.arange(height,dtype=np.float32)[:,None]

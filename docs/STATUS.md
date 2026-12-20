@@ -1,6 +1,6 @@
 # Status and known issues
 
-MorphoDEM, formerly MorphoDEM, is a local QGIS 1.0.0 candidate with an [updated icon](images/morphodem_logo.png).
+MorphoDEM is a local QGIS 1.0.0 candidate with an [updated icon](images/morphodem_logo.png).
 Core package version is 0.1.0. [Español](AUDITORIA_Y_ESTADO.md).
 
 ## 1.0 candidate assessment

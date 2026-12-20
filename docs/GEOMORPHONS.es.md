@@ -26,7 +26,7 @@ puede dejar un único punto por dirección y producir empates angulares.
 
 CLI:
 
-    pymorphodem compute --dem dem.tif --out formas.tif --method geomorphons --window 15 --flatness-deg 1 --geomorphon-skip 0
+    morphodem compute --dem dem.tif --out formas.tif --method geomorphons --window 15 --flatness-deg 1 --geomorphon-skip 0
 
 Patrones: cambie el método por geomorphon_ternary. El objetivo de recetas
 landforms genera formas, patrón ternario y pendiente física.

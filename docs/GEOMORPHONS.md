@@ -27,7 +27,7 @@ tie cases. Choose a scale appropriate to the DEM and landforms.
 
 CLI example:
 
-    pymorphodem compute --dem dem.tif --out forms.tif --method geomorphons --window 15 --flatness-deg 1 --geomorphon-skip 0
+    morphodem compute --dem dem.tif --out forms.tif --method geomorphons --window 15 --flatness-deg 1 --geomorphon-skip 0
 
 Use geomorphon_ternary for the pattern output. The landforms recommendation
 includes forms, the ternary pattern and physical slope for comparison.

@@ -27,4 +27,4 @@ jobs:
           cd "$RUNNER_TEMP"
           python -c "from pymorphodem import morphodem_core_rs"
           python -m pytest "$GITHUB_WORKSPACE/tests" --import-mode=importlib -q
-          pymorphodem --help
+          morphodem --help

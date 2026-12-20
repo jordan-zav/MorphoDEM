@@ -4,7 +4,7 @@
 
 [English](README.md) | Español
 
-MorphoDEM, anteriormente MorphoDEM, versión 1.0.0, es un candidato local. QGIS es la interfaz principal de escritorio.
+MorphoDEM, versión 1.0.0, es un candidato local. QGIS es la interfaz principal de escritorio.
 El ZIP incluye el núcleo Python y utiliza NumPy/GDAL de QGIS; Rasterio y Rust
 son opcionales. No instala dependencias ni modifica el intérprete anfitrión.
 
@@ -51,7 +51,7 @@ genérico y por lotes, ASVF y VAT usan RELIEF_AZIMUTH y MSRM usa MSRM_SCALES.
 El cat?logo incluye SLRM gaussiano, LRM de Hesse con interpolaci?n local en
 cruces por cero, MSTP de tres escalas con signo, HAND y orden de Strahler D8.
 
-El proveedor conserva el ID morphodem_rrim_suite. Sus 64 herramientas incluyen:
+El ID del proveedor es morphodem_rrim_suite. Sus 64 herramientas incluyen:
 
 - 53 métodos individuales con terrain_ seguido del identificador del método;
 - cómputo de suite y carpetas;

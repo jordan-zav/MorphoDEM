@@ -2,7 +2,7 @@
 
 ## Candidato local 1.0.0, 19/12/2026
 
-El ZIP local de MorphoDEM 1.0.0, anteriormente MorphoDEM, presenta 53 métodos y
+El ZIP local de MorphoDEM 1.0.0 presenta 53 métodos y
 64 herramientas de Processing con el [icono actualizado](images/morphodem_logo.png).
 Conserva el orden de los 48 métodos previos y agrega al final SLRM, LRM de
 Hesse, MSTP, HAND y orden de Strahler, implementados en NumPy. Las curvaturas
