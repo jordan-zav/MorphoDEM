@@ -14,11 +14,13 @@ Complementos → Administrar e instalar complementos → Instalar a partir de ZI
 
     python scripts/build_qgis_plugin.py --out-dir dist/qgis
 
-Ráster → MorphoDEM → MorphoDEM abre el panel. En Project layer se selecciona un DEM de una banda con CRS proyectado y unidades horizontales y verticales coincidentes. Add product conserva los parámetros. Para cambiarlos se retira y se vuelve a añadir el producto. Cada cálculo parte del DEM original.
+Ráster → MorphoDEM → MorphoDEM abre el panel. En Capa del proyecto se selecciona un DEM de una banda con CRS proyectado y unidades horizontales y verticales coincidentes. Añadir producto conserva los parámetros. Para cambiarlos se retira y se vuelve a añadir el producto. Cada cálculo parte del DEM original.
 
-Run and add layers crea una carpeta por ejecución y carga las capas terminadas. Run log registra rutas y errores. Save recipe exporta JSON portátil. Load recipe conserva los supuestos de resolución, que se verifican en ambos ejes del píxel.
+Ejecutar y añadir capas crea una carpeta por ejecución y carga las capas terminadas. Registro registra rutas y errores. Guardar receta exporta JSON portátil. Cargar receta conserva los supuestos de resolución, que se verifican en ambos ejes del píxel.
 
-[Panel vacío](../docs/images/qgis_workbench_empty.png) · [Ejecución terminada](../docs/images/qgis_workbench_results.png) · [Caja de herramientas de Processing](../docs/images/qgis_processing_toolbox.png) · [Parámetros de geomorphons](../docs/images/qgis_geomorphons_dialog.png)
+[Panel vacío](../docs/images/qgis_workbench_empty_es.png) · [Ejecución terminada](../docs/images/qgis_workbench_results_es.png) · [Caja de herramientas de Processing](../docs/images/qgis_processing_toolbox_es.png) · [Parámetros de geomorfones](../docs/images/qgis_geomorphons_dialog_es.png)
+
+Terraplenes del octógono de Newark, Ohio. El modelo simple de relieve local (SLRM, ventana de 31 píxeles) se superpone al sombreado multidireccional. MDE LiDAR de [USGS 3DEP](https://www.usgs.gov/3d-elevation-program), de dominio público, reproyectado de WGS 84 (EPSG:4326) a WGS 84 / UTM 17N (EPSG:32617) con celdas de 1 m.
 
 ## Visualización del relieve
 
@@ -40,7 +42,7 @@ El ID del proveedor es morphodem_rrim_suite. Sus 64 herramientas incluyen:
 - benchmarks individuales y de carpetas;
 - bloques de curvatura, TPI/humedad y dos modelos geomorphon;
 - generación y composición RGB de RRIM clásico;
-- run_recipe, mostrado como Run portable recipe en el grupo **Batch, recipes and benchmarks**.
+- run_recipe, mostrado como Run portable recipe en el grupo **Lotes, recetas y pruebas de rendimiento**.
 
 Se mantienen los diez IDs originales y las 43 posiciones previas del catálogo
 para los modelos existentes. La automatización admite lotes y Model Designer. Cada
@@ -54,7 +56,7 @@ no permiten sustituir las rutas de entrada/salida ni ejecutar código Python.
 
 ## Métodos, memoria y límites conocidos
 
-**Slope and aspect** reúne pendiente, orientación y sus componentes. **Curvature** incluye cinco curvaturas. **Topographic position and roughness** reúne las estadísticas locales. **Relief visualization** incluye la diferencia de aperturas. **Landforms** reúne los modelos de geomorfones. Hydrology incluye SPI y STI D8 sobre el DEM rellenado. STI exige
+**Pendiente y orientación** reúne pendiente, orientación y sus componentes. **Curvatura** incluye cinco curvaturas. **Posición topográfica y rugosidad** reúne las estadísticas locales. **Visualización del relieve** incluye la diferencia de aperturas. **Formas del terreno** reúne los modelos de geomorfones. Hidrología incluye SPI y STI D8 sobre el DEM rellenado. STI exige
 metros. Los gradientes de RRIM usan el espaciado rectangular del DEM.
 
 Las siete variantes RRIM del núcleo son experimentales y distintas del generador y

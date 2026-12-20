@@ -12,28 +12,28 @@ Se utiliza un DEM local de una banda, preferiblemente un GeoTIFF con máscara No
 
 ## Panel de terreno
 
-**Ráster → MorphoDEM → MorphoDEM** abre el panel. **Project layer** muestra los rásteres del proyecto. El panel se abre en **Relief visualization → Hillshade**. Al situar el puntero sobre el resumen aparecen la fórmula y las referencias completas.
+**Ráster → MorphoDEM → MorphoDEM** abre el panel. **Capa del proyecto** muestra los rásteres del proyecto. El panel se abre en **Visualización del relieve → Sombreado**. Al situar el puntero sobre el resumen aparecen la fórmula y las referencias completas.
 
-![Panel antes de seleccionar el DEM](images/qgis_workbench_empty.png)
+![Panel antes de seleccionar el DEM](images/qgis_workbench_empty_es.png)
 
-1. En **Input DEM** se selecciona la capa. Debajo aparecen las dimensiones, el CRS y el tamaño de píxel.
-2. En **Products** se añaden por separado **Slope and aspect → Slope** y **Landforms → Geomorphons** con **Add product**. Cada entrada conserva sus parámetros y utiliza el DEM original. Para cambiar los valores se retira y se vuelve a añadir la entrada. Con la lista vacía se ejecuta la selección actual.
-3. **Save recipe** guarda JSON portátil. **Load recipe** también admite formatos anteriores. Una resolución especificada se comprueba en ambos ejes. La distancia física de una ventana en píxeles varía con la resolución.
-4. Una vez seleccionada la carpeta de salida, **Run and add layers** inicia una tarea en segundo plano. **Run log** muestra rutas y errores. La cancelación se aplica en puntos seguros y conserva los productos terminados.
+1. En **MDE de entrada** se selecciona la capa. Debajo aparecen las dimensiones, el CRS y el tamaño de píxel.
+2. En **Productos** se añaden por separado **Sombreado multidireccional** y **Modelo simple de relieve local (SLRM)** (ventana de 31) en **Visualización del relieve** con **Añadir producto**. Cada entrada conserva sus parámetros y utiliza el DEM original. Para cambiar los valores se retira y se vuelve a añadir la entrada. Con la lista vacía se ejecuta la selección actual.
+3. **Guardar receta** guarda JSON portátil. **Cargar receta** también admite formatos anteriores. Una resolución especificada se comprueba en ambos ejes. La distancia física de una ventana en píxeles varía con la resolución.
+4. Una vez seleccionada la carpeta de salida, **Ejecutar y añadir capas** inicia una tarea en segundo plano. **Registro** muestra rutas y errores. La cancelación se aplica en puntos seguros y conserva los productos terminados.
 
-![Pendiente y geomorphons terminados sobre un DEM sintético](images/qgis_workbench_results.png)
+![Relieve local del octógono de Newark sobre sombreado multidireccional](images/qgis_workbench_results_es.png)
 
-La grilla sintética de 79 × 65 celdas tiene píxeles de 3 × 2 m en WGS 84 / UTM zona 18S. El mapa muestra la capa categorizada de geomorphons. El registro confirma dos productos y la barra indica 100 %.
+Terraplenes del octógono de Newark, Ohio. El modelo simple de relieve local (SLRM, ventana de 31 píxeles) se superpone al sombreado multidireccional. MDE LiDAR de [USGS 3DEP](https://www.usgs.gov/3d-elevation-program), de dominio público, reproyectado de WGS 84 (EPSG:4326) a WGS 84 / UTM 17N (EPSG:32617) con celdas de 1 m.
 
 ## Processing
 
-**Procesos → Caja de herramientas → MorphoDEM → Landforms → Geomorphons** abre el diálogo individual. Processing reúne 53 métodos individuales y 11 herramientas fijas.
+**Procesos → Caja de herramientas → MorphoDEM → Formas del terreno → Geomorfones** abre el diálogo individual. Processing reúne 53 métodos individuales y 11 herramientas fijas.
 
-![Grupo Landforms desplegado](images/qgis_processing_toolbox.png)
+![Grupos Formas del terreno y Pendiente y orientación desplegados](images/qgis_processing_toolbox_es.png)
 
-![Parámetros y salida de geomorphons](images/qgis_geomorphons_dialog.png)
+![Parámetros y salida de geomorfones](images/qgis_geomorphons_dialog_es.png)
 
-El ejemplo utiliza una ventana de 9 píxeles, un umbral de planitud de 1° y cero pasos interiores omitidos. Tile size igual a 0 procesa la grilla completa. La [guía de geomorphons](GEOMORPHONS.es.md) explica la distancia física y el tratamiento de NoData. La herramienta **Geomorphons, line of sight (10 forms)** genera también el patrón ternario.
+El ejemplo utiliza una ventana de 9 píxeles, un umbral de planitud de 1° y cero pasos interiores omitidos. Un tamaño de bloque de 0 procesa la grilla completa. La [guía de geomorphons](GEOMORPHONS.es.md) explica la distancia física y el tratamiento de NoData. La herramienta **Geomorfones por línea de visión (10 formas)** genera también el patrón ternario.
 
 ## Carpeta de salida
 

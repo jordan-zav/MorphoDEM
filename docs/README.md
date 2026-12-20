@@ -9,6 +9,8 @@ interface; the shared Python core and CLI support automation. Plugin 1.0.1 ships
 
 [Empty workbench](images/qgis_workbench_empty.png) · [Completed run](images/qgis_workbench_results.png) · [Processing toolbox](images/qgis_processing_toolbox.png) · [Geomorphons parameters](images/qgis_geomorphons_dialog.png)
 
+Octagon earthworks in Newark, Ohio. The simple local relief model (SLRM, 31-pixel window) overlays multidirectional hillshade. The public-domain [USGS 3DEP](https://www.usgs.gov/3d-elevation-program) lidar DEM was reprojected from WGS 84 (EPSG:4326) to WGS 84 / UTM zone 17N (EPSG:32617) at 1 m spacing.
+
 ## User documentation
 
 | Document | Purpose |

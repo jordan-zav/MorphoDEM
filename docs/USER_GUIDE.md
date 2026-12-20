@@ -17,19 +17,19 @@ The input is a local single-band DEM, preferably a GeoTIFF with a NoData mask. P
 ![Empty panel before selection of a DEM](images/qgis_workbench_empty.png)
 
 1. The DEM is selected under **Input DEM**. The dimensions, CRS and pixel spacing appear below it.
-2. In **Products**, **Slope and aspect → Slope** and **Landforms → Geomorphons** are added separately with **Add product**. Each entry preserves its parameters and uses the original DEM. Removing and adding an entry updates its settings. An empty list runs the current selection.
+2. In **Products**, **Multidirectional hillshade** and **Simple local relief model (SLRM)** (window 31) under **Relief visualization** are added separately with **Add product**. Each entry preserves its parameters and uses the original DEM. Removing and adding an entry updates its settings. An empty list runs the current selection.
 3. **Save recipe** writes portable JSON. **Load recipe** also accepts earlier formats. A resolution assumption applies to both axes. Pixel windows represent different physical distances at different resolutions.
 4. With an output folder selected, **Run and add layers** starts a background task. **Run log** shows completed paths and errors. Cancellation takes effect at safe checkpoints and preserves finished products.
 
-![Slope and geomorphons completed on a synthetic DEM](images/qgis_workbench_results.png)
+![Local relief of the Newark Octagon over multidirectional hillshade](images/qgis_workbench_results.png)
 
-The 79 × 65 synthetic grid has 3 × 2 m cells in WGS 84 / UTM zone 18S. The map shows the categorized geomorphons layer. The log confirms two products and 100% progress.
+Octagon earthworks in Newark, Ohio. The simple local relief model (SLRM, 31-pixel window) overlays multidirectional hillshade. The public-domain [USGS 3DEP](https://www.usgs.gov/3d-elevation-program) lidar DEM was reprojected from WGS 84 (EPSG:4326) to WGS 84 / UTM zone 17N (EPSG:32617) at 1 m spacing.
 
 ## Processing
 
 **Processing → Toolbox → MorphoDEM → Landforms → Geomorphons** opens the single-product dialog. Processing lists 53 individual methods and 11 fixed tools.
 
-![Expanded Landforms group](images/qgis_processing_toolbox.png)
+![Landforms and Slope and aspect groups expanded](images/qgis_processing_toolbox.png)
 
 ![Geomorphons input and output settings](images/qgis_geomorphons_dialog.png)
 
