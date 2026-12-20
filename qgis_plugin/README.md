@@ -4,39 +4,19 @@
 
 English | [Español](README.es.md)
 
-MorphoDEM 1.0.0 is a local release candidate. QGIS is the primary desktop interface. The ZIP
-includes the Python core and uses QGIS's NumPy/GDAL stack; Rasterio and Rust
-are optional. No dependency installer modifies the host interpreter.
+The MorphoDEM Workbench plugin uses the NumPy and GDAL libraries supplied by QGIS. The ZIP includes the Python core. QGIS 3.44.12 on Windows is the tested host within the declared 3.28–3.99 range.
 
-## Install and open
+## Installation and workbench
 
-Install the plugin ZIP through Plugins → Manage and Install Plugins → Install
-from ZIP. Enable MorphoDEM, then open Raster → MorphoDEM → MorphoDEM. Restart QGIS when replacing an already loaded MorphoDEM version.
-
-From a source checkout, build a ZIP with:
+Plugins → Manage and Install Plugins → Install from ZIP accepts the plugin archive. A source checkout produces the archive with the following command.
 
     python scripts/build_qgis_plugin.py --out-dir dist/qgis
 
-Install the generated archive, not an archive of the whole repository.
-The declared version range is QGIS 3.28–3.99. Testing used QGIS 3.44.12 on
-Windows with Python 3.12. The candidate awaits manual review and publication.
+Raster → MorphoDEM → MorphoDEM opens the panel. Project layer selects a single-band DEM with a projected CRS and matching horizontal and elevation units. Add product stores a snapshot of the parameters. Removing and adding a product replaces its settings. Each product uses the original DEM.
 
-## Workbench
+Run and add layers creates a separate run folder and loads completed layers. Run log records paths and errors. Save recipe exports portable JSON. Load recipe preserves resolution assumptions, which are checked against both pixel dimensions.
 
-Select a local single-band DEM with a projected CRS and matching horizontal
-and elevation units. Choose a method, edit its parameters and click Add product.
-Products preserve their parameter values when added; remove and add one again
-to replace it. Each product uses the original DEM, not the preceding result.
-
-Choose an output directory and click Run and add layers. A background task
-creates a new run folder and loads completed products into the project.
-Geomorphon classes receive a categorized legend. Run log lists results and
-errors; Guide explains the workflow. Cancellation uses safe computation checkpoints.
-
-Save recipe writes portable morphodem-recipe 1.0 JSON for the panel, API,
-Processing or CLI. Load recipe also reads the two legacy formats. Imported
-resolution assumptions and interpretation context are retained. Review pixel
-scales before using the recipe with a different DEM resolution.
+[Empty workbench](../docs/images/qgis_workbench_empty.png) · [Completed run](../docs/images/qgis_workbench_results.png) · [Processing toolbox](../docs/images/qgis_processing_toolbox.png) · [Geomorphons parameters](../docs/images/qgis_geomorphons_dialog.png)
 
 ## Processing and automation
 
@@ -53,8 +33,7 @@ The provider ID is morphodem_rrim_suite. Its 64 tools comprise:
 - run_recipe, shown as Run portable recipe in the Automation group.
 
 The original ten tool IDs and indices of all 43 previous methods are retained
-for existing models. Use Processing batches or Model Designer for repeatable
-jobs. For recipes, choose a new output folder for each run. The manifest records
+for existing models. Processing batches and Model Designer support repeatable jobs. Each recipe run requires a fresh output folder. The manifest records
 input/output hashes and completion, cancellation or failure.
 
 The ZIP contains AUTOMATION.md in English, AUTOMATIZACION.md in Spanish,

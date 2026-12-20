@@ -18,7 +18,7 @@
 </div>
 
 > [!NOTE]
-> **MorphoDEM** replaces [**QGIS-RRIM**](https://github.com/jordan-zav/QGIS-RRIM) (now deprecated), integrating classic RRIM generation and block-wise RGB composition directly inside the workbench. The focus is morphology and micro-relief visualization — it does not try to compete with dedicated hydrology suites like GRASS or Whitebox.
+> MorphoDEM integrates the classic RRIM generator and block-wise RGB composer from [QGIS-RRIM](https://github.com/jordan-zav/QGIS-RRIM).
 
 <p align="center">
   <img src="docs/images/newark_30m_vs_1m.jpg" alt="Newark Octagon Earthworks: same 1 x 1 km site at 30 m Copernicus GLO-30 vs. 1 m USGS 3DEP LiDAR" width="100%">
@@ -49,7 +49,7 @@
 
 ## Method Catalogue (53 methods)
 
-| Domain | Best scale | Methods |
+| Domain | Example resolution | Methods |
 | --- | --- | --- |
 | **Micro-relief visualization** (RVT-inspired, pure NumPy) | 0.25–5 m | `local_dominance`, `anisotropic_svf`, `hillshade_pca`, `msrm`, `vat`, `slrm` (Gaussian circular), `lrm_hesse` (zero-crossing trend) |
 | **Geomorphometry** | All scales | `slope`, `aspect`, `northness`, `eastness`, `hillshade`, `multidirectional_hillshade`, `positive_openness`, `negative_openness`, `openness_difference`, `sky_view_factor`, `curvature_profile`, `curvature_plan`, `curvature_mean`, `curvature_tangential`, `curvature_gaussian`, `tpi`, `dev`, `mstp`, `tri`, `tri_riley`, `vrm`, `elevation_std`, `local_relief`, `surface_area_ratio`, `wetness_proxy` |
@@ -57,41 +57,32 @@
 | **Classic RRIM & experimental composites** | 0.25–30 m | Classic RRIM Generator + direct block-wise RGB Composer (Chiba et al. 2008). Seven legacy core variants (`rrim_baseline`, `rrim_multiscale`, `rrim_anisotropic`, `rrim_anisotropic_multiscale`, `rrim_structural`, `rrim_structural_multiscale`, `rrim_plus`) are kept labeled as **experimental visual composites**. |
 | **Morphological hydrology** (full-grid memory) | 10–90 m | `fill_depressions`, `flow_direction_d8`, `flow_accumulation_d8`, `flow_length_d8`, `drainage_basins_d8`, `twi_d8`, `flow_accumulation_mfd`, `twi_mfd`, `spi_d8`, `sti_d8`, `hand`, `stream_order_strahler` |
 
-> **Processing Toolbox:** 64 tools total (53 individual `terrain_<method>` algorithms + classic RRIM generator & RGB composer, batch compute, curvature/TPI/geomorphon blocks, benchmarks, and `run_recipe`).
-
 ## Installation
 
-### Option 1 — QGIS Plugin Repository
-Once approved, search for **MorphoDEM Workbench** in *Plugins → Manage and Install Plugins*, or view the listing at [plugins.qgis.org/plugins/morphodem](https://plugins.qgis.org/plugins/morphodem/).
+The [QGIS plugin repository](https://plugins.qgis.org/plugins/morphodem/) lists **MorphoDEM Workbench** under Plugins → Manage and Install Plugins. The [release ZIP](https://github.com/jordan-zav/MorphoDEM/releases/latest) also works with **Install from ZIP**. The plugin folder is named **morphodem**.
 
-### Option 2 — Install from ZIP (GitHub Release)
-1. Download the latest ZIP from [Releases](https://github.com/jordan-zav/MorphoDEM/releases/latest).
-2. In QGIS: *Plugins → Manage and Install Plugins → Install from ZIP*.
-3. Open **Raster → MorphoDEM → Terrain Workbench** or the **Processing Toolbox**.
+## Terrain Workbench in QGIS
 
-### Option 3 — Headless Python API & CLI
-The Python package is imported as `pymorphodem`; the command-line tool is `morphodem`:
+**Raster → MorphoDEM → MorphoDEM** opens the panel. In **Products**, **Add product** records the selected method and parameters. **Run and add layers** processes each product from the original DEM. The example shows slope and geomorphons on a synthetic grid. The map displays terrain classes.
 
-```bash
-pip install -e .
-morphodem compute --dem dem.tif --out slrm.tif --method slrm --window 31 --tile-size 512
-morphodem validate-recipe recipe.json
-```
+![Geomorphons map and completed run log](docs/images/qgis_workbench_results.png)
 
-See [docs/AUTOMATION.md](docs/AUTOMATION.md) for portable JSON recipes, manifests, and API usage.
+[Empty workbench](docs/images/qgis_workbench_empty.png) · [Completed run](docs/images/qgis_workbench_results.png) · [Processing toolbox](docs/images/qgis_processing_toolbox.png) · [Geomorphons parameters](docs/images/qgis_geomorphons_dialog.png)
 
-## Validation & Scope
+The **morphodem_rrim_suite** provider registers 53 individual methods, eight suite tools, two classic RRIM tools and one recipe runner. The [user guide](docs/USER_GUIDE.md) covers inputs, outputs and Processing.
 
-- **Tested platform:** QGIS 3.44.12 on Windows (declared compatibility range `3.28–3.99` is broader than tested).
-- **Automated suite:** `221` pytest passed, `9` optional Rust tests skipped, `0` failed.
-- **External references:** slope error vs. GDAL Zevenbergen–Thorne ≤ `1.53e-5°`; geomorphons match GRASS 8.5 (`anglev1`) on `100%` of tested interior cells; classic RRIM slope/RGB leak `0` NoData cells on Copernicus GLO-30 (30 m) and pysheds (90 m).
-- **Portal checks:** `0` Bandit findings, `0` Flake8 errors, `0` detect-secrets issues.
-- **Global hydrology limits:** full-grid operations enforce a conservative preflight estimate configured by `MORPHODEM_MEMORY_LIMIT_MB` (default `1024 MiB`).
+## Python and CLI
 
-See [docs/STATUS.md](docs/STATUS.md), [docs/USER_GUIDE.md](docs/USER_GUIDE.md), and [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for more details.
+The library imports as **pymorphodem**. The installed console command is **morphodem**. From a source checkout, the equivalent command is **python -m cli.morphodem_cli**. The [development guide](docs/DEVELOPMENT.md) explains raster dependencies and the Rust toolchain for package builds.
 
-## Data Attribution & License
+    morphodem validate-recipe --recipe examples/automation/terrain_recipe.json
+    morphodem compute --dem dem.tif --out slrm.tif --method slrm --window 31 --tile-size 512
+    morphodem run-recipe --recipe examples/automation/terrain_recipe.json --dem dem.tif --out-dir run_001
 
-- Showcase LiDAR maps use **USGS 3DEP 1 m bare-earth DEMs** (public domain): *Newark Octagon Earthworks* (OH) and *Cahokia Mounds* (IL).
-- Regional comparison uses **Copernicus DEM GLO-30** (`© DLR / Airbus / ESA`, public AWS Open Data).
-- Code is licensed under **GPL-3.0-or-later**. See [LICENSE](LICENSE).
+The [automation guide](docs/AUTOMATION.md) describes portable recipes and manifests. Each run requires a fresh output directory.
+
+## Validation and license
+
+The declared QGIS range is 3.28–3.99. The [documented checks](docs/STATUS.md) cover QGIS 3.44.12 on Windows. Full-grid hydrology uses a memory estimate with a default threshold of 1024 MiB, configurable through MORPHODEM_MEMORY_LIMIT_MB. The [scalability guide](docs/SCALABILITY.md) explains the limits.
+
+The gallery uses USGS 3DEP 1 m bare-earth LiDAR (public domain) and Copernicus DEM GLO-30 (© DLR / Airbus / ESA). The code uses [GPL-3.0-or-later](LICENSE).

@@ -4,39 +4,19 @@
 
 [English](README.md) | Español
 
-MorphoDEM, versión 1.0.0, es un candidato local. QGIS es la interfaz principal de escritorio.
-El ZIP incluye el núcleo Python y utiliza NumPy/GDAL de QGIS; Rasterio y Rust
-son opcionales. No instala dependencias ni modifica el intérprete anfitrión.
+El complemento MorphoDEM Workbench utiliza NumPy y GDAL de QGIS. El ZIP incluye el núcleo Python. Dentro del intervalo declarado 3.28–3.99 se ha probado QGIS 3.44.12 en Windows.
 
-## Instalar y abrir
+## Instalación y panel
 
-Instala el ZIP mediante Complementos → Administrar e instalar complementos →
-Instalar a partir de ZIP. Activa MorphoDEM y abre Ráster → MorphoDEM → MorphoDEM. Reinicia QGIS al sustituir una versión que ya estuviera cargada.
-
-Desde las fuentes, genera un ZIP con:
+Complementos → Administrar e instalar complementos → Instalar a partir de ZIP admite el paquete del complemento. Desde las fuentes se genera con el siguiente comando.
 
     python scripts/build_qgis_plugin.py --out-dir dist/qgis
 
-Instala el ZIP generado por el empaquetador. El rango declarado es QGIS 3.28–3.99.
-Los ensayos se realizaron en QGIS 3.44.12 en Windows con Python 3.12. El candidato
-está pendiente de revisión manual y publicación.
+Ráster → MorphoDEM → MorphoDEM abre el panel. En Project layer se selecciona un DEM de una banda con CRS proyectado y unidades horizontales y verticales coincidentes. Add product conserva los parámetros. Para cambiarlos se retira y se vuelve a añadir el producto. Cada cálculo parte del DEM original.
 
-## Panel
+Run and add layers crea una carpeta por ejecución y carga las capas terminadas. Run log registra rutas y errores. Save recipe exporta JSON portátil. Load recipe conserva los supuestos de resolución, que se verifican en ambos ejes del píxel.
 
-Selecciona un DEM local de una banda con CRS proyectado y las mismas unidades
-horizontales y de elevación. Elige un método, ajusta parámetros y pulsa Add
-product. Cada producto conserva los parámetros con los que se añadió; para
-sustituirlo, quítalo y añádelo de nuevo. Todos parten del DEM original.
-
-Elige la carpeta de salida y pulsa Run and add layers. Una tarea de fondo crea
-una carpeta de corrida y carga los productos completados. Las clases geomorphon
-reciben una leyenda categorizada. Run log muestra resultados y errores; Guide
-explica el flujo. La cancelación usa puntos seguros dentro del procesamiento.
-
-Save recipe guarda JSON morphodem-recipe 1.0, válido para panel, API, Processing
-y CLI. Load recipe también acepta los dos formatos anteriores. Se conservan
-los supuestos de resolución y el contexto importados. Revisa las ventanas en
-píxeles si vas a utilizar otro DEM con distinta resolución.
+[Panel vacío](../docs/images/qgis_workbench_empty.png) · [Ejecución terminada](../docs/images/qgis_workbench_results.png) · [Caja de herramientas de Processing](../docs/images/qgis_processing_toolbox.png) · [Parámetros de geomorphons](../docs/images/qgis_geomorphons_dialog.png)
 
 ## Visualización del relieve
 
@@ -48,7 +28,7 @@ genérico y por lotes, ASVF y VAT usan RELIEF_AZIMUTH y MSRM usa MSRM_SCALES.
 
 ## Processing y automatización
 
-El cat?logo incluye SLRM gaussiano, LRM de Hesse con interpolaci?n local en
+El catálogo incluye SLRM gaussiano, LRM de Hesse con interpolación local en
 cruces por cero, MSTP de tres escalas con signo, HAND y orden de Strahler D8.
 
 El ID del proveedor es morphodem_rrim_suite. Sus 64 herramientas incluyen:
@@ -61,7 +41,7 @@ El ID del proveedor es morphodem_rrim_suite. Sus 64 herramientas incluyen:
 - run_recipe, mostrado como Run portable recipe en el grupo Automation.
 
 Se mantienen los diez IDs originales y las 43 posiciones previas del catálogo
-para los modelos existentes. Usa lotes o Model Designer para automatizar. Cada
+para los modelos existentes. La automatización admite lotes y Model Designer. Cada
 ejecución de receta necesita una carpeta nueva. El manifiesto registra hashes
 de entrada/salida y estados de finalización, cancelación o fallo.
 

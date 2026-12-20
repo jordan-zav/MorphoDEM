@@ -1,0 +1,92 @@
+# Guía de uso de MorphoDEM
+
+[English](USER_GUIDE.md) | Español
+
+## Instalación y entrada
+
+El [ZIP del complemento](https://github.com/jordan-zav/MorphoDEM/releases/latest) se instala desde Complementos → Administrar e instalar complementos → Instalar a partir de ZIP. La [guía de desarrollo](DEVELOPMENT.md) describe el empaquetado desde las fuentes. QGIS proporciona NumPy y GDAL. Tras una actualización, el reinicio de QGIS recarga el núcleo. Se declara compatibilidad con 3.28–3.99 y se ha probado QGIS 3.44.12 en Windows.
+
+Se utiliza un DEM local de una banda, preferiblemente un GeoTIFF con máscara NoData. Las derivadas físicas requieren una grilla proyectada sin rotación, orientada al norte y con unidades horizontales y verticales coincidentes. Un DEM geográfico requiere reproyección. La asignación de un CRS por sí sola conserva las coordenadas. Las unidades y el datum vertical requieren verificación independiente.
+
+## Panel de terreno
+
+**Ráster → MorphoDEM → MorphoDEM** abre el panel. **Project layer** muestra los rásteres del proyecto. El panel vacío presenta la pendiente como método inicial.
+
+![Panel antes de seleccionar el DEM](images/qgis_workbench_empty.png)
+
+1. En **Input DEM** se selecciona la capa. Debajo aparecen las dimensiones, el CRS y el tamaño de píxel.
+2. En **Products** se añaden por separado **Geomorphometry → slope** y **Terrain forms → geomorphons** con **Add product**. Cada entrada conserva sus parámetros y utiliza el DEM original. Para cambiar los valores se retira y se vuelve a añadir la entrada. Con la lista vacía se ejecuta la selección actual.
+3. **Save recipe** guarda JSON portátil. **Load recipe** también admite formatos anteriores. Una resolución especificada se comprueba en ambos ejes. La distancia física de una ventana en píxeles varía con la resolución.
+4. Una vez seleccionada la carpeta de salida, **Run and add layers** inicia una tarea en segundo plano. **Run log** muestra rutas y errores. La cancelación se aplica en puntos seguros y conserva los productos terminados.
+
+![Pendiente y geomorphons terminados sobre un DEM sintético](images/qgis_workbench_results.png)
+
+La grilla sintética de 79 × 65 celdas tiene píxeles de 3 × 2 m en WGS 84 / UTM zona 18S. El mapa muestra la capa categorizada de geomorphons. El registro confirma dos productos y la barra indica 100 %.
+
+## Processing
+
+**Procesos → Caja de herramientas → MorphoDEM → Terrain forms → geomorphons** abre el diálogo individual. El proveedor morphodem_rrim_suite reúne 53 métodos individuales, ocho herramientas mdem_, dos de RRIM clásico y Run portable recipe.
+
+![Grupo Terrain forms desplegado](images/qgis_processing_toolbox.png)
+
+![Parámetros y salida de geomorphons](images/qgis_geomorphons_dialog.png)
+
+El ejemplo utiliza una ventana de 9 píxeles, un umbral de planitud de 1° y cero pasos interiores omitidos. Tile size igual a 0 procesa la grilla completa. La [guía de geomorphons](GEOMORPHONS.es.md) explica la distancia física y el tratamiento de NoData. La herramienta mdem_geomorphons_los genera también el patrón ternario.
+
+## Carpeta de salida
+
+| Archivo | Contenido |
+| --- | --- |
+| GeoTIFF numerado | Resultado numérico de cada método |
+| .tif.meta.json | Método, parámetros efectivos, dimensiones y modo de cálculo |
+| recipe_run_manifest.json | Receta, validación de entrada, hashes, productos terminados y estado |
+| workflow.json | Vista del manifiesto para el panel |
+| recipe_run.reservation.json | Reserva exclusiva de la carpeta de ejecución |
+
+El RRIM clásico utiliza un flujo propio. Las variantes experimentales pueden conservar varias etapas en disco, descritas en pipeline.json.
+
+## Solución de problemas
+
+| Síntoma | Comprobación |
+| --- | --- |
+| Selector vacío | Se carga en el proyecto un DEM válido de una banda. |
+| Grilla geográfica o rotada | Se reproyecta a una grilla orientada al norte. |
+| Resolución incompatible | Se contrastan ambos ejes con pixel_size_m. |
+| Bordes sin clase | Se revisan los huecos y la disponibilidad de muestras en las ocho direcciones. |
+| Memoria elevada | La hidrología necesita la grilla completa. Para métodos locales se reduce el bloque. Se revisa la RAM disponible antes de cambiar MORPHODEM_MEMORY_LIMIT_MB. |
+| Uso elevado de disco | RRIM conserva etapas intermedias para la normalización global. |
+| Destino ocupado | Cada receta requiere una carpeta nueva. |
+| Cancelación demorada | Las operaciones nativas pueden terminar antes del siguiente punto de control. |
+| Versión anterior en memoria | El reinicio de QGIS recarga el complemento. |
+
+[Automatización](AUTOMATIZACION.md) · [Memoria y bloques](ESCALABILIDAD_Y_HIDROLOGIA.md) · [Estado y límites](AUDITORIA_Y_ESTADO.md)
+
+## Convenciones para matrices
+
+En compute_rrim_array(dem, method=..., window=..., cell_size=(dy, dx)) el espaciado predeterminado es (1, 1). Con archivos se obtiene de la grilla proyectada. Las siete variantes experimentales de RRIM usan ese espaciado para gradientes y ventanas en píxeles.
+
+| Métodos | Parámetros e interpretación |
+| --- | --- |
+| curvature_tangential, curvature_gaussian | Derivadas 3×3. La tangencial es positiva en laderas divergentes y se expresa en longitud inversa. La gaussiana es negativa en collados y se expresa en longitud inversa al cuadrado. |
+| northness, eastness | Coseno y seno de la orientación descendente. En superficies planas quedan indefinidos. |
+| vrm | Dispersión local de normales unitarias entre cero y uno. |
+| dev, elevation_std | Elevación estandarizada respecto a la media local y desviación estándar en unidades de elevación. |
+| surface_area_ratio | Área superficial dividida por el área horizontal. Vale uno en un plano horizontal. |
+| openness_difference | Semidiferencia de aperturas en grados. NoData detiene los rayos. |
+| spi_d8, sti_d8 | Acumulación D8 y pendiente sobre el DEM rellenado. STI requiere metros. |
+| local_dominance | Promedio de ángulos con signo entre el centro y los vecinos. Radios iniciales de 10 y 20 píxeles. |
+| anisotropic_svf | Media ponderada de visibilidad del cielo, con pesos direccionales normalizados sobre horizontes finitos. |
+| hillshade_pca | Primer componente de sombreados centrados, orientado hacia el promedio y escalado globalmente. Una entrada constante produce NoData. |
+| msrm | Promedio de residuos respecto a medias focales de 5, 11 y 21 píxeles. Una muestra NoData invalida el resultado. |
+| vat | Promedio de sombreado/255, 1 − pendiente/90, apertura positiva/180 y SVF. |
+| slrm | Residuo respecto a una gaussiana circular renormalizada con muestras válidas. El radio es la mitad entera de la ventana en unidades del lado menor del píxel. Sigma equivale a medio radio. |
+| lrm_hesse | Residuo respecto a la tendencia interpolada en cruces por cero con pesos inversos al cuadrado de la distancia. Sin anclajes se usa la tendencia gaussiana. |
+| mstp | DEV de mayor magnitud con signo entre tres ventanas impares. Los empates favorecen la primera escala válida. |
+| hand | Desnivel respecto a la primera celda de cauce aguas abajo. Las celdas desconectadas quedan en NoData. |
+| stream_order_strahler | Orden en la red D8. Las celdas válidas fuera de la red reciben cero y se conserva NoData. |
+
+Local Dominance, ASVF, Hillshade PCA y VAT usan 16 direcciones por defecto. ASVF y VAT usan 315° y radio window // 2. PCA y VAT usan altura solar de 45° y z_factor=1. Las fórmulas se inspiran en [RVT](https://iaps.zrc-sazu.si/en/rvt).
+
+HAND y Strahler aplican Priority-Flood con un umbral inicial de 50 celdas contribuyentes, incluida la propia celda. El parámetro es stream_threshold en Python y recetas, --stream-threshold en compute y compute-batch y STREAM_THRESHOLD en Processing.
+
+La tendencia local y la selección de escala siguen a [Hesse (2010)](https://doi.org/10.1002/arp.374) y [Lindsay et al. (2015)](https://doi.org/10.1016/j.geomorph.2015.05.025).

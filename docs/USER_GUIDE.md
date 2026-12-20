@@ -1,63 +1,39 @@
 # MorphoDEM user guide
 
-See [Español: guía del complemento](../qgis_plugin/README.es.md) for the Spanish
-installation and workbench guide.
+English | [Español](USER_GUIDE.es.md)
 
-## Installation
+## Installation and input
 
-Use the local 1.0.0 candidate plugin ZIP. If working from source, run the packaging
-command in the project README; generated archives live in dist/qgis and are
-excluded from Git. In QGIS, select Plugins → Manage and Install Plugins → Install
-from ZIP, choose the archive and enable MorphoDEM. This follows QGIS's
-[documented plugin installation workflow](https://docs.qgis.org/3.44/en/docs/user_manual/plugins/plugins.html).
+The [plugin ZIP](https://github.com/jordan-zav/MorphoDEM/releases/latest) installs through Plugins → Manage and Install Plugins → Install from ZIP. The [build guide](DEVELOPMENT.md) covers installation from source. QGIS supplies NumPy and GDAL. Restarting QGIS after an upgrade reloads the bundled core. The declared range is 3.28–3.99. Testing covered QGIS 3.44.12 on Windows.
 
-The package includes its Python core. It uses NumPy and either Rasterio or the
-native GDAL bindings supplied by QGIS. It does not install Python packages or
-require a Rust toolchain. Restart QGIS if an older MorphoDEM core was loaded.
-The declared range is QGIS 3.28–3.x; the tested installation is QGIS 3.44.12 on
-Windows, Python 3.12. QGIS 4 is outside the declared range.
+The input is a local single-band DEM, preferably a GeoTIFF with a NoData mask. Physical derivatives require a north-up, unrotated projected grid with matching horizontal and elevation units. A geographic DEM requires reprojection. Assigning a CRS alone leaves coordinates unchanged. Vertical units and datum require independent verification.
 
-## Prepare the DEM
+## Terrain Workbench
 
-Use a local single-band elevation raster, preferably GeoTIFF. Check:
+**Raster → MorphoDEM → MorphoDEM** opens the dock. **Project layer** lists project rasters. The empty panel shows the default slope method.
 
-- valid projected CRS and a north-up, unrotated grid;
-- horizontal/elevation units that match, such as metres/metres;
-- a resolution appropriate to the landform you want to examine;
-- an explicit NoData value or mask and sensible raster bounds.
+![Empty panel before selection of a DEM](images/qgis_workbench_empty.png)
 
-Assigning a CRS label does not reproject coordinates. Reproject a geographic
-longitude/latitude DEM to an appropriate projected CRS before calculation.
-MorphoDEM does not infer a vertical datum or convert vertical units, and it does
-not distinguish intended units from plausible-looking numeric values.
+1. The DEM is selected under **Input DEM**. The dimensions, CRS and pixel spacing appear below it.
+2. In **Products**, **Geomorphometry → slope** and **Terrain forms → geomorphons** are added separately with **Add product**. Each entry preserves its parameters and uses the original DEM. Removing and adding an entry updates its settings. An empty list runs the current selection.
+3. **Save recipe** writes portable JSON. **Load recipe** also accepts earlier formats. A resolution assumption applies to both axes. Pixel windows represent different physical distances at different resolutions.
+4. With an output folder selected, **Run and add layers** starts a background task. **Run log** shows completed paths and errors. Cancellation takes effect at safe checkpoints and preserves finished products.
 
-## Prepare products
+![Slope and geomorphons completed on a synthetic DEM](images/qgis_workbench_results.png)
 
-Open Raster → MorphoDEM → MorphoDEM. Select the project layer
-under Input DEM. Choose a category and method. Geomorphometry, RRIM and Terrain
-forms are the main categories; Hydrology is an additional toolset.
+The 79 × 65 synthetic grid has 3 × 2 m cells in WGS 84 / UTM zone 18S. The map shows the categorized geomorphons layer. The log confirms two products and 100% progress.
 
-Only parameters relevant to the selected method are shown. Window and scale
-sizes are pixels, not metres. The geomorphon window is a diameter; its search
-radius is approximately half that window, with the documented physical-distance
-rule. Use block size to control local processing windows, not as a guarantee of
-total process memory. Hydrology still requires a complete grid.
+## Processing
 
-Click Add product to snapshot the current parameters. Change the method or
-parameters and add another product if needed. To replace a queued product,
-remove it and add a new one. Each product uses the source DEM; products are not
-a sequential filter stack. If the list is empty, Run uses the current selection.
+**Processing → Toolbox → MorphoDEM → Terrain forms → geomorphons** opens the single-product dialog. The provider morphodem_rrim_suite contains 53 individual terrain methods, eight mdem_ tools, two classic RRIM tools and Run portable recipe.
 
-Save recipe exports a reusable JSON document. Load recipe accepts current and
-legacy formats. Imported resolution assumptions are retained; an incompatible
-DEM causes execution to fail rather than silently changing the recipe.
+![Expanded Terrain forms group](images/qgis_processing_toolbox.png)
 
-## Run and inspect
+![Geomorphons input and output settings](images/qgis_geomorphons_dialog.png)
 
-Choose an output directory and click Run and add layers. The panel creates a
-uniquely named run folder and processes the products in a background QGIS task.
-Completed products are loaded into the project. Ten-class geomorphon layers
-receive a categorized renderer; other products use their default raster display.
+The example uses a 9-pixel window, 1° flatness and zero skipped inner steps. Tile size 0 selects the full grid. The [geomorphons guide](GEOMORPHONS.md) explains the physical search distance and NoData. The two-output tool mdem_geomorphons_los also writes the ternary pattern.
+
+## Output folder
 
 | File | Purpose |
 | --- | --- |
@@ -71,10 +47,6 @@ The classic RRIM tools are separate legacy workflows and may produce different
 intermediate/display artifacts. Experimental RRIM stages may occupy several
 times the DEM's storage; inspect the recorded scratch directory and pipeline.json.
 They are retained for review.
-
-Run log shows paths and errors. Cancellation waits for the current product and
-stops before the next. Completed products are retained. A cancelled or failed
-manifest does not mean the full requested workflow completed.
 
 ## Troubleshooting
 
@@ -96,7 +68,7 @@ See [automation](AUTOMATION.md), [method details](GEOMORPHONS.md),
 
 
 
-## Array conventions for the 1.0.0 additions
+## Array conventions
 
 Use the method identifiers below with compute_rrim_array(dem, method=..., window=...,
 cell_size=(dy, dx)). Array spacing defaults to (1, 1). Raster inputs take spacing

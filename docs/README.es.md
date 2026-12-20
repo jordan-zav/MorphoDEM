@@ -2,9 +2,11 @@
 
 [English](README.md) | Español
 
-Empieza por el [README en español](../README.es.md). QGIS es la interfaz principal
+La introducción figura en el [README en español](../README.es.md). QGIS es la interfaz principal
 de escritorio; la CLI y el núcleo compartido permiten automatización. La versión
-1.0.0 es un candidato local, con 53 métodos y 64 herramientas de Processing.
+1.0.1 incluye 53 métodos y 64 herramientas de Processing.
+
+[Panel vacío](images/qgis_workbench_empty.png) · [Ejecución terminada](images/qgis_workbench_results.png) · [Caja de herramientas de Processing](images/qgis_processing_toolbox.png) · [Parámetros de geomorphons](images/qgis_geomorphons_dialog.png)
 
 ## Guías para usuarios
 
@@ -15,7 +17,7 @@ de escritorio; la CLI y el núcleo compartido permiten automatización. La versi
 | [Esquema de recetas](recipe.schema.json) | JSON Schema de morphodem-recipe 1.0 |
 | [Geomorphons](GEOMORPHONS.es.md) | Parámetros, clases, bordes, NoData y límites |
 | [Escalabilidad](ESCALABILIDAD_Y_HIDROLOGIA.md) | Bloques, disco temporal, caché e hidrología adicional |
-| [Guía de uso, en inglés](USER_GUIDE.md) | Preparación del DEM, resultados y solución de problemas |
+| [Guía de uso](USER_GUIDE.es.md) | Preparación del DEM, resultados y solución de problemas |
 | [Estado, en inglés](STATUS.md) | Qué se ha comprobado, problemas conocidos y pendientes |
 
 ## Desarrollo e históricos
@@ -25,14 +27,9 @@ de escritorio; la CLI y el núcleo compartido permiten automatización. La versi
 | [Desarrollo, en inglés](DEVELOPMENT.md) | Entorno, empaquetado y verificaciones |
 | [Plan de implementación](IMPLEMENTATION_PLAN.md) | Trabajo completado y prioridades pendientes |
 | [Cobertura conceptual](PDF_COVERAGE_STATUS.md) | Correspondencia con el diseño original |
-| [Auditoría local](AUDITORIA_Y_ESTADO.md) | Histórico detallado; incluye rutas de esta estación |
+| [Auditoría local](AUDITORIA_Y_ESTADO.md) | Pruebas históricas |
 | [Brief original](PROJECT_BRIEF.md) | Contexto histórico de planificación |
 | [Requisitos iniciales](REQUIREMENTS.md) | Alcance original y evolución del producto |
-
-El PDF conceptual y su texto extraído son material histórico, no evidencia de
-que todas las propuestas estén implementadas o validadas. El estado y el plan
-describen el comportamiento actual. No necesitas las rutas de auditoría ni las
-corridas locales para instalar el complemento.
 
 ## Organización
 

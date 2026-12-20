@@ -18,7 +18,7 @@
 </div>
 
 > [!NOTE]
-> **MorphoDEM** reemplaza a [**QGIS-RRIM**](https://github.com/jordan-zav/QGIS-RRIM) (ahora deprecado), integrando el generador y compositor RGB de RRIM clásico por bloques dentro del propio workbench. Está enfocado en morfología y visualización de micro-relieve; no compite con suites dedicadas de hidrología como GRASS o Whitebox.
+> MorphoDEM integra el generador de RRIM clásico y el compositor RGB por bloques de [QGIS-RRIM](https://github.com/jordan-zav/QGIS-RRIM).
 
 <p align="center">
   <img src="docs/images/newark_30m_vs_1m.jpg" alt="Newark Octagon Earthworks: mismo sitio de 1 x 1 km a 30 m Copernicus GLO-30 vs. 1 m USGS 3DEP LiDAR" width="100%">
@@ -49,7 +49,7 @@
 
 ## Catálogo de métodos (53)
 
-| Grupo | Escala ideal | Métodos |
+| Grupo | Resolución de ejemplo | Métodos |
 | --- | --- | --- |
 | **Visualización de micro-relieve** (estilo RVT, NumPy puro) | 0,25–5 m | `local_dominance`, `anisotropic_svf`, `hillshade_pca`, `msrm`, `vat`, `slrm` (gaussiano circular), `lrm_hesse` (cruces por cero) |
 | **Geomorfometría** | Todas las escalas | `slope`, `aspect`, `northness`, `eastness`, `hillshade`, `multidirectional_hillshade`, `positive_openness`, `negative_openness`, `openness_difference`, `sky_view_factor`, `curvature_profile`, `curvature_plan`, `curvature_mean`, `curvature_tangential`, `curvature_gaussian`, `tpi`, `dev`, `mstp`, `tri`, `tri_riley`, `vrm`, `elevation_std`, `local_relief`, `surface_area_ratio`, `wetness_proxy` |
@@ -59,12 +59,30 @@
 
 ## Instalación
 
-- **Repositorio de plugins de QGIS:** una vez aprobado, busca **MorphoDEM Workbench** en *Complementos → Administrar e instalar complementos* ([plugins.qgis.org/plugins/morphodem](https://plugins.qgis.org/plugins/morphodem/)).
-- **ZIP desde GitHub Release:** descarga la última versión en [Releases](https://github.com/jordan-zav/MorphoDEM/releases/latest) e instálala con *Instalar a partir de ZIP*.
-- **API Python y CLI headless:** el paquete se importa como `pymorphodem` (`pip install -e .`) y el comando de consola es `morphodem`. Consulta [docs/AUTOMATIZACION.md](docs/AUTOMATIZACION.md).
+En Complementos → Administrar e instalar complementos figura **MorphoDEM Workbench** en el [repositorio de QGIS](https://plugins.qgis.org/plugins/morphodem/). La opción **Instalar a partir de ZIP** admite el [paquete de la versión publicada](https://github.com/jordan-zav/MorphoDEM/releases/latest). La carpeta del complemento se llama **morphodem**.
+
+## Panel de terreno en QGIS
+
+**Ráster → MorphoDEM → MorphoDEM** abre el panel. En **Products**, **Add product** guarda el método y sus parámetros. **Run and add layers** calcula cada producto a partir del DEM original. El ejemplo muestra la pendiente y los geomorphons de una grilla sintética. El mapa representa las clases de terreno.
+
+![Mapa de geomorphons y registro de la ejecución terminada](docs/images/qgis_workbench_results.png)
+
+[Panel vacío](docs/images/qgis_workbench_empty.png) · [Ejecución terminada](docs/images/qgis_workbench_results.png) · [Caja de herramientas de Processing](docs/images/qgis_processing_toolbox.png) · [Parámetros de geomorphons](docs/images/qgis_geomorphons_dialog.png)
+
+El proveedor **morphodem_rrim_suite** registra 53 métodos individuales, ocho herramientas de la suite, dos de RRIM clásico y una de recetas. La [guía de uso](docs/USER_GUIDE.es.md) describe las entradas, las salidas y Processing.
+
+## Python y CLI
+
+La biblioteca se importa como **pymorphodem**. El comando instalado es **morphodem**. Desde el código fuente se utiliza **python -m cli.morphodem_cli**. La [guía de desarrollo](docs/DEVELOPMENT.md) detalla las dependencias ráster y las herramientas de Rust para compilar el paquete.
+
+    morphodem validate-recipe --recipe examples/automation/terrain_recipe.json
+    morphodem compute --dem dem.tif --out slrm.tif --method slrm --window 31 --tile-size 512
+    morphodem run-recipe --recipe examples/automation/terrain_recipe.json --dem dem.tif --out-dir run_001
+
+La [guía de automatización](docs/AUTOMATIZACION.md) describe las recetas portátiles y los manifiestos. Cada ejecución requiere una carpeta de salida nueva.
 
 ## Validación y licencia
 
-- Plataforma ensayada: **QGIS 3.44.12 en Windows** (`221` pytest aprobadas, `9` opcionales de Rust omitidas, `0` fallidas; `0` hallazgos en Bandit, Flake8 y detect-secrets).
-- Licencias de datos de ejemplo: **USGS 3DEP 1 m LiDAR** (dominio público) y **Copernicus DEM GLO-30** (`© DLR / Airbus / ESA`, AWS Open Data).
-- Código bajo **GPL-3.0-or-later**. Ver [LICENSE](LICENSE).
+El rango declarado de QGIS es 3.28–3.99. Las [pruebas documentadas](docs/AUDITORIA_Y_ESTADO.md) corresponden a QGIS 3.44.12 en Windows. La hidrología de grilla completa estima la memoria con un umbral predeterminado de 1024 MiB, configurable mediante MORPHODEM_MEMORY_LIMIT_MB. La [guía de escalabilidad](docs/ESCALABILIDAD_Y_HIDROLOGIA.md) explica los límites.
+
+La galería utiliza LiDAR de terreno desnudo USGS 3DEP de 1 m (dominio público) y Copernicus DEM GLO-30 (© DLR / Airbus / ESA). El código se distribuye bajo [GPL-3.0-or-later](LICENSE).
