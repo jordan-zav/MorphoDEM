@@ -77,6 +77,30 @@ def atomic_raster_output(output_path, input_paths=(), feedback=None):
                 os.remove(temporary)
 
 
+FLOAT32_SENTINEL = -3.4028234663852886e38
+
+
+def with_declared_nodata(path, vrt_path):
+    """Return a raster path whose band declares NoData.
+
+    QGIS native:slope can mark every cell as NoData when the DEM declares none and
+    contains large flat areas at elevation 0. A Float32 VRT that declares an unused
+    sentinel keeps every elevation valid; the source raster is not modified.
+    """
+    from osgeo import gdal
+
+    dataset = gdal.Open(path)
+    if dataset is None:
+        raise ValueError(f"Could not open raster: {path}")
+    if dataset.GetRasterBand(1).GetNoDataValue() is not None:
+        return path
+    result = gdal.Translate(vrt_path, dataset, format="VRT", outputType=gdal.GDT_Float32, noData=FLOAT32_SENTINEL)
+    if result is None:
+        raise RuntimeError("Could not prepare the DEM for slope.")
+    result = None
+    return vrt_path
+
+
 def require_north_up(path):
     from osgeo import gdal
 

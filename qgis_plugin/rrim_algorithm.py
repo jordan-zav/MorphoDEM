@@ -47,7 +47,7 @@ from qgis.PyQt import sip
 from qgis import processing
 
 from .rrim_openness import compute_openness_raster
-from .rrim_raster import raster_math, require_north_up, validate_output_paths, check_canceled
+from .rrim_raster import raster_math, require_north_up, validate_output_paths, check_canceled, with_declared_nodata
 
 
 def _build_renderer(layer, items, minimum=None, maximum=None):
@@ -274,6 +274,7 @@ class RRIMGenerator(LocalizedAlgorithm):
         op_path = os.path.join(temp_dir, f"rrim_op_{uid}.tif")
         on_path = os.path.join(temp_dir, f"rrim_on_{uid}.tif")
         native_slope_path = os.path.join(temp_dir, f"rrim_native_slope_{uid}.tif")
+        slope_input_path = os.path.join(temp_dir, f"rrim_slope_input_{uid}.vrt")
         materialized_input_path = None
         try:
             if not os.path.isfile(raster_path):
@@ -309,7 +310,7 @@ class RRIMGenerator(LocalizedAlgorithm):
 
             feedback.setCurrentStep(3)
             processing.run(
-                "native:slope", {"INPUT": raster_layer, "Z_FACTOR": 1, "OUTPUT": native_slope_path},
+                "native:slope", {"INPUT": with_declared_nodata(raster_path, slope_input_path), "Z_FACTOR": 1, "OUTPUT": native_slope_path},
                 context=context, feedback=feedback, is_child_algorithm=True,
             )
             slope = raster_math(native_slope_path, slope_path, feedback=feedback, mask_path=raster_path)
@@ -318,7 +319,7 @@ class RRIMGenerator(LocalizedAlgorithm):
         except (InterruptedError, ValueError, OSError, RuntimeError) as error:
             raise QgsProcessingException(str(error)) from error
         finally:
-            for temp_path in (op_path, on_path, native_slope_path, materialized_input_path):
+            for temp_path in (op_path, on_path, native_slope_path, slope_input_path, materialized_input_path):
                 try:
                     if temp_path and os.path.exists(temp_path):
                         os.remove(temp_path)

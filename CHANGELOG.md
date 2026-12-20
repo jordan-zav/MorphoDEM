@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.2
+
+- The classic RRIM generator no longer returns an empty slope for DEMs that declare no NoData and contain large flat areas at elevation 0, such as coastal DEMs with the sea at 0. QGIS native slope now receives a virtual copy of the DEM with an unused NoData value; the source DEM is not modified.
+
 ## 1.2.1
 
 - The classic RRIM generator now creates the normalized slope and differential openness layers by default, since they are the published RRIM display layers.
