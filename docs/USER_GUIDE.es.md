@@ -8,16 +8,16 @@
 
 El [ZIP del complemento](https://github.com/jordan-zav/MorphoDEM/releases/latest) se instala desde Complementos → Administrar e instalar complementos → Instalar a partir de ZIP. La [guía de desarrollo](DEVELOPMENT.md) describe el empaquetado desde las fuentes. QGIS proporciona NumPy y GDAL. Tras una actualización, el reinicio de QGIS recarga el núcleo. Se declara compatibilidad con 3.28–3.99 y se ha probado QGIS 3.44.12 en Windows.
 
-Se utiliza un DEM local de una banda, preferiblemente un GeoTIFF con máscara NoData. Las derivadas físicas requieren una grilla proyectada sin rotación, orientada al norte y con unidades horizontales y verticales coincidentes. Un DEM geográfico requiere reproyección. La asignación de un CRS por sí sola conserva las coordenadas. Las unidades y el datum vertical requieren verificación independiente.
+Se utiliza un MDE local de una banda, preferiblemente un GeoTIFF con máscara NoData. Las derivadas físicas requieren una grilla proyectada sin rotación, orientada al norte y con unidades horizontales y verticales coincidentes. Un MDE geográfico requiere reproyección. La asignación de un CRS por sí sola conserva las coordenadas. Las unidades y el datum vertical requieren verificación independiente.
 
 ## Panel de terreno
 
 **Ráster → MorphoDEM → MorphoDEM** abre el panel. **Capa del proyecto** muestra los rásteres del proyecto. El panel se abre en **Visualización del relieve → Sombreado**. Al situar el puntero sobre el resumen aparecen la fórmula y las referencias completas.
 
-![Panel antes de seleccionar el DEM](images/qgis_workbench_empty_es.png)
+![Panel antes de seleccionar el MDE](images/qgis_workbench_empty_es.png)
 
 1. En **MDE de entrada** se selecciona la capa. Debajo aparecen las dimensiones, el CRS y el tamaño de píxel.
-2. En **Productos** se añaden por separado **Sombreado multidireccional** y **Modelo simple de relieve local (SLRM)** (ventana de 31) en **Visualización del relieve** con **Añadir producto**. Cada entrada conserva sus parámetros y utiliza el DEM original. Para cambiar los valores se retira y se vuelve a añadir la entrada. Con la lista vacía se ejecuta la selección actual.
+2. En **Productos** se añaden por separado **Sombreado multidireccional** y **Modelo simple de relieve local (SLRM)** (ventana de 31) en **Visualización del relieve** con **Añadir producto**. Cada entrada conserva sus parámetros y utiliza el MDE original. Para cambiar los valores se retira y se vuelve a añadir la entrada. Con la lista vacía se ejecuta la selección actual.
 3. **Guardar receta** guarda JSON portátil. **Cargar receta** también admite formatos anteriores. Una resolución especificada se comprueba en ambos ejes. La distancia física de una ventana en píxeles varía con la resolución.
 4. Una vez seleccionada la carpeta de salida, **Ejecutar y añadir capas** inicia una tarea en segundo plano. **Registro** muestra rutas y errores. La cancelación se aplica en puntos seguros y conserva los productos terminados.
 
@@ -51,7 +51,7 @@ El RRIM clásico utiliza un flujo propio. Las variantes experimentales pueden co
 
 | Síntoma | Comprobación |
 | --- | --- |
-| Selector vacío | Se carga en el proyecto un DEM válido de una banda. |
+| Selector vacío | Se carga en el proyecto un MDE válido de una banda. |
 | Grilla geográfica o rotada | Se reproyecta a una grilla orientada al norte. |
 | Resolución incompatible | Se contrastan ambos ejes con pixel_size_m. |
 | Bordes sin clase | Se revisan los huecos y la disponibilidad de muestras en las ocho direcciones. |
@@ -75,7 +75,7 @@ En compute_rrim_array(dem, method=..., window=..., cell_size=(dy, dx)) el espaci
 | dev, elevation_std | Elevación estandarizada respecto a la media local y desviación estándar en unidades de elevación. |
 | surface_area_ratio | Área superficial dividida por el área horizontal. Vale uno en un plano horizontal. |
 | openness_difference | Semidiferencia de aperturas en grados. NoData detiene los rayos. |
-| spi_d8, sti_d8 | Acumulación D8 y pendiente sobre el DEM rellenado. STI requiere metros. |
+| spi_d8, sti_d8 | Acumulación D8 y pendiente sobre el MDE rellenado. STI requiere metros. |
 | local_dominance | Promedio de ángulos con signo entre el centro y los vecinos. Radios iniciales de 10 y 20 píxeles. |
 | anisotropic_svf | Media ponderada de visibilidad del cielo, con pesos direccionales normalizados sobre horizontes finitos. |
 | hillshade_pca | Primer componente de sombreados centrados, orientado hacia el promedio y escalado globalmente. Una entrada constante produce NoData. |

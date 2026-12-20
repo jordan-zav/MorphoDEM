@@ -1,3 +1,4 @@
+# Python
 __pycache__/
 *.py[cod]
 *.egg-info/
@@ -12,31 +13,15 @@ dist/
 # Rust build outputs
 core_rs/target/
 
-# Generated terrain and benchmark outputs
+# Generated terrain outputs
 outputs/
-benchmarks/out/
-benchmarks/batch_out/
 *.tif
 *.tiff
 *.aux.xml
 
-# Independent/legacy nested repository
-qgis_rrim/
-
-# OS/editor files
+# OS and editor files
 desktop.ini
 .DS_Store
 Thumbs.db
 .idea/
 .vscode/
-
-# Local DevResources launch configuration
-.devresources.local.cmd
-.devresources.runner.ps1
-
-AGENTS.md
-
-_para_borrar/
-docs/MorphoDEM.pdf
-docs/MorphoDEM.extracted.txt
-docs/MorphoDEM.toc.txt

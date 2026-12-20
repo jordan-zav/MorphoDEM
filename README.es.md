@@ -67,11 +67,13 @@ Las siete variantes RRIM del núcleo son composiciones experimentales. Las dos h
 
 ## Instalación
 
-En Complementos → Administrar e instalar complementos figura **MorphoDEM Workbench** en el [repositorio de QGIS](https://plugins.qgis.org/plugins/morphodem/). La opción **Instalar a partir de ZIP** admite el [paquete de la versión publicada](https://github.com/jordan-zav/MorphoDEM/releases/latest). La carpeta del complemento se llama **morphodem**.
+**Plugin de QGIS.** En QGIS, Complementos → Administrar e instalar complementos permite buscar **MorphoDEM Workbench**, publicado en el [repositorio de plugins de QGIS](https://plugins.qgis.org/plugins/morphodem/). El ZIP de cada [versión publicada](https://github.com/jordan-zav/MorphoDEM/releases/latest) también se instala con **Instalar a partir de ZIP**.
+
+**Paquete de Python.** Con Python 3.10 o posterior se ejecuta **python -m pip install morphodem**, o **python -m pip install "morphodem[raster]"** para leer y escribir GeoTIFF con Rasterio. El paquete base solo requiere NumPy. Incluye el comando **morphodem**, la herramienta por lotes **morphodem-standalone** y la interfaz de escritorio **morphodem-gui** (requiere Tk).
 
 ## Panel de terreno en QGIS
 
-**Ráster → MorphoDEM → MorphoDEM** abre el panel. En **Productos**, **Añadir producto** guarda el método y sus parámetros. **Ejecutar y añadir capas** calcula cada producto a partir del DEM original.
+**Ráster → MorphoDEM → MorphoDEM** abre el panel. En **Productos**, **Añadir producto** guarda el método y sus parámetros. **Ejecutar y añadir capas** calcula cada producto a partir del MDE original.
 
 ![Relieve local del octógono de Newark sobre sombreado multidireccional](docs/images/qgis_workbench_results_es.png)
 
@@ -79,7 +81,7 @@ Terraplenes del octógono de Newark, Ohio. El modelo simple de relieve local (SL
 
 [Panel vacío](docs/images/qgis_workbench_empty_es.png) · [Ejecución terminada](docs/images/qgis_workbench_results_es.png) · [Caja de herramientas de Processing](docs/images/qgis_processing_toolbox_es.png) · [Parámetros de geomorfones](docs/images/qgis_geomorphons_dialog_es.png)
 
-El proveedor **morphodem_rrim_suite** registra 53 métodos individuales, ocho herramientas de la suite, dos de RRIM clásico y una de recetas. La [guía de uso](docs/USER_GUIDE.es.md) describe las entradas, las salidas y Processing.
+El proveedor de Processing registra una herramienta para cada uno de los 53 métodos y 11 herramientas generales para lotes, recetas, pruebas de rendimiento y el RRIM clásico. Cada herramienta muestra su descripción, fórmula y referencias en su panel de ayuda. La interfaz sigue el idioma de QGIS, inglés o español. La [guía de uso](docs/USER_GUIDE.es.md) describe las entradas, las salidas y Processing.
 
 ## Python y CLI
 
@@ -96,3 +98,7 @@ La [guía de automatización](docs/AUTOMATION.es.md) describe las recetas portá
 El rango declarado de QGIS es 3.28–3.99. Las [pruebas documentadas](docs/LIMITATIONS.es.md) corresponden a QGIS 3.44.12 en Windows. La hidrología de grilla completa estima la memoria con un umbral predeterminado de 1024 MiB, configurable mediante MORPHODEM_MEMORY_LIMIT_MB. La [guía de escalabilidad](docs/SCALABILITY.es.md) explica los límites.
 
 La galería utiliza LiDAR de terreno desnudo USGS 3DEP de 1 m (dominio público) y Copernicus DEM GLO-30 (© DLR / Airbus / ESA). El código se distribuye bajo [GPL-3.0-or-later](LICENSE).
+
+## Cita
+
+MorphoDEM se cita mediante su DOI de concepto en Zenodo, que abarca todas las versiones: [10.5281/zenodo.25421849](https://doi.org/10.5281/zenodo.25421849). [CITATION.cff](CITATION.cff) contiene los metadatos. Cuando un resultado depende de un método concreto, conviene citar también las referencias originales que recoge [Métodos y referencias](docs/METHODS.es.md).

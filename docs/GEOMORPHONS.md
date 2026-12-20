@@ -85,15 +85,13 @@ is a separate legacy sign-contrast measure.
 
 Tests cover constructed ten-form examples, all 6,561 ternary patterns and their
 498 canonical groups, rotation invariance, thresholds, skip, NoData and
-full-grid/block consistency. Real QGIS 3.44.12 integration used an isolated
-profile and offscreen Qt; it tested the algorithms and a categorized layer.
-The source suite also contains adapter tests using substituted host APIs.
+full-grid/block consistency, and QGIS 3.44.12 runs the algorithms and the categorized style.
 
 Extended correction, threshold-relaxation distance, anglev2/anglev2_distance
 and additional geometry metrics are not implemented. Basic anglev1 forms matched
-GRASS 8.5 on 114,302 interior cells of the public DEM (search 4, skip 0, flatness
-1 degree) on 6 November 2026. Broader executable and field comparisons remain pending. Do not
-interpret implementation consistency as complete GRASS output equivalence.
+GRASS GIS r.geomorphon on every compared interior cell with complete horizons, for nine
+search, skip and flatness combinations on three public DEMs. This does not imply
+equivalence with GRASS for other options, near NoData or in field use.
 
 ## Implementation references
 

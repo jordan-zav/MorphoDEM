@@ -2,6 +2,7 @@
 
 from html import escape
 
+from ._version import __version__
 from .catalogue import method_label
 
 SOURCES = {
@@ -362,7 +363,8 @@ SOURCES = {
 }
 
 METHODS_REFERENCE = {}
-DOC_URL = "https://github.com/jordan-zav/MorphoDEM/blob/main/docs/"
+# Pinned to the release tag so installed versions keep working links.
+DOC_URL = f"https://github.com/jordan-zav/MorphoDEM/blob/v{__version__}/docs/"
 
 
 def _add(key, summary, text, latex, parameters, sources, notes):

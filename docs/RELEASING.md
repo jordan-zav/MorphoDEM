@@ -1,25 +1,30 @@
-# Publishing MorphoDEM
+# Releasing MorphoDEM
 
-Build from the reviewed commit in a fresh checkout. Match pymorphodem/_version.py and qgis_plugin/metadata.txt, update CHANGELOG.md and run the full suite.
+A release publishes the same reviewed commit to GitHub, PyPI and the QGIS plugin repository.
 
-## TestPyPI rehearsal
+## Prepare
 
-Use an empty dist directory. Create a TestPyPI account and supply its upload token to Twine when prompted. After uploading, install NumPy from PyPI in a fresh environment and fetch only MorphoDEM from TestPyPI. Run the commands outside the checkout.
+1. Set the new version in pymorphodem/_version.py and in qgis_plugin/metadata.txt, and add the changelog entry to CHANGELOG.md and to the changelog field of metadata.txt.
+2. Regenerate the method guides with python scripts/generate_methods_reference.py if references changed.
+3. Run python -m pytest -q and make sure continuous integration passes on main.
+4. Build and check the artifacts from a clean checkout:
 
-    python -m pip install build "twine>=6.1"
-    python -m build
-    python -m twine check --strict dist/*
-    python -m twine upload --repository testpypi dist/*
+        python -m pip install build "twine>=6.1"
+        python -m build
+        python -m twine check --strict dist/*
+        python scripts/build_qgis_plugin.py --out-dir dist/qgis
+        python scripts/check_qgis_bundle.py dist/qgis/morphodem_*.zip
 
-    python -m pip install numpy
-    python -m pip install --no-deps --index-url https://test.pypi.org/simple/ morphodem==1.1.0
-    python -c "import pymorphodem; print(pymorphodem.__version__)"
-    morphodem --help
+5. Install the wheel in a fresh environment outside the repository and run morphodem --help and a short computation.
 
-## Production release
+## Publish
 
-For the first release, register a pending Trusted Publisher for morphodem in the PyPI account publishing settings. For an existing project use its Publishing settings. Enter GitHub owner jordan-zav, repository MorphoDEM, workflow filename publish.yml and environment pypi. Create the matching GitHub environment and set its release approval rules.
+1. Tag the reviewed commit as vX.Y.Z and push the tag.
+2. Publish a GitHub release for the tag with the changelog entry and attach the wheel, the source distribution and the plugin ZIP.
+3. The published release starts .github/workflows/publish.yml, which rebuilds the distribution, checks that the tag matches the version and uploads it to PyPI through Trusted Publishing. PyPI must list jordan-zav/MorphoDEM, workflow publish.yml and environment pypi as the trusted publisher of morphodem.
+4. Upload the plugin ZIP at https://plugins.qgis.org/plugins/morphodem/version/add/. New versions are published after the automatic security scan and the review of the QGIS team.
+5. Zenodo archives the GitHub release and assigns a version DOI.
 
-After the TestPyPI check passes, tag that same reviewed commit v1.1.0 and publish a GitHub Release for the tag. The published release triggers the workflow to rebuild, check the tag and upload the artifacts using OIDC. Verify the version, README images and downloads on PyPI.
+After publishing, install morphodem from PyPI in a fresh environment and check the version.
 
-[TestPyPI](https://packaging.python.org/en/latest/guides/using-testpypi/) · [Trusted Publishing](https://docs.pypi.org/trusted-publishers/)
+[Trusted Publishing](https://docs.pypi.org/trusted-publishers/) · [QGIS plugin repository](https://plugins.qgis.org/)

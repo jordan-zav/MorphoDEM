@@ -1,7 +1,6 @@
 import numpy as np
-import pytest
 
-from pymorphodem.comparison import calculate_entropy, compare_rasters, generate_comparison_report
+from pymorphodem.comparison import compare_rasters, generate_comparison_report
 
 
 def test_comparison_metrics():
@@ -17,6 +16,6 @@ def test_comparison_metrics():
     assert "R2" in metrics["entropy"]
 
     report = generate_comparison_report(metrics, "R1", "R2")
-    assert "Correlación de Pearson" in report
+    assert "Pearson correlation" in report
     assert "R1" in report
     assert "R2" in report

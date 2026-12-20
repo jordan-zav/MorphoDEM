@@ -24,7 +24,7 @@ ZIP del complemento es la distribución principal para usuarios de QGIS.
 
 El formato nuevo se identifica con format igual a morphodem-recipe y
 schema_version igual a 1.0. Cada producto indica un método del catálogo y sus
-parámetros. Cada cálculo parte del DEM original; no encadena productos previos.
+parámetros. Cada cálculo parte del MDE original; no encadena productos previos.
 
     {
       "format": "morphodem-recipe",
@@ -44,13 +44,13 @@ Los ejemplos completos están en examples/automation y se incluyen en el ZIP.
 
 Las ventanas y escalas están en píxeles. Para exigir una resolución concreta,
 se añade pixel_size_m a input_assumptions. La ejecución comprobará ambos ejes en
-metros antes de crear productos. Al cambiar de DEM se revisan esa condición y las escalas físicas. Las ventanas mantienen su tamaño en píxeles.
-Se requiere un DEM local de una banda, proyectado, y elevaciones en las mismas
+metros antes de crear productos. Al cambiar de MDE se revisan esa condición y las escalas físicas. Las ventanas mantienen su tamaño en píxeles.
+Se requiere un MDE local de una banda, proyectado, y elevaciones en las mismas
 unidades que las coordenadas horizontales.
 
 ## Desde el panel QGIS
 
-Tras seleccionar el DEM y añadir productos, Save recipe guarda el archivo. Ese archivo puede abrirse en
+Tras seleccionar el MDE y añadir productos, Save recipe guarda el archivo. Ese archivo puede abrirse en
 la CLI o en Processing sin conversión manual. Load recipe acepta también los
 documentos antiguos del panel y las recomendaciones generadas por objetivos.
 Al importar una recomendación se conservan su resolución exigida, roles y
@@ -76,7 +76,7 @@ Activa MorphoDEM y ejecuta en la consola Python de QGIS:
 La herramienta Run portable recipe devuelve una carpeta de salida y un
 manifiesto. El panel añade además las capas al proyecto. Aparece en **Batch, recipes and benchmarks**. También
 puedes incorporarla a Model Designer o ejecutarla por lotes con una tabla de
-DEM, recetas y carpetas de salida. Usa una carpeta distinta por ejecución.
+MDE, recetas y carpetas de salida. Usa una carpeta distinta por ejecución.
 
 ## Desde la terminal
 
@@ -90,7 +90,7 @@ Para generar una receta por objetivo o convertir una antigua al formato común:
     morphodem recommend --objective landforms --pixel-size-m 2 --out formas.json
     morphodem validate-recipe --recipe antigua.json --out portable.json
 
-validate-recipe comprueba el documento completo sin abrir el DEM ni calcular
+validate-recipe comprueba el documento completo sin abrir el MDE ni calcular
 productos. La resolución real se comprueba cuando se ejecuta run-recipe.
 El código de salida es cero en una ejecución normal y distinto de cero si
 el proceso falla; conserva los registros de tu programador de tareas.
@@ -119,9 +119,9 @@ bloques, direcciones y recorridos hidrológicos. Una operación nativa en curso
 puede terminar antes de responder. Las salidas interrumpidas se conservan como
 archivos de etapa separados y no sustituyen un producto completo anterior.
 
-recommend sigue devolviendo su estructura histórica para mantener los programas
+recommend conserva su estructura original para mantener los programas
 existentes. save_recipe la transforma al formato común; execute_recipe y el panel
-aceptan ambos formatos directamente. La entrada histórica
+aceptan ambos formatos directamente. La entrada anterior
 pymorphodem.recommendations.execute_recipe continúa disponible como adaptador.
 
 ## Valores predeterminados
@@ -131,7 +131,7 @@ flatness_deg=1 y geomorphon_skip=0. Los pesos directional, anisotropy, roughness
 y structural son 0.5, 0.35, 0.25 y 0.15, respectivamente.
 
 El panel comienza con azimut 45 y bloque 512, y guarda esos valores explícitos.
-Las herramientas de cómputo directo de Processing conservan valores históricos:
+Las herramientas de cómputo directo de Processing conservan sus propios valores predeterminados:
 azimut 45 y pesos directional=0.6, anisotropy=0.3 y structural=0.2. Al comparar
 una llamada directa con una receta, se fijan los parámetros explícitamente. Las
 interfaces comparten motor numérico, pero no todos sus valores iniciales de GUI.
@@ -151,7 +151,7 @@ Los comandos compute y compute-batch aceptan --min-radius, --max-radius,
 ## Resultados, errores y conservación
 
 Cada producto genera un GeoTIFF y su archivo meta.json. recipe_run_manifest.json
-registra la receta normalizada, validación y SHA-256 del DEM, productos completados,
+registra la receta normalizada, validación y SHA-256 del MDE, productos completados,
 parámetros, hashes de salidas y estado complete, cancelled o failed.
 El panel conserva además workflow.json como acceso compatible a ese registro.
 

@@ -57,43 +57,36 @@ and QGIS ZIP use the Python implementation and exclude native libraries.
 
 ## Checks
 
-| Check | Command or entry point |
+| Check | Command |
 | --- | --- |
-| Source suite | python -m pytest -q |
-| Plugin archive/import | python -m pytest tests/test_plugin_bundle.py -q |
-| Recipe parameters | python -m pymorphodem.cli validate-recipe --recipe examples/automation/terrain_recipe.json |
-| Real QGIS runtime | scripts/validate_qgis_runtime.py with QGIS's own Python launcher |
-| Synthetic science notebook | python scripts/execute_validation_notebook.py --out-dir benchmarks/out/scientific_validation |
+| Test suite | python -m pytest -q |
+| Plugin archive and import | python -m pytest tests/test_plugin_bundle.py -q |
+| Plugin archive contents | python scripts/check_qgis_bundle.py dist/qgis/morphodem_*.zip |
+| Recipe validation | morphodem validate-recipe --recipe examples/automation/terrain_recipe.json |
 
-The real-host script reads DEVRESOURCES_SESSION. It builds
-and extracts a ZIP into that session, uses an isolated QGIS profile and offscreen
-Qt, and leaves artifacts and a report. It does not activate a plugin in the
-normal user profile. On the configured Windows workstation, run it through:
+## Method references
 
-    "<path-to-python-qgis-ltr.bat>" scripts\validate_qgis_runtime.py
+The description, formula, parameters and references of every method live in pymorphodem/references.py. The tool help in QGIS, the workbench and the standalone interface read them from there, and docs/METHODS.md and docs/METHODS.es.md are generated from the same data:
 
-The QGIS Python launcher depends on the installation.
+    python scripts/generate_methods_reference.py
+
+Every new reference needs a DOI or a stable URL, and tests/test_references.py checks that each method has a complete entry.
+
+## Interface languages
+
+Display strings of the plugin are English. Their Spanish translations are in qgis_plugin/ui_labels.py, and tests/test_catalogue.py fails if a tool or group name has no translation.
 
 ## Maintenance rules
 
-Keep numerical methods in the shared core. Preserve Processing IDs and the first
-six historical suite indices for saved models. New recipe formats require an
-explicit schema version and reader compatibility decisions. Verify links in
-both language READMEs and keep method counts and tested-host claims consistent
-with metadata, the provider and recorded evidence.
-
-The sample notebook needs the notebooks optional dependencies and a Python
-kernel. Its outputs and benchmark artifacts belong to unique run directories;
-they are not field-validation data. Documentation changes do not require a new
-scientific validation run, but updated plugin documentation must be included in
-a freshly checked ZIP.
+Keep numerical methods in the shared core. Do not change Processing algorithm IDs or the order of METHODS in pymorphodem/methods.py, because saved models refer to them. New recipe formats need an explicit schema version. Keep method counts and the tested platform consistent across metadata.txt, the READMEs and docs/LIMITATIONS.md.
 
 ## Reproduce the bilingual QGIS screenshots
 
-Run from the checkout in PowerShell on Windows with QGIS 3.44.12, its bundled
+Run from the repository root in PowerShell on Windows with QGIS 3.44.12, its bundled
 Python, Qt Spanish catalogs and Segoe UI. Set QGIS_ROOT to the installation
-directory, NEWARK_DEM to the geographic newark_octagon_1m.tif extract and
-CAPTURE_SESSION to a dedicated writable folder. Use one process per locale.
+directory, NEWARK_DEM to a USGS 3DEP 1 m extract of the Newark Earthworks in
+geographic coordinates and CAPTURE_SESSION to an empty writable folder. Use one
+process per locale.
 
     $env:TEMP = $env:TMP = $env:CAPTURE_SESSION
     $env:PYTHONDONTWRITEBYTECODE = "1"

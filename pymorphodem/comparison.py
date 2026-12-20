@@ -2,9 +2,6 @@
 
 from __future__ import annotations
 
-import json
-import math
-from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -99,31 +96,31 @@ def generate_comparison_report(
 ) -> str:
     """Generate a Markdown report from comparison metrics."""
     report = []
-    report.append("# Reporte de Comparación Geomorfométrica Cuantitativa")
+    report.append("# Quantitative geomorphometric comparison")
     report.append("")
-    report.append("Comparación entre el raster base e incremental para evaluar diferencias y ganancias de detalle.")
+    report.append("Comparison of a base and a second raster to measure differences and gains in detail.")
     report.append("")
-    report.append("## Datos de Entrada")
+    report.append("## Inputs")
     report.append(f"- **{name1}**: {path1 or 'N/A'}")
     report.append(f"- **{name2}**: {path2 or 'N/A'}")
-    report.append(f"- **Píxeles superpuestos válidos**: {metrics['num_pixels']:,}")
+    report.append(f"- **Valid overlapping pixels**: {metrics['num_pixels']:,}")
     report.append("")
-    report.append("## Métricas de Comparación")
-    report.append("| Métrica | Valor | Interpretación |")
+    report.append("## Comparison metrics")
+    report.append("| Metric | Value | Interpretation |")
     report.append("| --- | --- | --- |")
-    report.append(f"| **Correlación de Pearson** | {metrics['pearson_correlation']:.4f} | 1.0 = idénticos, 0.0 = linealmente independientes |")
-    report.append(f"| **Diferencia Absoluta Media (MAD)** | {metrics['mean_absolute_difference']:.4f} | Magnitud promedio de diferencia por píxel |")
-    report.append(f"| **Diferencia Cuadrática Media (RMSD)** | {metrics['root_mean_square_difference']:.4f} | Raíz del error cuadrático medio global |")
+    report.append(f"| **Pearson correlation** | {metrics['pearson_correlation']:.4f} | 1.0 = identical, 0.0 = linearly independent |")
+    report.append(f"| **Mean absolute difference (MAD)** | {metrics['mean_absolute_difference']:.4f} | Average difference per pixel |")
+    report.append(f"| **Root mean square difference (RMSD)** | {metrics['root_mean_square_difference']:.4f} | Square root of the mean squared difference |")
     report.append("")
-    report.append("## Análisis de Detalle e Información")
-    report.append("| Raster | Entropía de Shannon (bits) | Contraste Local (Gradiente medio) |")
+    report.append("## Detail and information")
+    report.append("| Raster | Shannon entropy (bits) | Local contrast (mean gradient) |")
     report.append("| --- | --- | --- |")
     report.append(f"| **{name1}** | {metrics['entropy'][name1]:.4f} | {metrics['contrast'][name1]:.4f} |")
     report.append(f"| **{name2}** | {metrics['entropy'][name2]:.4f} | {metrics['contrast'][name2]:.4f} |")
-    report.append(f"| **Diferencia / Ratio** | Ganancia: {metrics['entropy']['gain']:.4f} bits | Ratio de contraste: {metrics['contrast']['ratio']:.4f}x |")
+    report.append(f"| **Difference / ratio** | Gain: {metrics['entropy']['gain']:.4f} bits | Contrast ratio: {metrics['contrast']['ratio']:.4f}x |")
     report.append("")
-    report.append("### Notas de Interpretación:")
-    report.append(f"- **Entropía de Shannon**: Mide el grado de detalle e información visual de la imagen. Valores más altos indican una mayor cantidad de rasgos/micro-relieves capturados.")
-    report.append(f"- **Contraste Local (Gradiente)**: Indica qué tan pronunciadas son las transiciones locales (bordes y pendientes). Un ratio > 1.0 significa que {name2} resalta los detalles del terreno con mayor fuerza que {name1}.")
+    report.append("### Interpretation")
+    report.append("- **Shannon entropy** measures the amount of visual detail in the image. Higher values indicate more captured features and micro-relief.")
+    report.append(f"- **Local contrast** measures how sharp local transitions such as edges and slopes are. A ratio above 1.0 means that {name2} emphasizes terrain detail more strongly than {name1}.")
 
     return "\n".join(report)

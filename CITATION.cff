@@ -5,16 +5,13 @@ type: software
 authors:
   - family-names: Zavaleta
     given-names: Jordan
-version: 1.1.0
+version: 1.1.1
 date-released: 2026-12-20
 doi: 10.5281/zenodo.25421849
 identifiers:
   - type: doi
     value: 10.5281/zenodo.25421849
     description: Concept DOI for all versions
-  - type: doi
-    value: 10.5281/zenodo.25454885
-    description: Version 1.1.0
 repository-code: "https://github.com/jordan-zav/MorphoDEM"
 url: "https://pypi.org/project/morphodem/"
 license: GPL-3.0-or-later

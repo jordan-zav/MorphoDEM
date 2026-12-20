@@ -1,102 +1,55 @@
-# Memory, tiling and additional hydrology
+# Memory, block processing and hydrology
 
 English | [Español](SCALABILITY.es.md)
 
-Local Dominance, ASVF, MSRM and VAT use block halos. Hillshade PCA needs the full grid and its memory estimate grows with the number of directions.
-
-MorphoDEM focuses on geomorphometry and relief visualization. The hydrological
-methods already present remain an additional toolset with different memory
-requirements. A block-size setting is not a universal RAM limit.
+Most MorphoDEM methods work on blocks of the DEM, so a block size bounds the working memory of a single product. Hillshade PCA and the hydrology tools need the whole grid. A block size is never a limit on the total memory of the process.
 
 ## Local terrain products
 
-Local processing reads windows with method-specific halos. Derivatives, focal
-statistics and geomorphon searches use enough surrounding cells to match the
-full-grid computation. Raster edges remain real raster edges; internal block
-boundaries are not treated as separate DEM boundaries.
+Block processing reads each window with a method-specific halo. Derivatives, focal statistics, relief visualizations and geomorphon searches read enough surrounding cells to reproduce the full-grid result. Raster edges stay real edges; internal block boundaries are not treated as DEM boundaries.
 
-Window dimensions, halo size and simultaneous arrays control working memory.
-Large windows can still require substantial memory. Python, GDAL, optional Rust,
-open datasets and host caches contribute to total process use.
+Working memory depends on the block size, the halo and the number of arrays held at once. Large windows can still need substantial memory. Python, GDAL, the optional Rust kernels, open datasets and host caches add to the total.
+
+Local dominance, anisotropic sky-view factor, MSRM and VAT use block halos. Hillshade PCA loads the whole grid, and its memory estimate grows with the number of directions.
 
 ## Globally normalized RRIM
 
-The seven experimental variants use multiple windowed passes. Components are
-written to disk, their ranges are collected globally, and the same normalization
-range is used over the whole DEM. This avoids independent per-block stretching.
+The seven experimental RRIM variants run several windowed passes. Intermediate components are written to disk, their ranges are collected over the whole DEM, and one normalization range is applied everywhere. This avoids stretching each block independently.
 
     morphodem compute --dem dem.tif --out outputs/rrim.tif --method rrim_plus --window 15 --tile-size 512 --scratch-dir scratch/rrim
 
-A zero tile size requests full-array processing. In direct QGIS Compute/Compute
-Batch tools the scratch directory can be selected. The dock uses the normal
-session/system temporary location for RRIM stages.
+A tile size of zero requests full-array processing. The Processing tools Compute any method and Compute any method on a folder of DEMs accept a scratch directory. Otherwise MorphoDEM uses the folder in the MORPHODEM_SESSION_DIR environment variable, if set, or the system temporary folder.
 
-Scratch storage can grow to several times the input size. Each run has a unique
-stage directory under the selected scratch root, local session session or system
-temporary directory. Stages and pipeline.json are retained for review. The
-pipeline manifest records operation inputs/outputs, halos, global ranges,
-largest read window and complete/failed status.
+Scratch storage can grow to several times the input size. Each run creates a unique stage folder whose stages and pipeline.json are kept for review. The pipeline manifest records the inputs and outputs of each operation, halos, global ranges, the largest window read and whether the run completed or failed.
 
-The Rasterio path requests a 32 MiB GDAL cache during streamed evaluation. The
-native GDAL fallback deliberately preserves QGIS's existing global cache settings.
-Neither path promises an exact process-wide memory ceiling.
-
-Both streaming and full-array RRIM use rectangular cell spacing for gradients.
-Local statistics use pixel windows and the seven compositions remain experimental.
+With Rasterio, streamed evaluation requests a 32 MiB GDAL cache. The native GDAL backend keeps the cache settings of the host, such as QGIS. Neither backend sets an exact limit on process memory. Setting MORPHODEM_RASTER_BACKEND to gdal forces the native GDAL backend.
 
 ## Hydrology
 
-Full-grid file computation has a conservative estimate of 512 bytes per cell,
-with a default 1024 MiB budget configured through MORPHODEM_MEMORY_LIMIT_MB.
-A rejected job is not converted to tiled hydrology. Review available RAM before
-raising the value; this is not an exact process RSS bound. Cooperative checkpoints
-allow cancellation during flood filling and routing. Interrupted products have
-separate staging names and do not replace a completed destination.
+Hydrology tools load the whole grid. Before computing, a conservative estimate of 512 bytes per cell is compared with a budget of 1024 MiB by default, configurable through MORPHODEM_MEMORY_LIMIT_MB. A rejected run is not converted to block processing. Available RAM should be checked before raising the budget; the estimate is not an exact limit on resident memory. Cancellation checkpoints run during depression filling and routing, and interrupted products never replace a completed output.
 
 | Method | Convention |
 | --- | --- |
-| fill_depressions | Priority-Flood filling |
-| flow_accumulation_d8 | Contributing-cell count, including the cell itself |
-| twi_d8 | TWI from D8 contributing area and filled-DEM slope |
+| fill_depressions | Priority-Flood filling of closed depressions |
 | flow_direction_d8 | 0 outlet; 1 N, 2 NE, 3 E, 4 SE, 5 S, 6 SW, 7 W, 8 NW |
-| drainage_basins_d8 | Final D8 outlet labels, starting at 1 in row-major outlet order |
-| flow_length_d8 | Downstream distance to the outlet, in CRS horizontal units |
-| flow_accumulation_mfd | Fractional contributing-cell count, including the cell itself |
-| twi_mfd | TWI using the multiple-flow contributing area |
-| spi_d8 | Log stream power index from D8 specific area and filled-DEM slope |
-| sti_d8 | Dimensionless sediment transport index from the same area and slope, using metres |
+| flow_accumulation_d8 | Contributing cells, including the cell itself |
+| flow_accumulation_mfd | Fractional contributing cells, including the cell itself |
+| flow_length_d8 | Downstream distance to the outlet, in horizontal CRS units |
+| drainage_basins_d8 | D8 outlet labels starting at 1, in row-major outlet order |
+| stream_order_strahler | Strahler order of cells whose accumulation reaches the stream threshold (default 50); other cells are 0 |
+| hand | Height above the first downstream stream cell, in elevation units; streams are 0 |
+| twi_d8, twi_mfd | Topographic wetness index from D8 or MFD contributing area and filled-DEM slope |
+| spi_d8 | Logarithm of the stream power index from D8 specific area and slope |
+| sti_d8 | Dimensionless sediment transport index from the same area and slope, in metres |
 
-Routing uses Priority-Flood depression filling. D8 chooses the steepest
-descending neighbor; MFD weights descending neighbors by slope to power 1.1 and
-normalizes their contributions. Filled flats with no descent use the flood
-parent tree. Raster boundaries and NoData holes are open outlet boundaries.
-This deterministic treatment is not an observation of actual channel positions.
+Routing fills depressions with Priority-Flood. D8 chooses the steepest descending neighbour; MFD weights descending neighbours by slope to the power 1.1 and normalizes their contributions. Flats drain along the flood parent tree. Raster edges and NoData holes act as open outlets. This deterministic treatment does not locate real channels.
 
-Both TWI variants use an approximate contour width of sqrt(pixel area) and a
-slope-tangent floor of 1e-6. No additional contour-length weighting is applied.
-The implementations are not claimed numerically identical to every SAGA or
-RichDEM option. See the [RichDEM flow metrics](https://richdem.readthedocs.io/en/latest/flow_metrics.html)
-and [SAGA flow accumulation](https://saga-gis.sourceforge.io/saga_tool_doc/9.9.1/ta_hydrology_1.html)
-references for method context.
+Both wetness indices use a contour width of the square root of the pixel area and a minimum slope tangent of 1e-6. The implementations are not claimed to match every option of SAGA GIS or RichDEM; their [flow metrics](https://richdem.readthedocs.io/en/latest/flow_metrics.html) and [flow accumulation](https://saga-gis.sourceforge.io/saga_tool_doc/9.9.1/ta_hydrology_1.html) documentation give context.
 
-These methods currently hold the whole routing grid in memory. Requesting
-blocks triggers an explicit full-grid fallback. Float32 products lose exact
-integer counts above 2^24; excessive basin-label counts are rejected to avoid
-label collisions. Vector networks, Strahler order and external pour-point basin
-delineation are not implemented.
+Float32 outputs lose exact integer counts above 2^24, and runs that would produce too many basin labels are rejected to avoid label collisions. Vector stream networks and basin delineation from external pour points are not implemented.
 
-## Recipes and evidence
+## Recipes
 
-Recipes validate methods, parameters and actual raster resolution before
-computing. Manifests record input/output hashes and recheck the source at the
-end. See [Automation](AUTOMATION.md) for cancellation, failures and reservations.
+Recipes validate methods, parameters and the actual raster resolution before computing. Manifests record input and output hashes and check the source again at the end. [Automation](AUTOMATION.md) describes cancellation, failures and reserved folders.
 
-The source tests check local and streamed/full-grid consistency, including
-NoData and boundaries. The synthetic notebook checks analytical slope and TRI,
-MFD conservation and one RRIM+ full/block comparison. These are numerical checks,
-not regional performance measurements or field validation. Benchmark tile
-microtests do not establish spatial continuity of production rasters.
-
-Real QGIS 3.44.12 integration has been checked on Windows without Rasterio.
-Other platforms, larger regional DEMs and optimized I/O/scratch usage remain
-work items. See [Tested scope and limitations](LIMITATIONS.md) and [Development](DEVELOPMENT.md).
+The automated tests compare block and full-grid results, including NoData and raster edges. These are numerical checks, not regional performance measurements or field validation. [Tested scope and limitations](LIMITATIONS.md) lists the tested platform.

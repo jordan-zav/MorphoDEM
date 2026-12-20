@@ -83,13 +83,12 @@ solo el contraste de signos heredado.
 
 Se verifican las diez formas con perfiles sintéticos construidos, los 6.561
 patrones ternarios y su reducción a 498 clases, invariancia por rotación,
-umbrales, salto interior, NoData y equivalencia entre bloques y DEM completo.
-Además de las pruebas de adaptadores con API anfitriona sustituida, se ejecutó
-QGIS 3.44.12 real en Windows con perfil aislado y Qt fuera de pantalla. Se
-comprobaron los algoritmos y una capa categorizada. Sigue pendiente una sesión
-manual completa. El 6 de noviembre de 2026, el modo básico anglev1 coincidió con
-GRASS 8.5 en las 114.302 celdas interiores comparadas del DEM público, con radio
-de 4 celdas, salto 0 y umbral de 1 grado. No implica equivalencia de otras opciones.
+umbrales, salto interior, NoData y equivalencia entre bloques y MDE completo.
+QGIS 3.44.12 ejecuta los algoritmos y el estilo categorizado. El modo básico
+anglev1 coincidió con r.geomorphon de GRASS GIS en todas las celdas interiores
+comparadas con horizontes completos, en nueve combinaciones de radio, salto y
+planitud sobre tres MDE públicos. No implica equivalencia con GRASS en otras
+opciones, cerca de NoData ni en campo.
 
 No se implementan corrección extendida de formas, distancias de relajación del
 umbral, comparación anglev2/anglev2_distance ni métricas geométricas adicionales.

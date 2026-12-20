@@ -1,77 +1,54 @@
 # MorphoDEM for QGIS
 
-[Methods and references](../docs/METHODS.md) · [Métodos y referencias](../docs/METHODS.es.md)
-
 <img src="icon.png" alt="MorphoDEM icon" width="64">
 
 English | [Español](README.es.md)
 
-The MorphoDEM Workbench plugin uses the NumPy and GDAL libraries supplied by QGIS. The ZIP includes the Python core. QGIS 3.44.12 on Windows is the tested host within the declared 3.28–3.99 range.
+MorphoDEM Workbench is a QGIS plugin for relief visualization, micro-relief and geomorphometry: 53 terrain methods and 64 Processing tools. It runs on the NumPy and GDAL libraries supplied by QGIS and installs nothing else. The interface follows the QGIS language, English or Spanish.
 
-## Installation and workbench
+## Installation
 
-Plugins → Manage and Install Plugins → Install from ZIP accepts the plugin archive. A source checkout produces the archive with the following command.
+In QGIS, open **Plugins → Manage and Install Plugins**, search for MorphoDEM and install it. To install a specific version, download its ZIP from the [GitHub releases](https://github.com/jordan-zav/MorphoDEM/releases) and use **Install from ZIP**. Restart QGIS after replacing an older version.
 
-    python scripts/build_qgis_plugin.py --out-dir dist/qgis
+The plugin declares QGIS 3.28–3.99 and is tested on QGIS 3.44.12 for Windows.
 
-Raster → MorphoDEM → MorphoDEM opens the panel. Project layer selects a single-band DEM with a projected CRS and matching horizontal and elevation units. Add product stores a snapshot of the parameters. Removing and adding a product replaces its settings. Each product uses the original DEM.
+## Workbench panel
 
-Run and add layers creates a separate run folder and loads completed layers. Run log records paths and errors. Save recipe exports portable JSON. Load recipe preserves resolution assumptions, which are checked against both pixel dimensions.
+**Raster → MorphoDEM → MorphoDEM** opens the panel.
 
-[Empty workbench](../docs/images/qgis_workbench_empty.png) · [Completed run](../docs/images/qgis_workbench_results.png) · [Processing toolbox](../docs/images/qgis_processing_toolbox.png) · [Geomorphons parameters](../docs/images/qgis_geomorphons_dialog.png)
+1. **Input DEM**: choose a single-band DEM in a projected CRS whose horizontal and elevation units match.
+2. **Terrain products**: choose a group and a method. The information line shows a short description and its reference.
+3. **Parameters**: set the method parameters and press **Add product**. Each product keeps its own parameters and is computed from the original DEM; the list is not a chain of filters.
+4. **Outputs**: choose a folder and press **Run and add layers**. Each run creates its own folder and the finished layers are added to the project.
 
-Octagon earthworks in Newark, Ohio. The simple local relief model (SLRM, 31-pixel window) overlays multidirectional hillshade. The public-domain [USGS 3DEP](https://www.usgs.gov/3d-elevation-program) lidar DEM was reprojected from WGS 84 (EPSG:4326) to WGS 84 / UTM zone 17N (EPSG:32617) at 1 m spacing.
+**Save recipe** and **Load recipe** store and reuse the product list as portable JSON. The **Run log** tab records outputs and errors.
 
-## Processing and automation
+![Completed run](../docs/images/qgis_workbench_results.png)
 
-The catalogue includes Gaussian SLRM, Hesse LRM with local interpolation at zero
-crossings, signed three-scale MSTP, HAND and D8 Strahler stream order.
+Octagon earthworks in Newark, Ohio: simple local relief model (SLRM, 31-pixel window) over multidirectional hillshade. USGS 3DEP 1 m lidar DEM (public domain), reprojected to WGS 84 / UTM zone 17N.
 
-The provider ID is morphodem_rrim_suite. Its 64 tools comprise:
+## Processing toolbox
 
-- 53 named methods with terrain_ followed by the method identifier;
-- suite compute and folder compute;
-- single/folder benchmarks;
-- curvature, TPI/wetness and two geomorphon blocks;
-- classic RRIM generation and RGB composition;
-- run_recipe, shown as Run portable recipe in the **Batch, recipes and benchmarks** group.
+The **MorphoDEM** provider groups its tools by task: Relief visualization; Red relief image map (RRIM); Slope and aspect; Curvature; Topographic position and roughness; Landforms; Hydrology; and Batch, recipes and benchmarks. Every tool shows its description, formula, parameters and references in the help panel of its dialog.
 
-The original ten tool IDs and indices of all 43 previous methods are retained
-for existing models. Processing batches and Model Designer support repeatable jobs. Each recipe run requires a fresh output folder. The manifest records
-input/output hashes and completion, cancellation or failure.
+![Processing toolbox](../docs/images/qgis_processing_toolbox.png)
 
-The ZIP contains AUTOMATION.md in English, AUTOMATION.es.md in Spanish,
-recipe.schema.json and runnable examples. In a source checkout the guides are
-in docs. Input/output paths and arbitrary Python code cannot be injected through
-recipe parameters; the executor accepts explicit method and parameter names.
+![Geomorphons dialog with its help](../docs/images/qgis_geomorphons_dialog.png)
 
-## Methods, memory and known limits
+The tools work in Processing batch mode and in the Model Designer. Tool identifiers stay stable across versions, so saved models keep working. The **Run portable recipe** tool runs a recipe saved from the panel.
 
-Relief visualization groups Local Dominance, Anisotropic Sky-View Factor,
-Hillshade PCA, Multi-Scale Relief Model and VAT. All five use NumPy alone.
-Hillshade PCA uses the whole DEM and a direction-dependent memory check. The
-other four use pixel halos. Generic and batch Processing forms use
-RELIEF_AZIMUTH for ASVF/VAT and MSRM_SCALES for MSRM.
+![Empty workbench](../docs/images/qgis_workbench_empty.png)
 
-**Slope and aspect** includes the two aspect components. **Curvature** covers five curvature measures. **Topographic position and roughness** groups local statistics. **Relief visualization** includes openness difference. **Landforms** groups the geomorphon models. Hydrology includes D8 SPI and STI on the filled DEM. STI requires metre units.
-RRIM gradients use rectangular DEM spacing.
+## Good to know
 
-The seven core RRIM variants are experimental compositions and are separate from the
-classic generator/composer. The legacy wetness proxy is distinct from TWI
-computed using flow accumulation. Hydrology is an additional toolset and still
-loads the entire DEM; block size does not limit its memory use.
+- The seven RRIM variants are experimental visual composites. The **RRIM classic generator** and **RRIM classic RGB composer** reproduce the classic workflow.
+- Hydrology tools load the whole DEM. A memory check stops runs estimated above 1024 MiB, configurable through the MORPHODEM_MEMORY_LIMIT_MB environment variable.
+- No vertical unit conversion is applied.
 
-Local products use block halos. Streamed RRIM uses global normalization and
-retains disk stages. The GDAL fallback preserves the host's cache configuration.
-No automatic vertical-unit conversion is performed.
+## Documentation
 
-The ZIP has been executed with real QGIS Processing and offscreen Qt widgets
-using an isolated profile. Checks cover all 64 tools, synthetic numerical
-comparisons, shared recipes, background tasks, categorized styles and unload.
-The 0.5.2 checks also cover a public DEM, GDAL slope agreement, GRASS basic
-geomorphon agreement, active-task unload and an extended synthetic tile workload.
-Classic RRIM preserves rectangular grids and composes three RGB bands with an
-internal validity mask directly, without a PNG/layout render. Full-grid work
-uses a conservative memory preflight configured by MORPHODEM_MEMORY_LIMIT_MB
-(1024 MiB by default). This is an estimate, not a hard process RAM ceiling.
-Manual sessions, other platforms and broader independent scientific validation remain pending.
+- [User guide](https://github.com/jordan-zav/MorphoDEM/blob/main/docs/USER_GUIDE.md)
+- [Methods and references](https://github.com/jordan-zav/MorphoDEM/blob/main/docs/METHODS.md)
+- [Automation: recipes, Python API and CLI](https://github.com/jordan-zav/MorphoDEM/blob/main/docs/AUTOMATION.md), also included in this ZIP as AUTOMATION.md together with recipe.schema.json and examples
+- [Tested scope and limitations](https://github.com/jordan-zav/MorphoDEM/blob/main/docs/LIMITATIONS.md)
+- [Issue tracker](https://github.com/jordan-zav/MorphoDEM/issues)

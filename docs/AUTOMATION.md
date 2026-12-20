@@ -113,7 +113,7 @@ products and at cooperative tile, direction and hydrology checkpoints. A native
 operation may complete before responding. A cancelled run returns completed outputs
 and a manifest marked cancelled; inspect that status before declaring success.
 
-The API function recommend still returns its historical recommendation structure.
+The API function recommend keeps its original recommendation structure.
 save_recipe converts it to portable JSON. Existing calls through
 pymorphodem.recommendations.execute_recipe remain available as a compatibility
 adapter. Direct raster/array APIs, such as compute_rrim and compute_rrim_array,
@@ -131,7 +131,7 @@ remain available when a recipe is unnecessary.
 | anisotropy_weight / roughness_weight / structural_weight | 0.35 / 0.25 / 0.15 |
 
 The panel starts with azimuth 45 and block size 512 and saves those explicit
-values. Direct Processing compute tools retain historical defaults: azimuth 45,
+values. Direct Processing compute tools keep their own defaults: azimuth 45,
 directional weight 0.6, anisotropy weight 0.3 and structural weight 0.2.
 Set parameters explicitly when comparing a direct Processing call with a recipe.
 Every frontend uses the same numerical engine, but initial UI defaults are not

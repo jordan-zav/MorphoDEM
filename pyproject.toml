@@ -32,7 +32,6 @@ Issues = "https://github.com/jordan-zav/MorphoDEM/issues"
 raster = ["rasterio>=1.3"]
 scientific = ["scipy>=1.10", "scikit-image>=0.21", "numba>=0.58", "xarray>=2023.1.0"]
 dev = ["pytest>=7", "rasterio>=1.3", "matplotlib>=3.7", "ruff", "build", "twine>=6.1"]
-notebooks = ["nbformat>=5.9", "nbclient>=0.8", "ipykernel>=6.25", "matplotlib>=3.7", "rasterio>=1.3"]
 
 [project.scripts]
 morphodem = "pymorphodem.cli.commands:main"

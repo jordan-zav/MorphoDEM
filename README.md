@@ -67,9 +67,9 @@ The seven core RRIM variants are experimental compositions. The two classic tool
 
 ## Installation
 
-For the Python API and console tools, use Python 3.10 or newer. To install the release wheel, run **python -m pip install morphodem-1.1.0-py3-none-any.whl** in its download directory. From a checkout, run **python -m pip install .** or **python -m pip install ".[raster]"** for GeoTIFF I/O with Rasterio. The base package requires NumPy. The standalone commands are **morphodem-standalone** and **morphodem-gui** (Tk required for the GUI).
+**QGIS plugin.** In QGIS, open Plugins → Manage and Install Plugins and search for **MorphoDEM Workbench**, listed in the [QGIS plugin repository](https://plugins.qgis.org/plugins/morphodem/). The ZIP of each [release](https://github.com/jordan-zav/MorphoDEM/releases/latest) also works with **Install from ZIP**.
 
-The [QGIS plugin repository](https://plugins.qgis.org/plugins/morphodem/) lists **MorphoDEM Workbench** under Plugins → Manage and Install Plugins. The [release ZIP](https://github.com/jordan-zav/MorphoDEM/releases/latest) also works with **Install from ZIP**. The plugin folder is named **morphodem**.
+**Python package.** With Python 3.10 or newer, run **python -m pip install morphodem**, or **python -m pip install "morphodem[raster]"** to read and write GeoTIFF through Rasterio. The base package only requires NumPy. It provides the **morphodem** command, the **morphodem-standalone** batch tool and the **morphodem-gui** desktop interface (Tk required).
 
 ## Terrain Workbench in QGIS
 
@@ -81,7 +81,7 @@ Octagon earthworks in Newark, Ohio. The simple local relief model (SLRM, 31-pixe
 
 [Empty workbench](https://github.com/jordan-zav/MorphoDEM/blob/main/docs/images/qgis_workbench_empty.png) · [Completed run](https://github.com/jordan-zav/MorphoDEM/blob/main/docs/images/qgis_workbench_results.png) · [Processing toolbox](https://github.com/jordan-zav/MorphoDEM/blob/main/docs/images/qgis_processing_toolbox.png) · [Geomorphons parameters](https://github.com/jordan-zav/MorphoDEM/blob/main/docs/images/qgis_geomorphons_dialog.png)
 
-The **morphodem_rrim_suite** provider registers 53 individual methods, eight suite tools, two classic RRIM tools and one recipe runner. The [user guide](https://github.com/jordan-zav/MorphoDEM/blob/main/docs/USER_GUIDE.md) covers inputs, outputs and Processing.
+The Processing provider registers one tool for each of the 53 methods and 11 general tools for batch runs, recipes, benchmarks and the classic RRIM. Each tool shows its description, formula and references in its help panel. The interface follows the QGIS language, English or Spanish. The [user guide](https://github.com/jordan-zav/MorphoDEM/blob/main/docs/USER_GUIDE.md) covers inputs, outputs and Processing.
 
 ## Python and CLI
 
@@ -98,3 +98,7 @@ The [automation guide](https://github.com/jordan-zav/MorphoDEM/blob/main/docs/AU
 The declared QGIS range is 3.28–3.99. The [documented checks](https://github.com/jordan-zav/MorphoDEM/blob/main/docs/LIMITATIONS.md) cover QGIS 3.44.12 on Windows. Full-grid hydrology uses a memory estimate with a default threshold of 1024 MiB, configurable through MORPHODEM_MEMORY_LIMIT_MB. The [scalability guide](https://github.com/jordan-zav/MorphoDEM/blob/main/docs/SCALABILITY.md) explains the limits.
 
 The gallery uses USGS 3DEP 1 m bare-earth LiDAR (public domain) and Copernicus DEM GLO-30 (© DLR / Airbus / ESA). The code uses [GPL-3.0-or-later](https://github.com/jordan-zav/MorphoDEM/blob/main/LICENSE).
+
+## Citation
+
+Cite MorphoDEM through its Zenodo concept DOI, which covers all versions: [10.5281/zenodo.25421849](https://doi.org/10.5281/zenodo.25421849). [CITATION.cff](https://github.com/jordan-zav/MorphoDEM/blob/main/CITATION.cff) provides the metadata. When a result depends on a specific method, cite also the original references listed in [Methods and references](https://github.com/jordan-zav/MorphoDEM/blob/main/docs/METHODS.md).

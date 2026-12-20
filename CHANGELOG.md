@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.1
+
+- Rewrote the QGIS plugin guide and the documentation index, added a tested scope and limitations page in English and Spanish, and corrected the scalability and hydrology notes.
+- Renamed the Spanish guides to the *.es.md pattern.
+- Tool help links now point to the documentation of the installed version.
+- Comparison reports and recommendation notes from the API and CLI are written in English.
+- Removed internal development records from the source repository.
+
 ## 1.1.0
 
 - Grouped QGIS Processing tools by task and gave them readable names.
