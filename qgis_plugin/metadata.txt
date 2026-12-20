@@ -1,7 +1,8 @@
 [general]
 name=MorphoDEM Workbench
 qgisMinimumVersion=3.28
-qgisMaximumVersion=3.99
+qgisMaximumVersion=4.99
+supportsQt6=True
 description=Relief, micro-relief and geomorphometry workbench for QGIS (53 methods, 64 Processing tools, NumPy and GDAL supplied by QGIS)
 about=MorphoDEM is a QGIS terrain and micro-relief workbench with 53 methods and 64 Processing algorithms using NumPy and GDAL supplied by QGIS. Raster > MorphoDEM > MorphoDEM opens the terrain panel.
     Supersedes QGIS-RRIM (now deprecated), which is integrated inside MorphoDEM with direct block-wise classic RRIM RGB generation.
@@ -9,8 +10,11 @@ about=MorphoDEM is a QGIS terrain and micro-relief workbench with 53 methods and
     Geomorphometry and landforms: Slope, Aspect, Northness/Eastness, Curvatures (Profile, Plan, Mean, Tangential, Gaussian), TPI, DEV, TRI, Riley TRI, VRM, Elevation Std, Local Relief, Surface Area Ratio and Geomorphons.
     Basic morphological hydrology support: Priority-Flood depression filling, D8/MFD flow accumulation, TWI, SPI, STI, HAND and Strahler stream order.
     Reproducible workflows: Dockable workbench with background tasks and reusable JSON recipes shared across QGIS, Python API and CLI (headless-ready for non-QGIS pipelines).
-    Tested platform: QGIS 3.44.12 on Windows (declared range 3.28-3.99 is broader than tested). Seven legacy RRIM variants remain experimental visual composites. Global hydrology tools keep documented full-grid memory limits.
-changelog=1.1.1
+    Tested platforms: QGIS 3.44.12 and 4.4.1 on Windows (declared range 3.28-4.99 is broader than tested). Seven legacy RRIM variants remain experimental visual composites. Global hydrology tools keep documented full-grid memory limits.
+changelog=1.2.0
+    - Support QGIS 4 and Qt 6 while retaining QGIS 3.28 and later.
+    - Explain full-grid hydrology limits and point to dedicated watershed tools.
+    1.1.1
     - Documentation: rewritten plugin guide, tested scope and limitations page, corrected scalability and hydrology notes, and Spanish guides named *.es.md.
     - Tool help links now point to the documentation of the installed version.
     - Comparison reports and recommendation notes are written in English.
@@ -32,7 +36,7 @@ changelog=1.1.1
     - Added reusable recipes shared by the workbench, Processing, Python API and CLI.
     0.5.0
     - Made QGIS the primary desktop interface with a dockable workbench, background tasks and styled results.
-version=1.1.1
+version=1.2.0
 author=Jordan Zavaleta
 email=jordanzav@gisgeo.dev
 repository=https://github.com/jordan-zav/MorphoDEM

@@ -10,7 +10,7 @@ MorphoDEM Workbench is a QGIS plugin for relief visualization, micro-relief and 
 
 In QGIS, open **Plugins → Manage and Install Plugins**, search for MorphoDEM and install it. To install a specific version, download its ZIP from the [GitHub releases](https://github.com/jordan-zav/MorphoDEM/releases) and use **Install from ZIP**. Restart QGIS after replacing an older version.
 
-The plugin declares QGIS 3.28–3.99 and is tested on QGIS 3.44.12 for Windows.
+The plugin declares QGIS 3.28–4.99 and is tested on QGIS 3.44.12 and 4.4.1 for Windows.
 
 ## Workbench panel
 

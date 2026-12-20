@@ -6,7 +6,7 @@
 
 ## Instalación y entrada
 
-El [ZIP del complemento](https://github.com/jordan-zav/MorphoDEM/releases/latest) se instala desde Complementos → Administrar e instalar complementos → Instalar a partir de ZIP. La [guía de desarrollo](DEVELOPMENT.md) describe el empaquetado desde las fuentes. QGIS proporciona NumPy y GDAL. Tras una actualización, el reinicio de QGIS recarga el núcleo. Se declara compatibilidad con 3.28–3.99 y se ha probado QGIS 3.44.12 en Windows.
+El [ZIP del complemento](https://github.com/jordan-zav/MorphoDEM/releases/latest) se instala desde Complementos → Administrar e instalar complementos → Instalar a partir de ZIP. La [guía de desarrollo](DEVELOPMENT.md) describe el empaquetado desde las fuentes. QGIS proporciona NumPy y GDAL. Tras una actualización, el reinicio de QGIS recarga el núcleo. Se declara compatibilidad con 3.28–4.99 y se ha probado QGIS 3.44.12 y 4.4.1 en Windows.
 
 Se utiliza un MDE local de una banda, preferiblemente un GeoTIFF con máscara NoData. Las derivadas físicas requieren una grilla proyectada sin rotación, orientada al norte y con unidades horizontales y verticales coincidentes. Un MDE geográfico requiere reproyección. La asignación de un CRS por sí sola conserva las coordenadas. Las unidades y el datum vertical requieren verificación independiente.
 

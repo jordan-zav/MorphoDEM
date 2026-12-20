@@ -4,7 +4,7 @@
 
 ## Plataforma probada
 
-- QGIS 3.44.12 en Windows con Python 3.12. El plugin declara QGIS 3.28–3.99, pero solo esta instalación se ha probado de principio a fin. QGIS 4 no se declara compatible.
+- En Windows se probó el ZIP en QGIS 3.44.12 (Qt 5.15.13) y 4.4.1 (Qt 6.11.3), ambos con Python 3.12. Con perfiles aislados y sin pantalla se comprobaron el registro de 64 algoritmos en ocho grupos, el panel en español y ocho ejecuciones sobre un MDE sintético de 65 × 65 celdas. El rango declarado es 3.28–4.99. Las demás versiones no se probaron.
 - El paquete de Python se prueba en Windows y Ubuntu con Python 3.10, 3.11 y 3.12. Los núcleos opcionales en Rust se compilan y prueban en la integración continua, pero no forman parte de la wheel publicada.
 
 ## Comparaciones de referencia

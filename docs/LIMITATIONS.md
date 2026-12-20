@@ -4,7 +4,7 @@ English | [Español](LIMITATIONS.es.md)
 
 ## Tested platform
 
-- QGIS 3.44.12 on Windows with Python 3.12. The plugin declares QGIS 3.28–3.99, but only this installation has been exercised end to end. QGIS 4 is not declared supported.
+- The ZIP was tested on Windows with QGIS 3.44.12 (Qt 5.15.13) and 4.4.1 (Qt 6.11.3), both with Python 3.12. Offscreen checks with isolated profiles covered registration of 64 algorithms in eight groups, the Spanish Workbench and eight runs on a synthetic 65 × 65 DEM. The declared range is 3.28–4.99. Other versions were not tested.
 - The Python package is tested on Windows and Ubuntu with Python 3.10, 3.11 and 3.12. The optional Rust kernels are built and tested in continuous integration but are not part of the published wheel.
 
 ## Reference comparisons

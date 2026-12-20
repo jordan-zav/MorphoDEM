@@ -6,7 +6,7 @@ English | [Español](USER_GUIDE.es.md)
 
 ## Installation and input
 
-The [plugin ZIP](https://github.com/jordan-zav/MorphoDEM/releases/latest) installs through Plugins → Manage and Install Plugins → Install from ZIP. The [build guide](DEVELOPMENT.md) covers installation from source. QGIS supplies NumPy and GDAL. Restarting QGIS after an upgrade reloads the bundled core. The declared range is 3.28–3.99. Testing covered QGIS 3.44.12 on Windows.
+The [plugin ZIP](https://github.com/jordan-zav/MorphoDEM/releases/latest) installs through Plugins → Manage and Install Plugins → Install from ZIP. The [build guide](DEVELOPMENT.md) covers installation from source. QGIS supplies NumPy and GDAL. Restarting QGIS after an upgrade reloads the bundled core. The declared range is 3.28–4.99. Testing covered QGIS 3.44.12 and 4.4.1 on Windows.
 
 The input is a local single-band DEM, preferably a GeoTIFF with a NoData mask. Physical derivatives require a north-up, unrotated projected grid with matching horizontal and elevation units. A geographic DEM requires reprojection. Assigning a CRS alone leaves coordinates unchanged. Vertical units and datum require independent verification.
 

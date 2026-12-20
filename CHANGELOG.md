@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0
+
+- Added QGIS 4 and Qt 6 compatibility while retaining QGIS 3.28 as the minimum version. Processing IDs and method order are unchanged.
+- Clarified the scope of morphological hydrology in English and Spanish. Memory checks now recommend dedicated tools for large catchments.
+
 ## 1.1.1
 
 - Rewrote the QGIS plugin guide and the documentation index, added a tested scope and limitations page in English and Spanish, and corrected the scalability and hydrology notes.

@@ -10,7 +10,7 @@ MorphoDEM Workbench es un plugin de QGIS para visualización del relieve, micro-
 
 En QGIS se abre **Complementos → Administrar e instalar complementos**, se busca MorphoDEM y se instala. Para instalar una versión concreta, se descarga su ZIP desde las [versiones publicadas en GitHub](https://github.com/jordan-zav/MorphoDEM/releases) y se usa **Instalar a partir de ZIP**. Tras sustituir una versión anterior conviene reiniciar QGIS.
 
-El plugin declara QGIS 3.28–3.99 y está probado en QGIS 3.44.12 para Windows.
+El plugin declara QGIS 3.28–4.99 y está probado en QGIS 3.44.12 y 4.4.1 para Windows.
 
 ## Panel de trabajo
 

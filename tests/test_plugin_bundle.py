@@ -39,7 +39,11 @@ def test_plugin_zip_contains_a_standalone_python_core_and_verified_manifest(tmp_
         assert prefix + "method_algorithm.py" in names
         assert prefix + "vendor/pymorphodem/core/raster_backend.py" in names
         assert prefix + "vendor/pymorphodem/core/hydrology.py" in names
-        assert not any(".devresources" in name or "__pycache__" in name for name in names)
+        assert not any(part.startswith(".") or part == "__pycache__"
+                       for name in names for part in name.split("/"))
+        assert prefix + "compat.py" in names
+        assert metadata["general"]["qgisMinimumVersion"] == "3.28"
+        assert metadata["general"]["qgisMaximumVersion"] == "4.99"
         assert not any(name.endswith((".pyd", "auth.json")) for name in names)
         manifest = json.loads(archive.read(prefix + "bundle_manifest.json"))
         assert "GDAL (provided by QGIS)" in manifest["runtime_dependencies"]
