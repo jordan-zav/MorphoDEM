@@ -29,5 +29,5 @@ def interpolated():
 
 
 def can_cancel():
-    flags = core.QgsTask.Flag
+    flags = getattr(core.QgsTask, "Flag", None)
     return flags.CanCancel if hasattr(flags, "CanCancel") else core.QgsTask.CanCancel

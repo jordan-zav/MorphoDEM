@@ -117,3 +117,20 @@ def test_processing_adapter_writes_real_georeferenced_outputs(
             assert arr[9, 10] == 2  # Existing peak ID is preserved.
         if module == "mdem_geomorphons_los_algorithm" and key == "OUTPUT_CLASS":
             assert arr[9, 10] == 2
+
+
+def test_legacy_processing_enums(processing_host):
+    core = sys.modules["qgis.core"]
+    core.Qgis = SimpleNamespace()
+    core.QgsProcessingParameterDefinition = SimpleNamespace(FlagAdvanced=2)
+    core.QgsProcessingParameterFile = SimpleNamespace(Folder=1)
+    core.QgsMapLayerProxyModel = SimpleNamespace(RasterLayer=4)
+    core.QgsColorRampShader = SimpleNamespace(Interpolated=0)
+    core.QgsTask = SimpleNamespace(CanCancel=2)
+    compat = processing_host("compat")
+    assert compat.NumberType is core.QgsProcessingParameterNumber
+    assert compat.folder_behavior() == 1
+    assert compat.advanced_flag() == 2
+    assert compat.raster_filter() == 4
+    assert compat.interpolated() == 0
+    assert compat.can_cancel() == 2

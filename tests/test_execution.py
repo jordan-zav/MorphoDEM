@@ -57,7 +57,7 @@ def test_full_grid_guard_applies_to_hydrology_with_tiles(tmp_path, monkeypatch):
         ds.write(np.ones((20,20),dtype=np.float32),1)
     monkeypatch.setenv("MORPHODEM_MEMORY_LIMIT_MB", "0.01")
     for tile_size in (0, 8):
-        with pytest.raises(MemoryError):
+        with pytest.raises(MemoryError, match=r'WhiteboxTools.*GRASS GIS.*SAGA GIS.*TauDEM'):
             compute_rrim(source, tmp_path / f"out{tile_size}.tif", method="fill_depressions", tile_size=tile_size)
 
 
