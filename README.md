@@ -10,6 +10,8 @@
 53 terrain methods · 64 Processing tools · Python API and CLI
 
 [![Latest release](https://img.shields.io/github/v/release/jordan-zav/MorphoDEM?color=E06647&label=release)](https://github.com/jordan-zav/MorphoDEM/releases/latest)
+[![PyPI](https://img.shields.io/pypi/v/morphodem?color=3775A9&label=PyPI)](https://pypi.org/project/morphodem/)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25421849.svg)](https://doi.org/10.5281/zenodo.25421849)
 [![QGIS 3.28+](https://img.shields.io/badge/QGIS-3.28%2B-589632?logo=qgis&logoColor=white)](https://plugins.qgis.org/plugins/morphodem/)
 [![Methods: 53](https://img.shields.io/badge/methods-53-1f6feb)](https://github.com/jordan-zav/MorphoDEM/blob/main/README.md#method-catalogue-53-methods)
 [![Dependencies: NumPy + GDAL](https://img.shields.io/badge/deps-NumPy%20%2B%20GDAL-0f766e)](https://github.com/jordan-zav/MorphoDEM/blob/main/README.md#installation)
