@@ -11,9 +11,9 @@ from collections.abc import Callable
 from copy import deepcopy
 from pathlib import Path
 
+from pymorphodem.api import compute_rrim
 from pymorphodem.core.local_models import DEFAULT_MSTP_SCALES
 from pymorphodem.core.rvt import DEFAULT_MSRM_SCALES
-from pymorphodem.api import compute_rrim
 from pymorphodem.methods import METHODS
 from pymorphodem.validation import inspect_dem, sha256_file
 

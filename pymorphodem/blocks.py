@@ -6,9 +6,9 @@ from pathlib import Path
 
 import numpy as np
 
+from pymorphodem.api import compute_rrim
 from pymorphodem.core.geomorphons import geomorphons_simplified
 from pymorphodem.core.io import read_dem, write_raster
-from pymorphodem.api import compute_rrim
 
 
 def _validate_outputs(source, *outputs):
