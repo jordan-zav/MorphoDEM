@@ -63,7 +63,8 @@ def test_full_grid_guard_applies_to_hydrology_with_tiles(tmp_path, monkeypatch):
 
 def test_cancelled_direct_compute_preserves_prior_destination(tmp_path):
     from pymorphodem.api import compute_rrim
-    source=tmp_path/"source.tif"; target=tmp_path/"existing.tif"
+    source = tmp_path / "source.tif"
+    target = tmp_path / "existing.tif"
     with rasterio.open(source,"w",driver="GTiff",height=32,width=32,count=1,
                        dtype="float32",crs="EPSG:32614",transform=from_origin(0,100,1,1)) as ds:
         ds.write(np.ones((32,32),dtype=np.float32),1)

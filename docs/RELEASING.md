@@ -4,7 +4,7 @@ A release publishes the same reviewed commit to GitHub, PyPI and the QGIS plugin
 
 ## Prepare
 
-1. Set the new version in pymorphodem/_version.py and in qgis_plugin/metadata.txt, and add the changelog entry to CHANGELOG.md and to the changelog field of metadata.txt.
+1. Set the new version in pymorphodem/_version.py and in qgis_plugin/metadata.txt. Update version and date-released in CITATION.cff, and add the changelog entry to CHANGELOG.md and to the changelog field of metadata.txt.
 2. Regenerate the method guides with python scripts/generate_methods_reference.py if references changed.
 3. Run python -m pytest -q and make sure continuous integration passes on main.
 4. Build and check the artifacts from a clean checkout:

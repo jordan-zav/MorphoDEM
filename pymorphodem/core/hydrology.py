@@ -335,3 +335,20 @@ def twi_mfd(dem: np.ndarray, *, cell_size=(1.0, 1.0), exponent=1.1):
     gy, gx = _safe_gradient(filled, cell_size=cell_size)
     tangent = np.maximum(np.hypot(gy, gx), 1e-6)
     return np.log(accumulation * math.sqrt(cell_size[0] * cell_size[1]) / tangent).astype(np.float32)
+
+
+def ridge_height(dem, *, cell_size=(1.0, 1.0), stream_threshold=50):
+    """Depth below the divide network defined by D8 routing on the inverted DEM."""
+    return hand(-np.asarray(dem, dtype=np.float64), cell_size=cell_size,
+                stream_threshold=stream_threshold)
+
+
+def relative_slope_position(dem, *, cell_size=(1.0, 1.0), stream_threshold=50):
+    """Relative position in [0, 1] from drainage to divide, or 0.5 on ties at zero."""
+    options = dict(cell_size=cell_size, stream_threshold=stream_threshold)
+    valley = hand(dem, **options).astype(np.float64)
+    divide = ridge_height(dem, **options)
+    total = valley + divide
+    position = np.where(total == 0, 0.5, np.nan)
+    np.divide(valley, total, out=position, where=np.isfinite(total) & (total > 0))
+    return position.astype(np.float32)

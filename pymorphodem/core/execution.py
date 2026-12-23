@@ -22,11 +22,17 @@ def execution_scope(cancelled):
         _cancelled.reset(token)
 
 
-def guard_full_grid(shape, *, bytes_per_cell=512, hydrology=False):
-    """Conservative working-set estimate, not an out-of-core hydrology claim."""
+def memory_limit_mb():
+    """Return the configured full-grid memory ceiling in MiB."""
     limit_mb = float(os.environ.get("MORPHODEM_MEMORY_LIMIT_MB", "1024"))
     if not 0 < limit_mb < float("inf"):
         raise ValueError("MORPHODEM_MEMORY_LIMIT_MB must be positive and finite")
+    return limit_mb
+
+
+def guard_full_grid(shape, *, bytes_per_cell=512, hydrology=False):
+    """Conservative working-set estimate, not an out-of-core hydrology claim."""
+    limit_mb = memory_limit_mb()
     estimated = int(shape[0]) * int(shape[1]) * bytes_per_cell
     if estimated > limit_mb * 1024**2:
         advice = (

@@ -5,6 +5,55 @@ English | [Español](AUTOMATION.es.md)
 The same JSON recipe works in the QGIS workbench, Processing, the CLI and the
 Python API. They use the shared validator/executor in pymorphodem.recipes.
 
+## Direct Python API
+
+Install morphodem for arrays or morphodem[raster] for GeoTIFF input and output outside QGIS.
+
+| Signature | Main arguments and return value |
+| --- | --- |
+| compute_array(dem, *, method="slope", cell_size=(1.0, 1.0), **parameters) | Takes a 2D array and (dy, dx) spacing in elevation units. Returns (float32 array, list of applied scales in pixels, parameter metadata). Missing elevations use NaN. |
+| compute_raster(dem_path, out_path, *, method="slope", tile_size=0, write_qml=False, **parameters) | Takes a single-band GeoTIFF and derives spacing from its transform. Returns the output Path and writes a .meta.json sidecar. Positive tile_size requests blocks, subject to the documented global methods. |
+| compute_batch(dem_dir, out_dir, *, method="slope", pattern="*", recursive=True, write_qml=False, **parameters) | Applies a method to matching DEMs. Returns (list of output paths, batch manifest path). |
+| compute_mstp_rgb(dem_path, out_path, *, local_scales=(3,5,7), meso_scales=(9,15,21), broad_scales=(25,45,65), cutoff=2.5, tile_size=0) | Writes three uint8 channels in broad, meso, local order and an internal validity mask. Returns the output Path and writes a .meta.json sidecar. |
+| compute_mstp_rgb_array(dem, *, local_scales=(3,5,7), meso_scales=(9,15,21), broad_scales=(25,45,65), cutoff=2.5) | Returns a uint8 RGB array shaped (3, H, W) and a boolean mask shaped (H, W). |
+
+Typical parameters include odd pixel windows, scales, azimuth_deg and directions. The default window is 11 for local hypsometric integral and 9 for other windowed methods. TPI landforms takes the first and last odd scales (5 and 21 by default). DAH defaults to 202.5°. Existing compute_rrim entries still default to rrim_baseline.
+
+Run this example with a projected dem.tif and a folder dems containing one or more projected GeoTIFFs.
+
+    import numpy as np
+    from pymorphodem import compute_array, compute_batch, compute_mstp_rgb, compute_raster
+
+    y, x = np.mgrid[:25, :31]
+    slope, scales, metadata = compute_array(0.2 * x + 0.1 * y, cell_size=(2.0, 3.0))
+    output = compute_raster("dem.tif", "classes.tif", method="tpi_landforms",
+                            scales=(5, 21), tile_size=512)
+    outputs, manifest = compute_batch("dems", "slopes", pattern="*.tif", recursive=False)
+    rgb = compute_mstp_rgb("dem.tif", "position_rgb.tif", tile_size=512)
+
+The equivalent RGB command is shown below. In a recipe, use method mstp_rgb with the same scale groups, cutoff and tile size.
+
+    morphodem mstp-rgb --dem dem.tif --out position_rgb.tif --tile-size 512
+
+### QGIS styles from Python
+
+Set write_qml=True on compute_raster, compute_batch or execute_recipe to
+write a file such as relief.qml beside relief.tif. Batch and recipe manifests
+record the style path for each single-band product. RGB GeoTIFFs carry their
+display colors in three bands.
+
+To style an existing GeoTIFF or an in-memory array, use:
+
+    from pymorphodem import write_qml_style
+
+    write_qml_style("slope", "slope.qml", raster_path="slope.tif")
+    write_qml_style("tpi", "tpi.qml", data=tpi_array)
+
+Export uses NumPy and XML without starting QGIS. Passing raster_path requires
+Rasterio or GDAL. Continuous contrast uses P2 and P98 from a regular sample
+of up to 128 × 128 cells, excluding NoData. Basin classes are read from all
+blocks. Angular styles wrap at 360° for aspect and 180° for structural strike.
+
 ## Choose an interface
 
 | Environment | Interface |
@@ -73,7 +122,10 @@ product layers into the project.
 With the MorphoDEM CLI installed in the active environment:
 
     morphodem validate-recipe --recipe terrain.json
-    morphodem run-recipe --recipe terrain.json --dem dem.tif --out-dir run_001
+    morphodem run-recipe --recipe terrain.json --dem dem.tif --out-dir run_001 --write-qml
+
+    morphodem compute --dem dem.tif --method slope --out slope.tif --write-qml
+    morphodem compute-batch --dem-dir dems --out-dir slopes --method slope --write-qml
 
 Generate an objective-based recipe or convert an old document:
 
@@ -171,9 +223,25 @@ has the same policy.
 
 The reader accepts portable morphodem-recipe 1.0, morphodem-workbench version 1
 and recommendation schema_version 1.0. New files use the portable format;
-unsupported versions are rejected. Processing exposes 64 tools, including the 53 shared catalogue methods.
+unsupported versions are rejected. Processing exposes 89 tools, including the 75 shared catalogue methods.
 
 Automation does not change method limits. The seven core RRIM variants remain experimental,
 geomorphons implements the documented basic rule, and hydrology needs full-grid
 memory. Review units, scale and outputs before interpreting them. Synthetic and
 offscreen QGIS integration checks do not establish field accuracy.
+
+Build the four preset product lists in Python with pymorphodem.build_preset_products and save them with create_recipe. Pass pixel_size_m to adapt their windows. Relief parameters include altitude_deg for MDOW and cast shadow, z_factor for MDOW, and stream_threshold for divide height and RSP. Workbench can apply cartographic styling when adding results.
+
+## CLI discovery and products
+
+    morphodem --version
+    morphodem methods --category curvature --json
+    morphodem presets --preset archaeology_microrelief --pixel-size-m 1 --out recipe.json
+    morphodem inspect --dem dem.tif --json
+    morphodem swath --dem dem.tif --start 500000,4400000 --end 500300,4399700 --width 100 --out profile.csv
+    morphodem mstp-rgb --dem dem.tif --out position_rgb.tif --tile-size 512
+    morphodem relief-blend-rgb --dem dem.tif --out relief_rgb.tif --tile-size 512
+
+Run an exported morphodem-recipe 1.0 with morphodem run-recipe. Methods reports category, label and execution mode. Presets lists all four presets when no ID is given. Inspect reports exact valid-cell statistics, grid geometry, metric window suggestions and the configured hydrology memory limit in MiB. Swath accepts --step for bin length and --json to print its rows. Use QGIS for multi-segment vector profiles. Relief Blend RGB uses a fixed SLRM clip of 2 elevation units by default. A nonpositive --slrm-clip uses scene P2/P98 and requires --tile-size 0. Portable raster recipes support both RGB compositors.
+
+The Python API includes inspect_dem, compute_swath_profile, compute_swath_profile_raster, compute_relief_blend_rgb_array and compute_relief_blend_rgb. See the [method catalogue](METHODS.md) for formulae and masks.

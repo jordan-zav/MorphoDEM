@@ -8,7 +8,7 @@ import pytest
 from pymorphodem.methods import METHODS
 from pymorphodem.references import (
     METHODS_REFERENCE,
-    SOURCES,
+    SOURCES, _FIXED,
     citation_html,
     citation_text,
     help_url,
@@ -19,7 +19,7 @@ from scripts.generate_methods_reference import render
 
 
 def test_complete_reference_catalogue():
-    assert len(METHODS_REFERENCE) == 53
+    assert len(METHODS_REFERENCE) == 75
     assert set(METHODS_REFERENCE) == set(METHODS)
     used = set()
     for method, entry in METHODS_REFERENCE.items():
@@ -36,6 +36,7 @@ def test_complete_reference_catalogue():
                 assert citation_html(key) in method_help(method, es)
                 assert citation_text(key) in method_help(method, es, html=False)
                 assert escape(entry["formula_text"]) in method_help(method, es)
+    used.update(key for tool in _FIXED.values() for key in tool[:2])
     assert used == set(SOURCES)
     for ref in SOURCES.values():
         assert all(ref[k] for k in ("authors", "year", "title", "container"))
@@ -50,7 +51,7 @@ def test_guides_match_catalogue(es):
     assert text == (Path(__file__).resolve().parents[1] / "docs" / file).read_text(
         encoding="utf8"
     )
-    assert text.count("\n$$\n") == 106
+    assert text.count("\n$$\n") == 2 * len(METHODS)
     for method in METHODS:
         assert f'id="{help_url(method, es).split("#")[1]}"' in text
     for key in SOURCES:
@@ -60,6 +61,9 @@ def test_guides_match_catalogue(es):
 @pytest.mark.parametrize(
     "tool",
     [
+        "mstp_rgb",
+        "swath_profile",
+        "relief_blend_rgb",
         "rrim_generator",
         "rrim_rgb_composer",
         "mdem_curvature",

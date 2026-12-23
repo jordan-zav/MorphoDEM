@@ -35,7 +35,9 @@ def test_flat_and_near_flat_curvature(method):
     np.testing.assert_array_equal(method(dem, cell_size=SPACING), 0.0)
     # Nonzero Hessian at the center, but the first-order gradient is below threshold.
     dem[4, 3:6] = [4.0, 5.0, 4.000001]
-    assert method(dem, cell_size=SPACING)[4, 4] == 0.0
+    # Mean curvature is defined even when the directional curvatures use the flat guard.
+    expected = (2 - 0.000001) / (2 * SPACING[1]**2) if method is mean_curvature else 0.0
+    assert method(dem, cell_size=SPACING)[4, 4] == pytest.approx(expected)
     dem[3, 3] = np.nan
     assert np.isnan(method(dem, cell_size=SPACING)[4, 4])
 

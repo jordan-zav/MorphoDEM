@@ -6,6 +6,8 @@ import argparse
 import json
 from pathlib import Path
 
+from pymorphodem._version import __version__
+from pymorphodem.cli.terrain_tools import add_terrain_tools
 from pymorphodem.methods import METHODS
 from pymorphodem.api import compute_rrim, compute_rrim_batch
 from pymorphodem.benchmark import run_benchmark_batch, run_benchmark_suite
@@ -27,17 +29,42 @@ def _parse_azimuth(raw: str) -> float | list[float]:
 def add_relief_options(parser):
     parser.add_argument("--min-radius", type=int, default=10, help="Local Dominance inner radius (pixels)")
     parser.add_argument("--max-radius", type=int, default=20, help="Local Dominance outer radius (pixels)")
-    parser.add_argument("--stream-threshold", type=int, default=50, help="Minimum D8 contributing cells for HAND and Strahler streams")
-    parser.add_argument("--directions", type=int, default=16, help="Compass directions for Local Dominance, ASVF, PCA and VAT")
-    parser.add_argument("--altitude-deg", type=float, default=45.0, help="Light altitude for hillshade PCA and VAT")
-    parser.add_argument("--z-factor", type=float, default=1.0, help="Hillshade vertical factor for PCA and VAT")
+    parser.add_argument("--stream-threshold", type=int, default=50, help="Minimum D8 contributing cells for HAND, ridge height, relative slope position and Strahler order")
+    parser.add_argument("--directions", type=int, default=16, help="Compass directions for Local Dominance, ASVF, PCA, VAT and sky illumination")
+    parser.add_argument("--altitude-deg", type=float, default=45.0, help="Light altitude for hillshade PCA, VAT, MDOW and cast shadows")
+    parser.add_argument("--z-factor", type=float, default=1.0, help="Hillshade vertical factor for PCA, VAT and MDOW")
+
+
+def add_mstp_rgb_command(sub):
+    from pymorphodem.mstp_rgb import (
+        DEFAULT_BROAD_SCALES, DEFAULT_CUTOFF, DEFAULT_LOCAL_SCALES, DEFAULT_MESO_SCALES,
+    )
+    command = sub.add_parser("mstp-rgb", help="Write a masked multiscale topographic position RGB GeoTIFF")
+    command.add_argument("--dem", required=True, type=Path)
+    command.add_argument("--out", required=True, type=Path)
+    for band, default in (("local", DEFAULT_LOCAL_SCALES), ("meso", DEFAULT_MESO_SCALES),
+                          ("broad", DEFAULT_BROAD_SCALES)):
+        command.add_argument(f"--{band}-scales", type=_parse_scales, default=default,
+                             help=f"Comma-separated odd pixel windows (default: {','.join(map(str, default))})")
+    command.add_argument("--cutoff", type=float, default=DEFAULT_CUTOFF, help="Signed DEV cutoff (default: 2.5)")
+    command.add_argument("--tile-size", type=int, default=0, help="Block size in pixels (0: full grid)")
+
+
+def run_mstp_rgb_command(args):
+    from pymorphodem import compute_mstp_rgb
+    print(compute_mstp_rgb(args.dem, args.out, local_scales=args.local_scales, meso_scales=args.meso_scales,
+                           broad_scales=args.broad_scales, cutoff=args.cutoff, tile_size=args.tile_size))
+    return 0
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="morphodem", description="MorphoDEM CLI")
+    parser.add_argument("-V", "--version", action="version", version=f"%(prog)s {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
+    add_terrain_tools(sub)
 
-    compute = sub.add_parser("compute", help="Compute RRIM products from one DEM")
+    add_mstp_rgb_command(sub)
+    compute = sub.add_parser("compute", help="Compute a MorphoDEM terrain product from a DEM")
     compute.add_argument("--dem", required=True, type=Path, help="Input DEM GeoTIFF")
     compute.add_argument("--out", required=True, type=Path, help="Output raster GeoTIFF")
     compute.add_argument(
@@ -46,12 +73,12 @@ def build_parser() -> argparse.ArgumentParser:
         choices=METHODS,
         help="Processing method",
     )
-    compute.add_argument("--window", type=int, default=9, help="Window size (odd, >=3)")
+    compute.add_argument("--window", type=int, help="Window size (odd, >=3; default: 11 for local HI, texture and Iwahashi-Pike, 9 otherwise)")
     compute.add_argument("--flatness-deg", type=float, default=1.0, help="Geomorphon flatness angle in degrees")
     compute.add_argument("--geomorphon-skip", type=int, default=0, help="Geomorphon inner ray steps to skip")
-    compute.add_argument("--scales", help="Comma-separated pixel windows (MSRM and MSTP: 5,11,21; multiscale RRIM: 5,15,45)")
+    compute.add_argument("--scales", help="Comma-separated pixel windows (MSRM and MSTP: 5,11,21; TPI landforms: 5,21; multiscale RRIM: 5,15,45)")
     add_relief_options(compute)
-    compute.add_argument("--azimuth", help="Azimuth(s) in degrees (ASVF and VAT default to 315)")
+    compute.add_argument("--azimuth", help="Azimuth(s) in degrees (DAH: 202.5; ASVF, VAT and cast shadows: 315)")
     compute.add_argument("--directional-weight", type=float, default=0.5, help="Anisotropic directional weight")
     compute.add_argument("--anisotropy-weight", type=float, default=0.35, help="RRIM++ anisotropy weight")
     compute.add_argument("--roughness-weight", type=float, default=0.25, help="RRIM++ roughness weight")
@@ -60,7 +87,7 @@ def build_parser() -> argparse.ArgumentParser:
     compute.add_argument("--tile-size", type=int, default=0, help="Tile size for tiled computing (0 disables)")
     compute.add_argument("--scratch-dir", type=Path, default=None, help="Directory for retained RRIM raster stages")
 
-    compute_batch = sub.add_parser("compute-batch", help="Compute RRIM products for multiple DEM files")
+    compute_batch = sub.add_parser("compute-batch", help="Compute a MorphoDEM terrain product for a folder of DEMs")
     compute_batch.add_argument("--dem-dir", required=True, type=Path, help="Directory with .tif/.tiff DEM files")
     compute_batch.add_argument("--out-dir", required=True, type=Path, help="Output directory")
     compute_batch.add_argument("--pattern", type=str, default="*", help="Glob pattern for input files")
@@ -71,12 +98,12 @@ def build_parser() -> argparse.ArgumentParser:
         choices=METHODS,
         help="Processing method",
     )
-    compute_batch.add_argument("--window", type=int, default=9, help="Window size (odd, >=3)")
+    compute_batch.add_argument("--window", type=int, help="Window size (odd, >=3; default: 11 for local HI, texture and Iwahashi-Pike, 9 otherwise)")
     compute_batch.add_argument("--flatness-deg", type=float, default=1.0, help="Geomorphon flatness angle in degrees")
     compute_batch.add_argument("--geomorphon-skip", type=int, default=0, help="Geomorphon inner ray steps to skip")
-    compute_batch.add_argument("--scales", help="Comma-separated pixel windows (MSRM and MSTP: 5,11,21; multiscale RRIM: 5,15,45)")
+    compute_batch.add_argument("--scales", help="Comma-separated pixel windows (MSRM and MSTP: 5,11,21; TPI landforms: 5,21; multiscale RRIM: 5,15,45)")
     add_relief_options(compute_batch)
-    compute_batch.add_argument("--azimuth", help="Azimuth(s) in degrees (ASVF and VAT default to 315)")
+    compute_batch.add_argument("--azimuth", help="Azimuth(s) in degrees (DAH: 202.5; ASVF, VAT and cast shadows: 315)")
     compute_batch.add_argument("--directional-weight", type=float, default=0.5, help="Anisotropic directional weight")
     compute_batch.add_argument("--anisotropy-weight", type=float, default=0.35, help="RRIM++ anisotropy weight")
     compute_batch.add_argument("--roughness-weight", type=float, default=0.25, help="RRIM++ roughness weight")
@@ -90,7 +117,7 @@ def build_parser() -> argparse.ArgumentParser:
     benchmark.add_argument("--dem", type=Path, default=None, help="Optional DEM path; if omitted uses synthetic DEM")
     benchmark.add_argument("--size", type=int, default=512, help="Synthetic DEM size when --dem is omitted")
     benchmark.add_argument("--repeats", type=int, default=3, help="Number of repeats per method")
-    benchmark.add_argument("--window", type=int, default=9, help="Window size (odd, >=3)")
+    benchmark.add_argument("--window", type=int, help="Window size (odd, >=3; default: 11 for local HI, texture and Iwahashi-Pike, 9 otherwise)")
     benchmark.add_argument("--scales", type=str, default="5,15,45", help="Comma-separated multiscale windows")
     benchmark.add_argument("--azimuth", type=str, default="45.0", help="Directional azimuth(s) in degrees (single value or comma-separated values)")
     benchmark.add_argument("--directional-weight", type=float, default=0.6, help="Anisotropic directional weight")
@@ -105,7 +132,7 @@ def build_parser() -> argparse.ArgumentParser:
     batch.add_argument("--pattern", type=str, default="*", help="Glob pattern for selecting files")
     batch.add_argument("--recursive", action="store_true", help="Search recursively")
     batch.add_argument("--repeats", type=int, default=3, help="Number of repeats per method")
-    batch.add_argument("--window", type=int, default=9, help="Window size (odd, >=3)")
+    batch.add_argument("--window", type=int, help="Window size (odd, >=3; default: 11 for local HI, texture and Iwahashi-Pike, 9 otherwise)")
     batch.add_argument("--scales", type=str, default="5,15,45", help="Comma-separated multiscale windows")
     batch.add_argument("--azimuth", type=str, default="45.0", help="Directional azimuth(s) in degrees (single value or comma-separated values)")
     batch.add_argument("--directional-weight", type=float, default=0.6, help="Anisotropic directional weight")
@@ -134,6 +161,10 @@ def build_parser() -> argparse.ArgumentParser:
     run_recipe.add_argument("--dem", required=True, type=Path, help="Input DEM GeoTIFF")
     run_recipe.add_argument("--out-dir", required=True, type=Path, help="Directory for generated layers and manifest")
 
+    for command in (compute, compute_batch, run_recipe):
+        command.add_argument("--write-qml", action="store_true",
+                             help="Write QGIS .qml symbology beside each single-band GeoTIFF")
+
     validate_recipe = sub.add_parser("validate-recipe", help="Validate all recipe parameters without reading a DEM")
     validate_recipe.add_argument("--recipe", required=True, type=Path)
     validate_recipe.add_argument("--out", type=Path, help="Optional canonical JSON output")
@@ -144,6 +175,16 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+
+    if hasattr(args, "terrain_action"):
+        try:
+            args.terrain_action(args)
+        except (ValueError, OSError, MemoryError) as error:
+            parser.error(str(error))
+        return 0
+
+    if args.command == "mstp-rgb":
+        return run_mstp_rgb_command(args)
 
     if args.command == "compute":
         scales = None if args.scales is None else _parse_scales(args.scales)
@@ -170,6 +211,7 @@ def main(argv: list[str] | None = None) -> int:
             altitude_deg=args.altitude_deg,
             z_factor=args.z_factor,
             tile_size=args.tile_size,
+            write_qml=args.write_qml,
         )
         print(f"Generated: {out}")
         print(f"Metadata: {out}.meta.json")
@@ -202,6 +244,7 @@ def main(argv: list[str] | None = None) -> int:
             altitude_deg=args.altitude_deg,
             z_factor=args.z_factor,
             tile_size=args.tile_size,
+            write_qml=args.write_qml,
         )
         print(f"Computed files: {len(outputs)}")
         print(f"Manifest: {manifest}")
@@ -307,7 +350,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "run-recipe":
         recipe = load_recipe(args.recipe)
-        outputs, manifest = execute_recipe(recipe, dem_path=args.dem, out_dir=args.out_dir)
+        outputs, manifest = execute_recipe(recipe, dem_path=args.dem, out_dir=args.out_dir, write_qml=args.write_qml)
         print(f"Generated layers: {len(outputs)}")
         print(f"Manifest: {manifest}")
         return 0

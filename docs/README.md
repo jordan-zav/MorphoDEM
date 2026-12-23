@@ -10,7 +10,8 @@ MorphoDEM is a QGIS plugin and a Python package for relief visualization and geo
 | --- | --- |
 | [User guide](USER_GUIDE.md) | Installation, DEM preparation, the workbench panel, outputs and troubleshooting |
 | [QGIS plugin guide](../qgis_plugin/README.md) | Plugin instructions, also included in the plugin ZIP |
-| [Methods and references](METHODS.md) | Description, formula, parameters and references for each of the 53 methods |
+| [Choose a terrain method](METHOD_SELECTION.md) | Select methods by DEM resolution, feature size and mapping objective |
+| [Methods and references](METHODS.md) | Description, formula, parameters and references for each of the 75 methods |
 | [Automation](AUTOMATION.md) | Portable recipes, Python API, CLI and Processing |
 | [Recipe schema](recipe.schema.json) | JSON Schema for morphodem-recipe 1.0 |
 | [Geomorphons](GEOMORPHONS.md) | Search geometry, class codes and NoData handling |

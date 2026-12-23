@@ -4,7 +4,9 @@
 
 [English](README.md) | Español
 
-MorphoDEM Workbench es un plugin de QGIS para visualización del relieve, micro-relieve y geomorfometría: 53 métodos de terreno y 64 herramientas de Processing. Funciona con las bibliotecas NumPy y GDAL que incluye QGIS y no instala nada más. La interfaz sigue el idioma de QGIS, inglés o español.
+MorphoDEM Workbench es un plugin de QGIS para visualización del relieve, micro-relieve y geomorfometría: 75 métodos de terreno y 89 herramientas de Processing. Funciona con las bibliotecas NumPy y GDAL que incluye QGIS y no instala nada más. La interfaz sigue el idioma de QGIS, inglés o español.
+
+En Visualización del relieve, **Posición topográfica multiescala RGB** crea una imagen RGB de 8 bits con máscara. Rojo representa la posición amplia, verde la media y azul la local. El panel también categoriza las geoformas TPI al añadir la capa.
 
 ## Instalación
 
@@ -52,3 +54,11 @@ Las herramientas funcionan en el modo por lotes de Processing y en el Modelador 
 - [Automatización: recetas, API de Python y CLI](https://github.com/jordan-zav/MorphoDEM/blob/main/docs/AUTOMATION.es.md), incluida también en este ZIP como AUTOMATION.es.md junto con recipe.schema.json y ejemplos
 - [Alcance probado y limitaciones](https://github.com/jordan-zav/MorphoDEM/blob/main/docs/LIMITATIONS.es.md)
 - [Incidencias](https://github.com/jordan-zav/MorphoDEM/issues)
+
+## Preajustes y estilo de salida
+
+Elige uno de los cuatro preajustes del panel y pulsa **Cargar preajuste** para reemplazar la lista de productos. Microrrelieve arqueológico combina MDOW, SLRM, dominancia local, VAT y factor de visión del cielo. Lineamientos estructurales combina MDOW, rumbo, coherencia, factor de visión anisótropo y no esfericidad. Geoformas y laderas combina pendiente, geoformas TPI, geomorfones, convergencia y RSP. Geomorfología regional combina MDOW, MSTP, VRM, hipsometría local, HAND y humedad MFD.
+
+Un MDE proyectado en metros ajusta las ventanas objetivo según la media geométrica de ambos lados del píxel. Los preajustes usan ventanas impares de 3–101 píxeles y valores iniciales en píxeles cuando no se conoce la resolución física. **Aplicar estilo cartográfico** está activado por defecto para las capas terminadas de QGIS. Usa categorías, rampas divergentes centradas en cero, ciclos angulares, grises para iluminación o rampas secuenciales. Los intervalos continuos usan P2–P98 muestrales cuando corresponde. El estilo solo modifica la visualización.
+
+**Perfil topográfico en franja** guarda estadísticas de elevación a lo largo de una línea vectorial continua. **Mezcla multicapa de relieve RGB** combina SLRM, factor de visión del cielo y sombreado MDOW en un GeoTIFF con máscara interna. [Automatización CLI](AUTOMATION.es.md)

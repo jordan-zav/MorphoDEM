@@ -9,11 +9,11 @@ import warnings
 import numpy as np
 from pymorphodem.core.raster_backend import get_backend
 
+from pymorphodem.core.io import raster_cell_size, read_dem, write_raster
+from pymorphodem.methods import GLOBAL_METHODS, METHODS, RELIEF_METHODS, WINDOW_METHODS, default_window
+
 rasterio = get_backend()
 Window = rasterio.windows.Window
-
-from pymorphodem.core.io import raster_cell_size, read_dem, write_raster
-from pymorphodem.methods import GLOBAL_METHODS, METHODS, RELIEF_METHODS, WINDOW_METHODS
 
 
 def compute_tiled(
@@ -22,7 +22,7 @@ def compute_tiled(
     *,
     method: str,
     tile_size: int = 1024,
-    window: int = 9,
+    window: int | None = None,
     scales: Iterable[int] | None = None,
     azimuth_deg: float | Iterable[float] | str | None = None,
     directional_weight: float = 0.5,
@@ -44,22 +44,24 @@ def compute_tiled(
     RRIM normalization and hydrological connectivity depend on the whole DEM.
     Computing them independently per tile would change the scientific result.
     """
-    from pymorphodem.api import compute_rrim_array
+    from pymorphodem.api import _default_azimuth, compute_rrim_array
 
     if not isinstance(tile_size, int) or tile_size < 1:
         raise ValueError("tile_size must be a positive integer")
+    if window is None:
+        window = default_window(method)
     if not isinstance(window, (int, np.integer)) or window < 3:
         raise ValueError("window must be an integer >= 3")
     if method not in METHODS:
         raise ValueError(f"Unknown method: {method}")
     if Path(input_path).resolve() == Path(output_path).resolve():
         raise ValueError("Input DEM and output raster must be different files")
-    window += int(window % 2 == 0)
+    if method != "dem_smoothing_pm":
+        window += int(window % 2 == 0)
     scales = None if scales is None else list(scales)
-    if azimuth_deg is None:
-        azimuth_deg = 315.0 if method in {"anisotropic_svf", "vat"} else 0.0
-    from pymorphodem.core.rrim import _parse_azimuths
-    azimuth_deg = _parse_azimuths(azimuth_deg)
+    if azimuth_deg is not None or method != "wind_exposition":
+        from pymorphodem.core.rrim import _parse_azimuths
+        azimuth_deg = _parse_azimuths(_default_azimuth(method) if azimuth_deg is None else azimuth_deg)
     parameters = dict(
         method=method, window=window, scales=scales, azimuth_deg=azimuth_deg,
         directional_weight=directional_weight, anisotropy_weight=anisotropy_weight,
@@ -96,16 +98,26 @@ def compute_tiled(
         metadata.update(processing_mode="full_grid_fallback", requested_tile_size=tile_size)
         return used_scales, metadata
 
-    if method in RELIEF_METHODS & WINDOW_METHODS or method == "mstp":
+    if method in RELIEF_METHODS & WINDOW_METHODS or method in {
+        "mstp", "convergence_index", "hypsometric_integral", "diurnal_anisotropic_heat",
+        "tpi_landforms", "sky_illumination",
+    }:
         from pymorphodem.streaming import relief_halo
         pad = relief_halo(method, window=window, scales=scales, max_radius=max_radius)
-    elif method == "vrm":
-        pad = window // 2 + 1  # Window of normals, each with a one-cell gradient.
+    elif method == "dem_smoothing_pm":
+        from pymorphodem.core.wave3_relief import smoothing_steps
+        pad = smoothing_steps(window)
+    elif method in {"vrm", "structural_coherence", "structural_orientation", "terrain_texture", "surface_convexity"}:
+        pad = window // 2 + 1  # Focal mean over a one-cell stencil.
     elif method.startswith("curvature_") or method in {
         "slope", "aspect", "hillshade", "multidirectional_hillshade", "tri_riley",
-        "northness", "eastness", "surface_area_ratio",
+        "northness", "eastness", "surface_area_ratio", "mdow_hillshade",
+        "jenness_surface_area", "unsphericity_curvature", "difference_curvature", "rotor",
+        "maximal_curvature", "minimal_curvature",
     }:
         pad = 1
+    elif method in {"cast_shadow", "wind_exposition"}:
+        pad = max(window // 2, 1)
     else:
         pad = window // 2
 

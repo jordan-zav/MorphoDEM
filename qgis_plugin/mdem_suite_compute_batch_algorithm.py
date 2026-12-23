@@ -111,7 +111,7 @@ class MDEMSuiteComputeBatchAlgorithm(LocalizedAlgorithm):
             pattern=self.parameterAsString(parameters, self.PATTERN, context),
             recursive=self.parameterAsBool(parameters, self.RECURSIVE, context),
             scales=relief.pop("scales", scales),
-            window=self.parameterAsInt(parameters, self.WINDOW, context),
+            window=relief.pop("window", self.parameterAsInt(parameters, self.WINDOW, context)),
             azimuth_deg=relief.pop("azimuth_deg", self.parameterAsDouble(parameters, self.AZIMUTH, context)),
             directional_weight=self.parameterAsDouble(parameters, self.DIRECTIONAL_WEIGHT, context),
             anisotropy_weight=self.parameterAsDouble(parameters, self.ANISOTROPY_WEIGHT, context),

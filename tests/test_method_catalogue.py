@@ -4,7 +4,7 @@ from pymorphodem.app.main import build_parser as standalone_parser
 
 
 def test_original_qgis_method_indices_remain_compatible_with_saved_models():
-    assert len(METHODS) == len(set(METHODS)) == 53
+    assert len(METHODS) == len(set(METHODS)) == 75
     assert METHODS[:43] == (
         "rrim_baseline", "rrim_multiscale", "rrim_anisotropic", "rrim_anisotropic_multiscale",
         "rrim_structural", "rrim_plus", "rrim_structural_multiscale", "slope",
@@ -18,7 +18,11 @@ def test_original_qgis_method_indices_remain_compatible_with_saved_models():
         "dev", "elevation_std", "surface_area_ratio", "openness_difference", "spi_d8", "sti_d8",
     )
     assert METHODS[43:48] == ("local_dominance", "anisotropic_svf", "hillshade_pca", "msrm", "vat")
-    assert METHODS[48:] == ("slrm", "lrm_hesse", "mstp", "hand", "stream_order_strahler")
+    assert METHODS[48:53] == ("slrm", "lrm_hesse", "mstp", "hand", "stream_order_strahler")
+    assert METHODS[53:58] == (
+        "convergence_index", "hypsometric_integral", "diurnal_anisotropic_heat",
+        "tpi_landforms", "sky_illumination",
+    )
 
 
 def test_every_catalogue_method_is_available_in_both_command_interfaces():

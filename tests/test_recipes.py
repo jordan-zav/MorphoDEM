@@ -149,7 +149,7 @@ def test_failure_manifest_retains_previously_completed_products(dem, tmp_path, m
 def test_shipped_example_and_schema_cover_the_public_catalogue(dem, tmp_path):
     root = Path(__file__).resolve().parents[1]
     schema = json.loads((root / "docs/recipe.schema.json").read_text())
-    assert set(schema["properties"]["products"]["items"]["properties"]["method"]["enum"]) == set(METHODS)
+    assert set(schema["properties"]["products"]["items"]["properties"]["method"]["enum"]) == {*METHODS, "mstp_rgb", "relief_blend_rgb"}
     path = root / "examples/automation/terrain_recipe.json"
     outputs, manifest = execute_recipe(path, dem_path=dem, out_dir=tmp_path / "example")
     assert len(outputs) == 2 and json.loads(manifest.read_text())["status"] == "complete"

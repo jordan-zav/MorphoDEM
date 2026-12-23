@@ -2,7 +2,7 @@
 from .compat import advanced_flag
 from .ui_labels import ui
 from .mdem_suite_compute_algorithm import MDEMSuiteComputeAlgorithm
-from .relief_parameters import RELIEF_FIELDS
+from .relief_parameters import RELIEF_FIELDS, method_fields
 
 
 class MDEMMethodAlgorithm(MDEMSuiteComputeAlgorithm):
@@ -28,20 +28,19 @@ class MDEMMethodAlgorithm(MDEMSuiteComputeAlgorithm):
     def initAlgorithm(self, config=None):
         super().initAlgorithm(config)
         self.removeParameter(self.METHOD)
-        from pymorphodem.methods import HYDROLOGY_METHODS, WINDOW_METHODS
-        from pymorphodem.recipes import RELIEF_PARAMETERS
+        from pymorphodem.methods import GLOBAL_METHODS, WINDOW_METHODS
         relevant = {self.INPUT_DEM, self.OUTPUT}
-        if self.method_id not in HYDROLOGY_METHODS | {"hillshade_pca"}:
+        if self.method_id not in GLOBAL_METHODS or self.method_id.startswith("rrim_"):
             relevant.add(self.TILE_SIZE)
-        if self.method_id in WINDOW_METHODS - {"local_dominance", "msrm"}:
+        if self.method_id in WINDOW_METHODS - {"local_dominance", "msrm"} and "window" not in method_fields(self.method_id):
             relevant.add(self.WINDOW)
         if self.method_id.endswith("multiscale"):
             relevant.add(self.SCALES)
-        if self.method_id.startswith("rrim_anisotropic") or "structural" in self.method_id or self.method_id == "rrim_plus":
+        if self.method_id.startswith("rrim_anisotropic") or self.method_id.startswith("rrim_structural") or self.method_id == "rrim_plus":
             relevant.add(self.AZIMUTH)
         if self.method_id.startswith("geomorphon"):
             relevant.update({self.FLATNESS, self.GEOMORPHON_SKIP})
-        relevant.update(RELIEF_FIELDS[key][0] for key in RELIEF_PARAMETERS.get(self.method_id, {}))
+        relevant.update(RELIEF_FIELDS[field][0] for field in method_fields(self.method_id).values())
         for parameter in self.parameterDefinitions():
             parameter.setDescription(ui(parameter.description()))
             if parameter.name() not in relevant:

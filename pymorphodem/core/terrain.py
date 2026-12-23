@@ -99,7 +99,8 @@ def multidirectional_hillshade(
     return np.mean(np.stack(layers, axis=0), axis=0).astype(np.float32)
 
 
-def _horizon_angles(dem: Array, *, radius: int, directions: int, cell_size=(1.0, 1.0)) -> Array:
+def _horizon_angles(dem: Array, *, radius: int, directions: int, cell_size=(1.0, 1.0),
+                    strict_nodata=False) -> Array:
     """Maximum horizon elevation angle for each compass direction in radians."""
     _validate_dem(dem)
     if radius < 1:
@@ -134,6 +135,8 @@ def _horizon_angles(dem: Array, *, radius: int, directions: int, cell_size=(1.0,
             alive &= np.isfinite(neighbour)
             rise = np.subtract(neighbour, values, where=alive, out=np.zeros_like(values))
             np.maximum(best_slope, rise / horizontal_distance, out=best_slope, where=alive)
+        if strict_nodata:
+            best_slope[~alive] = np.nan
         best_slope[~np.isfinite(best_slope)] = np.nan
         horizons.append(np.arctan(best_slope).astype(np.float32))
     return np.stack(horizons, axis=0)
@@ -211,8 +214,8 @@ def plan_curvature(dem: Array, *, cell_size=(1.0, 1.0)) -> Array:
 def mean_curvature(dem: Array, *, cell_size=(1.0, 1.0)) -> Array:
     """Half the sum of principal curvatures, positive on convex slopes."""
     p, q, r, s, t, g = _curvature_terms(dem, cell_size=cell_size)
-    return _flat_safe_curvature(-((1 + q * q) * r - 2 * p * q * s + (1 + p * p) * t),
-                                2 * (1 + g)**1.5, g)
+    return (-((1 + q * q) * r - 2 * p * q * s + (1 + p * p) * t) /
+            (2 * (1 + g)**1.5)).astype(np.float32)
 
 
 def curvature_tangential(dem: Array, *, cell_size=(1.0, 1.0)) -> Array:

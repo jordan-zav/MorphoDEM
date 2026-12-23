@@ -10,7 +10,8 @@ MorphoDEM es un plugin de QGIS y un paquete de Python para visualización del re
 | --- | --- |
 | [Guía de uso](USER_GUIDE.es.md) | Instalación, preparación del MDE, panel de trabajo, resultados y solución de problemas |
 | [Guía del plugin de QGIS](../qgis_plugin/README.es.md) | Instrucciones del plugin, también incluidas en su ZIP |
-| [Métodos y referencias](METHODS.es.md) | Descripción, fórmula, parámetros y referencias de los 53 métodos |
+| [Elegir un método de terreno](METHOD_SELECTION.es.md) | Selección por resolución del MDE, tamaño del rasgo y objetivo |
+| [Métodos y referencias](METHODS.es.md) | Descripción, fórmula, parámetros y referencias de los 75 métodos |
 | [Automatización](AUTOMATION.es.md) | Recetas portables, API de Python, CLI y Processing |
 | [Esquema de recetas](recipe.schema.json) | JSON Schema de morphodem-recipe 1.0 |
 | [Geomorfones](GEOMORPHONS.es.md) | Geometría de búsqueda, códigos de clase y tratamiento de NoData |

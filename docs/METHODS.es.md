@@ -2,11 +2,11 @@
 
 [English](METHODS.md)
 
-Los siete grupos del panel reúnen 53 métodos. Processing incluye además **Batch, recipes and benchmarks** para ejecuciones, recetas y tiempos.
+Los siete grupos del panel reúnen 75 métodos monobanda. Processing ofrece 89 herramientas, entre ellas MSTP RGB y **Batch, recipes and benchmarks** para ejecuciones, recetas y tiempos.
 
 Cada ficha describe la [implementación en Python](../pymorphodem/api.py). La primera fuente identifica el método original o su base. La segunda aporta una implementación, revisión o componente relacionado. Las fórmulas y convenciones indicadas determinan el resultado de MorphoDEM.
 
-z es la cota, d la distancia horizontal y L una longitud. Los ejes del ráster crecen hacia el este y el sur. Los cálculos físicos usan una malla proyectada con unidades horizontales y verticales compatibles. La API eleva los anchos pares de ventana al siguiente impar. Los valores iniciales pueden variar entre interfaces.
+z es la cota, d la distancia horizontal y L una longitud. Los ejes del ráster crecen hacia el este y el sur. Los cálculos físicos usan una malla proyectada con unidades horizontales y verticales compatibles. La API eleva los anchos pares de ventanas focales al siguiente impar. La ventana de Perona–Malik cuenta iteraciones de difusión. Los valores iniciales pueden variar entre interfaces.
 
 [Relief visualization](#group-1) · [Red relief image map (RRIM)](#group-2) · [Slope and aspect](#group-3) · [Curvature](#group-4) · [Topographic position and roughness](#group-5) · [Landforms](#group-6) · [Hydrology](#group-7)
 
@@ -238,6 +238,102 @@ MorphoDEM promedia cuatro componentes en gris con pesos iguales. El factor verti
 
 **Origen o base** [Kokalj & Somrak, 2019](#ref-vat) · **Implementación o contexto** [Zakšek et al., 2011](#ref-svf) · [Código](../pymorphodem/core/rvt.py)
 
+<a id="diurnal-anisotropic-heat"></a>
+
+### Diurnal anisotropic heat (DAH)
+
+Exposición direccional del terreno para un azimut de máximo calentamiento.
+
+$$
+\mathrm{DAH}=\cos(\alpha_{\max}-A)\,\beta,\quad A=\operatorname{atan2}(-g_x,g_y),\quad \beta=\arctan\sqrt{g_x^2+g_y^2}
+$$
+
+**Parámetros y unidades.** Pasos dx, dy en unidades de elevación. p y q son derivadas de la cota z hacia el este y el sur. Se usan diferencias centrales y unilaterales en los bordes. g = p² + q². Azimut horario desde el norte, 202,5° por defecto. Resultado en radianes.
+
+Los planos finitos valen cero exacto. Un gradiente ausente da NoData. Es un indicador de exposición. Halo de un píxel.
+
+**Origen o base** [Böhner & Antonić, 2009](#ref-boehner2009) · **Implementación o contexto** [Conrad et al., 2015](#ref-saga2015) · [Código](../pymorphodem/core/morphology.py)
+
+<a id="sky-illumination"></a>
+
+### Sky illumination
+
+Aproxima la iluminación hemisférica difusa sobre terreno inclinado.
+
+$$
+I=\operatorname{clip}_{[0,1]}\left\{\frac{1}{n}\sum_{i=1}^n\max\left[0,\cos\beta\cos^2h_i+\sin\beta\cos(\theta_i-A)\left(\frac{\pi}{2}-h_i-\frac{\sin(2h_i)}{2}\right)\right]\right\},\quad h_i=\max(0,H_i)
+$$
+
+**Parámetros y unidades.** Pasos dx, dy en unidades de elevación. Horizontes Hᵢ en radianes en azimuts equidistantes θᵢ (16 por defecto). Radio de piso(W/2) píxeles. β es la pendiente y A la orientación descendente, ambas en radianes.
+
+Un plano horizontal despejado vale 1. Los rayos se detienen ante NoData. Si alguna dirección carece de muestra válida, o falta el gradiente, el resultado es NoData.
+
+**Origen o base** [Kennelly & Stewart, 2006](#ref-kennelly2006) · **Implementación o contexto** [Kokalj & Hesse, 2017](#ref-guide) · [Código](../pymorphodem/core/morphology.py)
+
+<a id="mdow-hillshade"></a>
+
+### Multidirectional oblique-weighted hillshade (MDOW)
+
+Sombreado analítico ponderado a favor de la luz oblicua.
+
+$$
+\mathrm{MDOW}=\frac{\sum_i w_i HS_i}{\sum_i w_i},\quad w_i=\sin^2(A-a_i)
+$$
+
+**Parámetros y unidades.** Pasos dx, dy en unidades de elevación. Azimuts 225°, 270°, 315° y 360°. Altura solar inicial de 45° y factor vertical 1.
+
+Esta implementación usa orientación local y 45° por defecto. Mark usó orientación generalizada y 30°. Pesos iguales en planos. Brillo [0, 255]. Halo de un píxel.
+
+**Origen o base** [Mark, 1992](#ref-mark1992) · **Implementación o contexto** [Kennelly, 2008](#ref-kennelly2008) · [Código](../pymorphodem/core/solar_relief.py)
+
+<a id="cast-shadow"></a>
+
+### Direct insolation with cast shadows
+
+Incidencia directa del haz solar tras verificar la oclusión del terreno en su azimut.
+
+$$
+I=\mathbf{1}_{h_{\rm sun}\le a}\operatorname{clip}_{[0,1]}[\sin a\cos\beta+\cos a\sin\beta\cos(\alpha-A)]
+$$
+
+**Parámetros y unidades.** Pasos dx, dy en unidades de elevación. Azimut solar α = 315°, altura a = 45° y W = 9 por defecto. Azimut físico con píxeles rectangulares.
+
+El rayo recorre las celdas interceptadas hasta piso(W/2) píxeles o el borde. Una muestra ausente en el rayo invalida el resultado.
+
+**Origen o base** [Dozier & Frew, 1990](#ref-dozierfrew) · **Implementación o contexto** [Mark, 1992](#ref-mark1992) · [Código](../pymorphodem/core/solar_relief.py)
+
+<a id="dem-smoothing-pm"></a>
+
+### Feature-preserving DEM smoothing (Perona-Malik)
+
+Suaviza ruido de alta frecuencia del MDE y conserva saltos abruptos de cota.
+
+$$
+z^{t+1}=z^t+0.15\sum_{j=1}^4\frac{\Delta z_j}{1+(\Delta z_j/(d_j\kappa))^2}
+$$
+
+**Parámetros y unidades.** Cuatro vecinos cardinales, distancia física d, κ = máx(10⁻⁶, 0,10 × z_factor). Salida en unidades de cota.
+
+Pasos y halo iguales a máx(2, mín(ventana, 25)). El umbral por defecto corresponde a 5,7°. Sin flujo por NoData ni por el borde.
+
+**Origen o base** [Perona & Malik, 1990](#ref-perona_malik) · **Implementación o contexto** [Passalacqua et al., 2010](#ref-passalacqua2010) · [Código](../pymorphodem/core/wave3_relief.py)
+
+<a id="wind-exposition"></a>
+
+### Wind exposition index
+
+Indicador topográfico de exposición al viento alrededor de un sitio.
+
+$$
+E=\exp\frac{\sum_i w_i[-\arctan(g_x\sin\theta_i-g_y\cos\theta_i)+\max(-h_i,0)-\max(h_i,0)]}{\sum_iw_i}
+$$
+
+**Parámetros y unidades.** hᵢ es el horizonte con signo desde el norte en sentido horario y radio máx(1, W // 2). Por defecto, 16 rayos. Pesos uniformes o wᵢ = máx(cos(θᵢ − acimut), 0)² para viento procedente del acimut.
+
+Indicador de MorphoDEM basado en la exposición topoclimática. Horizontes positivos abrigan y negativos aumentan la exposición. Una llanura sin obstáculos da 1. Cada rayo se detiene en NoData y ese píxel se invalida. Halo igual al radio.
+
+**Origen o base** [Böhner & Antonić, 2009](#ref-boehner_antonic) · **Implementación o contexto** [Conrad et al., 2015](#ref-saga2015) · [Código](../pymorphodem/core/wave3_relief.py)
+
 <a id="group-2"></a>
 
 ## Red relief image map (RRIM)
@@ -422,6 +518,22 @@ A es el rumbo en grados desde el norte en sentido horario. La orientación queda
 
 **Origen o base** [Zevenbergen & Thorne, 1987](#ref-zt) · **Implementación o contexto** [Wilson et al., 2007](#ref-wilson) · [Código](../pymorphodem/core/terrain.py)
 
+<a id="structural-orientation"></a>
+
+### Structural strike orientation
+
+Rumbo axial del tensor de estructura local.
+
+$$
+\theta=\left[\frac{90}{\pi}\operatorname{atan2}(2J_{xy},J_{xx}-J_{yy})\right]\bmod 180^\circ
+$$
+
+**Parámetros y unidades.** Pasos dx, dy en unidades de elevación. Promedia productos de los gradientes este y sur en una ventana impar (9 píxeles por defecto). Halo adicional de un píxel para derivadas. Se propaga NoData en el soporte.
+
+Horario desde el norte, [0°, 180°); N–S = 0°, NE–SO = 45°, E–O = 90°. Traza ≤ 1e−12 o diferencia de autovalores ≤ 1e−12 da NoData.
+
+**Origen o base** [Bigün & Granlund, 1987](#ref-bigun1987) · **Implementación o contexto** [Zevenbergen & Thorne, 1987](#ref-zt) · [Código](../pymorphodem/core/structure_florinsky.py)
+
 <a id="group-4"></a>
 
 ## Curvature
@@ -486,7 +598,7 @@ $$
 
 **Parámetros y unidades.** Pasos dx, dy en unidades de elevación. Salida L⁻¹.
 
-Diferencias centrales 3×3 con extensión lineal en bordes. r = zₓₓ, s = zₓᵧ, t = zᵧᵧ. g = p² + q² con p = zₓ hacia el este y q = zᵧ hacia el sur. Devuelve cero si g < 10⁻¹² en vecindades válidas.
+Diferencias centrales 3×3 con extensión lineal en bordes. r = zₓₓ, s = zₓᵧ, t = zᵧᵧ. g = p² + q² con p = zₓ hacia el este y q = zᵧ hacia el sur.
 
 **Origen o base** [Zevenbergen & Thorne, 1987](#ref-zt) · **Implementación o contexto** [Florinsky, 1998](#ref-flor) · [Código](../pymorphodem/core/terrain.py)
 
@@ -505,6 +617,86 @@ $$
 Diferencias centrales 3×3 con extensión lineal en bordes. r = zₓₓ, s = zₓᵧ, t = zᵧᵧ. g = p² + q² con p = zₓ hacia el este y q = zᵧ hacia el sur.
 
 **Origen o base** [Zevenbergen & Thorne, 1987](#ref-zt) · **Implementación o contexto** [Florinsky, 1998](#ref-flor) · [Código](../pymorphodem/core/terrain.py)
+
+<a id="unsphericity-curvature"></a>
+
+### Unsphericity curvature
+
+Mide cuánto difieren las curvaturas principales.
+
+$$
+M=\sqrt{\max(H^2-K,0)}
+$$
+
+**Parámetros y unidades.** Pasos dx, dy en unidades de elevación. p y q son derivadas de la cota z hacia el este y el sur. Se usan diferencias centrales y unilaterales en los bordes. g = p² + q².
+
+Inversa de longitud, no negativa. H es la curvatura media y K la gaussiana. Halo de un píxel y NoData estricto 3×3.
+
+**Origen o base** [Florinsky, 1998](#ref-flor) · **Implementación o contexto** [Zevenbergen & Thorne, 1987](#ref-zt) · [Código](../pymorphodem/core/structure_florinsky.py)
+
+<a id="difference-curvature"></a>
+
+### Difference curvature
+
+Curvatura de perfil menos curvatura media.
+
+$$
+E=k_{\mathrm{profile}}-H
+$$
+
+**Parámetros y unidades.** Pasos dx, dy en unidades de elevación. p y q son derivadas de la cota z hacia el este y el sur. Se usan diferencias centrales y unilaterales en los bordes. g = p² + q².
+
+Inversa de longitud. Bajo el umbral de pendiente, el término de perfil es cero. Halo de un píxel y NoData estricto 3×3.
+
+**Origen o base** [Florinsky, 1998](#ref-flor) · **Implementación o contexto** [Zevenbergen & Thorne, 1987](#ref-zt) · [Código](../pymorphodem/core/structure_florinsky.py)
+
+<a id="rotor"></a>
+
+### Flow-line torsion (rotor)
+
+Torsión de las líneas de flujo con la convención común de signos de las derivadas.
+
+$$
+\mathrm{rot}=\frac{(p^2-q^2)s-pq(r-t)}{g^{3/2}}
+$$
+
+**Parámetros y unidades.** Pasos dx, dy en unidades de elevación. p y q son derivadas de la cota z hacia el este y el sur. Se usan diferencias centrales y unilaterales en los bordes. g = p² + q².
+
+Inversa de longitud. Gradiente cuadrado finito menor que 1e−6 da cero. Halo de un píxel y NoData estricto 3×3.
+
+**Origen o base** [Florinsky, 1998](#ref-flor) · **Implementación o contexto** [Zevenbergen & Thorne, 1987](#ref-zt) · [Código](../pymorphodem/core/structure_florinsky.py)
+
+<a id="maximal-curvature"></a>
+
+### Maximal curvature
+
+Mayor curvatura principal de la superficie.
+
+$$
+k=H+M,\qquad M=\sqrt{H^2-K}
+$$
+
+**Parámetros y unidades.** Pasos dx, dy en unidades de elevación. H es la curvatura media y K la gaussiana. Salida en inversa de longitud.
+
+Halo de un píxel y NoData estricto 3×3. Cero en un plano válido. Los puntos estacionarios conservan su curvatura.
+
+**Origen o base** [Wood, 1996](#ref-wood1996) · **Implementación o contexto** [Florinsky, 2016](#ref-florinsky2016) · [Código](../pymorphodem/core/structure_florinsky.py)
+
+<a id="minimal-curvature"></a>
+
+### Minimal curvature
+
+Menor curvatura principal de la superficie.
+
+$$
+k=H-M,\qquad M=\sqrt{H^2-K}
+$$
+
+**Parámetros y unidades.** Pasos dx, dy en unidades de elevación. H es la curvatura media y K la gaussiana. Salida en inversa de longitud.
+
+Halo de un píxel y NoData estricto 3×3. Cero en un plano válido. Los puntos estacionarios conservan su curvatura.
+
+**Origen o base** [Wood, 1996](#ref-wood1996) · **Implementación o contexto** [Florinsky, 2016](#ref-florinsky2016) · [Código](../pymorphodem/core/structure_florinsky.py)
 
 <a id="group-5"></a>
 
@@ -622,6 +814,70 @@ p y q son derivadas de la cota z hacia el este y el sur. Se usan diferencias cen
 
 **Origen o base** [Sappington et al., 2007](#ref-vrm) · **Implementación o contexto** [Grohmann et al., 2011](#ref-rough) · [Código](../pymorphodem/core/terrain.py)
 
+<a id="structural-coherence"></a>
+
+### Structural coherence
+
+Fuerza relativa del eje local dominante.
+
+$$
+C=\frac{\sqrt{(J_{xx}-J_{yy})^2+4J_{xy}^2}}{J_{xx}+J_{yy}}
+$$
+
+**Parámetros y unidades.** Pasos dx, dy en unidades de elevación. Promedia productos de los gradientes este y sur en una ventana impar (9 píxeles por defecto). Halo adicional de un píxel para derivadas. Se propaga NoData en el soporte.
+
+Adimensional [0, 1]. Una traza finita ≤ 1e−12 da 0.
+
+**Origen o base** [Bigün & Granlund, 1987](#ref-bigun1987) · **Implementación o contexto** [Zevenbergen & Thorne, 1987](#ref-zt) · [Código](../pymorphodem/core/structure_florinsky.py)
+
+<a id="terrain-texture"></a>
+
+### Terrain surface texture
+
+Densidad local de diferencias respecto a una mediana 3×3.
+
+$$
+T=\operatorname{mean}_W\left(\mathbf{1}_{|z-\operatorname{median}_{3\times3}(z)|>10^{-9}}\right)
+$$
+
+**Parámetros y unidades.** Ancho cuadrado impar W en píxeles, con el centro incluido. W = 11 píxeles por defecto. Bordes replicados y NoData estricto en ambas ventanas.
+
+Adimensional [0, 1]. Halo de piso(W/2) + 1.
+
+**Origen o base** [Iwahashi & Pike, 2007](#ref-iwahashi) · **Implementación o contexto** [Kokalj & Hesse, 2017](#ref-guide) · [Código](../pymorphodem/core/surface_morphology.py)
+
+<a id="jenness-surface-area"></a>
+
+### 3D surface area ratio (Jenness)
+
+Área superficial tridimensional dividida por el área planimétrica de la celda.
+
+$$
+R=\frac{1}{dx\,dy}\sum_{i=1}^8\sqrt{s_i(s_i-a_i)(s_i-b_i)(s_i-c_i)}
+$$
+
+**Parámetros y unidades.** Pasos dx, dy en unidades de elevación. Ocho triángulos con lados reducidos a la mitad; s es su semiperímetro.
+
+Razón ≥ 1 e igual a 1 en planos horizontales. El borde exterior y las vecindades 3×3 incompletas dan NoData.
+
+**Origen o base** [Jenness, 2004](#ref-jenness2004) · **Implementación o contexto** [Zevenbergen & Thorne, 1987](#ref-zt) · [Código](../pymorphodem/core/surface_morphology.py)
+
+<a id="surface-convexity"></a>
+
+### Surface convexity
+
+Porcentaje de celdas localmente convexas alrededor de cada píxel.
+
+$$
+C=100\operatorname{mean}_{W}\mathbf{1}_{z>\operatorname{mean}_{3\times3}(z)}
+$$
+
+**Parámetros y unidades.** Ventana impar W, 11 por defecto. Salida porcentual [0, 100].
+
+Medida continua de MorphoDEM. NoData en el soporte invalida la celda. Halo W // 2 + 1 con bordes replicados.
+
+**Origen o base** [Iwahashi & Pike, 2007](#ref-iwahashi) · **Implementación o contexto** [Conrad et al., 2015](#ref-saga2015) · [Código](../pymorphodem/core/wave3_relief.py)
+
 <a id="surface-area-ratio"></a>
 
 ### Surface area ratio
@@ -637,6 +893,38 @@ $$
 p y q son derivadas de la cota z hacia el este y el sur. Se usan diferencias centrales y unilaterales en los bordes. g = p² + q². Aproximación por el plano tangente local.
 
 **Origen o base** [Wilson et al., 2007](#ref-wilson) · **Implementación o contexto** [Grohmann et al., 2011](#ref-rough) · [Código](../pymorphodem/core/terrain.py)
+
+<a id="convergence-index"></a>
+
+### Convergence index
+
+Mide si las direcciones descendentes vecinas apuntan hacia el centro o se alejan de él.
+
+$$
+CI=\frac{100}{90}\left(\frac{1}{8}\sum_{i=1}^{8}\frac{180}{\pi}\arccos\frac{-\nabla z_i\cdot\mathbf{v}_i}{\lVert\nabla z_i\rVert\lVert\mathbf{v}_i\rVert}-90\right)
+$$
+
+**Parámetros y unidades.** Pasos dx, dy en unidades de elevación. Ocho celdas contiguas. El vector vᵢ va del vecino al centro en unidades físicas. Un vecino plano finito aporta 90°. Se replican los gradientes de borde.
+
+−100 en convergencia pura y +100 en divergencia pura. Un dato ausente en el centro o en el cálculo del gradiente invalida el índice. Halo de dos píxeles.
+
+**Origen o base** [Köthe & Lehmeier, 1996](#ref-sara) · **Implementación o contexto** [Conrad et al., 2015](#ref-saga2015) · [Código](../pymorphodem/core/morphology.py)
+
+<a id="hypsometric-integral"></a>
+
+### Local hypsometric integral
+
+Relación elevación-relieve en ventana móvil.
+
+$$
+HI=\begin{cases}(\overline z-z_{\min})/(z_{\max}-z_{\min})&z_{\max}>z_{\min}\\1/2&z_{\max}=z_{\min}\end{cases}
+$$
+
+**Parámetros y unidades.** Ancho cuadrado impar W en píxeles, con el centro incluido. Se replican los bordes. Un dato ausente invalida la ventana. W = 11 por defecto. Adimensional, en [0, 1].
+
+Describe la distribución de cotas en una vecindad. El halo es la mitad de la ventana.
+
+**Origen o base** [Strahler, 1952](#ref-strahler1952) · **Implementación o contexto** [Pike & Wilson, 1971](#ref-pike1971) · [Código](../pymorphodem/core/morphology.py)
 
 <a id="group-6"></a>
 
@@ -687,6 +975,38 @@ $$
 En cada uno de ocho rayos, H y L son el máximo y el mínimo de atan2(Δz,d). Empates y máx(|H|,|L|) ≤ θ dan cero. NoData corta el rayo. Se requieren los ocho rayos. Se usa anglev1 sin corrección extendida. MorphoDEM toma el mínimo de ocho rotaciones y sus reflejos, lo que da 498 códigos posibles.
 
 **Origen o base** [Jasiewicz & Stepinski, 2013](#ref-geom) · **Implementación o contexto** [Jasiewicz & Stepinski, 2026](#ref-grass) · [Código](../pymorphodem/core/geomorphons.py)
+
+<a id="tpi-landforms"></a>
+
+### TPI landform classification (10 classes)
+
+Clasifica la posición de ladera con diferencias estandarizadas de cota a escala local y amplia.
+
+$$
+D_W=\begin{cases}(z-\overline z_W)/\sigma_W & \sigma_W>0\\0 & \sigma_W=0\end{cases},\qquad C=\begin{pmatrix}1&2&3\\4&5+\mathbf{1}_{\beta>5^\circ}&7\\8&9&10\end{pmatrix}_{b(D_{\rm small}),b(D_{\rm large})},\quad b(d)=\begin{cases}1&d\le -1\\2&-1<d<1\\3&d\ge1\end{cases}
+$$
+
+**Parámetros y unidades.** Ancho cuadrado impar W en píxeles, con el centro incluido. Se replican los bordes. Un dato ausente invalida la ventana. Primera y última escalas impares, 5 y 21 píxeles por defecto. DEV usa desviación estándar poblacional.
+
+Adapta las clases de Weiss/Jenness (2006) con DEV local. Las clases 1–10 son cañones, drenajes de media ladera, drenajes de zonas altas, valles en U, llanuras, laderas abiertas, laderas altas, crestas locales, crestas de media ladera y cimas. Se requiere DEV y pendiente válidos.
+
+**Origen o base** [Weiss, 2001](#ref-weiss) · **Implementación o contexto** [De Reu et al., 2013](#ref-dereu2013) · [Código](../pymorphodem/core/morphology.py)
+
+<a id="iwahashi-pike"></a>
+
+### Iwahashi-Pike landform classification (12 classes)
+
+Doce clases relativas a la escena según pendiente, convexidad y textura.
+
+$$
+C=\operatorname{mean}_W(\mathbf{1}_{z>\overline z_{3\times 3}}),\quad k=B+2\mathbf{1}_{T\le\overline T}+\mathbf{1}_{C\le\overline C}
+$$
+
+**Parámetros y unidades.** Pasos dx, dy en unidades de elevación. W = 11 píxeles por defecto. Bordes replicados y NoData estricto en ambas ventanas. La pendiente superior a la media válida de la escena es fuerte. La media restante separa moderada (> media) de suave.
+
+Para pendiente fuerte, 1, 2, 3, 4 indican fina/alta, fina/baja, gruesa/alta, gruesa/baja (textura/convexidad). El mismo orden corresponde a 5, 6, 7, 8 en pendiente moderada y 9, 10, 11, 12 en suave. Mayor densidad de textura equivale a textura más fina. La convexidad y la textura usan medias válidas globales en todos los grupos. Una escena plana recibe la clase 12. Adaptación MorphoDEM de cálculo global.
+
+**Origen o base** [Iwahashi & Pike, 2007](#ref-iwahashi) · **Implementación o contexto** [Kokalj & Hesse, 2017](#ref-guide) · [Código](../pymorphodem/core/surface_morphology.py)
 
 <a id="group-7"></a>
 
@@ -822,6 +1142,38 @@ Priority-Flood abre los bordes y las celdas junto a NoData. Las zonas planas dre
 
 **Origen o base** [Nobre et al., 2011](#ref-hand) · **Implementación o contexto** [Barnes et al., 2014](#ref-flood) · [Código](../pymorphodem/core/hydrology.py)
 
+<a id="ridge-height"></a>
+
+### Height below nearest divide
+
+Profundidad bajo la red de drenaje del MDE invertido.
+
+$$
+h_{\mathrm{divide}}=\operatorname{HAND}(-z)
+$$
+
+**Parámetros y unidades.** Pasos dx, dy en unidades de elevación. Umbral de celdas contribuyentes D8, 50 por defecto.
+
+Cero sobre la red D8 invertida. Las celdas ausentes o desconectadas quedan en NoData. Usa cotas rellenadas y el MDE completo.
+
+**Origen o base** [Nobre et al., 2011](#ref-hand) · **Implementación o contexto** [Barnes et al., 2014](#ref-flood) · [Código](../pymorphodem/core/hydrology.py)
+
+<a id="relative-slope-position"></a>
+
+### Relative slope position (RSP)
+
+Posición relativa entre las redes D8 de cauces y divisorias.
+
+$$
+\mathrm{RSP}=\frac{h_{\mathrm{valley}}}{h_{\mathrm{valley}}+h_{\mathrm{divide}}}
+$$
+
+**Parámetros y unidades.** Pasos dx, dy en unidades de elevación. Mismo umbral de contribución D8 para HAND y HAND invertido, 50 por defecto.
+
+Adaptación D8 de la posición relativa en ladera. Cero en el cauce, uno en la divisoria y 0,5 cuando ambas alturas valen cero. Si falta cualquiera de las alturas, el resultado es NoData. Cálculo global.
+
+**Origen o base** [Böhner & Selige, 2006](#ref-boehnerselige) · **Implementación o contexto** [Nobre et al., 2011](#ref-hand) · [Código](../pymorphodem/core/hydrology.py)
+
 <a id="twi-d8"></a>
 
 ### Topographic wetness index (D8)
@@ -903,6 +1255,42 @@ Priority-Flood abre los bordes y las celdas junto a NoData. Las zonas planas dre
 **Origen o base** [Moore & Burch, 1986](#ref-sti) · **Implementación o contexto** [Moore et al., 1991](#ref-moore) · [Código](../pymorphodem/core/hydrology.py)
 
 ## Herramientas fijas de Processing
+
+<a id="swath-profile"></a>
+
+#### Swath topographic profile
+
+Resume la elevación a lo largo del eje de una franja métrica.
+
+s = cumulative segment length + axial projection; relief = max(z) − min(z).
+
+Ancho total en metros. Paso 0 usa el píxel de mayor lado. La primera línea continua válida se reproyecta al MDE. Cada centro finito se asigna una vez al segmento elegible más próximo, con desempate por orden de aparición. El CSV UTF-8 incluye distancia, conteo, cuartiles, media, rango y desviación estándar poblacional por intervalo ocupado.
+
+[Telbisz et al., 2013](#ref-telbisz2013) · [Hergarten et al., 2014](#ref-hergarten2014)
+
+<a id="relief-blend-rgb"></a>
+
+#### Multi-layer relief blend RGB
+
+RGB cartográfico que combina el residuo local, la visibilidad del cielo y el sombreado oblicuo ponderado.
+
+RGB = round(ramp(SLRM) × (0.70 + 0.30 × scaled SVF) × (1 − w + w × MDOW/255)).
+
+Ventana impar de 31 por defecto. Rampa fría–neutra–cálida con límite simétrico de SLRM de 2 unidades de cota. El límite automático usa máx(|P2|, |P98|) y la malla completa. SVF se realza entre 0,65 y 1 y el peso del sombreado es 0,35. Con límite fijo se procesa por bloques. La salida lleva máscara interna de validez.
+
+[Mark, 1992](#ref-mark1992) · [Zakšek et al., 2011](#ref-svf)
+
+<a id="mstp-rgb"></a>
+
+#### Multi-scale topographic position RGB
+
+GeoTIFF de tres bandas de posición topográfica estandarizada con signo.
+
+DEV = (z − mean(z))/SD(z); byte = round(128 + 127 × clip(DEV / cutoff, −1, 1)).
+
+RGB = amplia (25,45,65), meso (9,15,21), local (3,5,7) en píxeles. Cada banda toma el primer DEV de mayor magnitud absoluta. Límite 2,5 por defecto. Valores válidos 1–255. Se puede omitir una ventana inválida dentro de un grupo. Los tres grupos requieren DEV válido.
+
+[Lindsay et al., 2015](#ref-mstp) · [De Reu et al., 2013](#ref-dereu2013)
 
 <a id="rrim-generator"></a>
 
@@ -1020,6 +1408,22 @@ Beven, K. J.; Kirkby, M. J. (1979). A physically based, variable contributing ar
 
 Bigun, J.; Granlund, G.H.; Wiklund, J. (1991). Multidimensional orientation estimation with applications to texture analysis and optical flow. IEEE Transactions on Pattern Analysis and Machine Intelligence, 13, 775-790. [DOI 10.1109/34.85668](<https://doi.org/10.1109/34.85668>)
 
+<a id="ref-bigun1987"></a>
+
+Bigün, J.; Granlund, G. H. (1987). Optimal orientation detection of linear symmetry. Proceedings of the First IEEE International Conference on Computer Vision, 433–438. [Fuente](<https://www2.hh.se/staff/josef/publ/publications/bigun87london.pdf>)
+
+<a id="ref-boehner_antonic"></a>
+
+Böhner, J.; Antonić, O. (2009). Land-surface parameters specific to topo-climatology. Developments in Soil Science, 33, 195–226. [DOI 10.1016/S0166-2481(08)00008-1](<https://doi.org/10.1016/S0166-2481(08)00008-1>)
+
+<a id="ref-boehner2009"></a>
+
+Böhner, J.; Antonić, O. (2009). Land-surface parameters specific to topo-climatology. Developments in Soil Science, 33, 195–226. [DOI 10.1016/S0166-2481(08)00008-1](<https://doi.org/10.1016/S0166-2481(08)00008-1>)
+
+<a id="ref-boehnerselige"></a>
+
+Böhner, J.; Selige, T. (2006). Spatial prediction of soil attributes using terrain analysis and climate regionalisation. Göttinger Geographische Abhandlungen, 115, 13–28. [Fuente](<https://mediatum.ub.tum.de/doc/1304675/document.pdf>)
+
 <a id="ref-chiba"></a>
 
 Chiba, Tatsuro; Kaneta, Shin-ichi; Suzuki, Yusuke (2008). Red Relief Image Map: New Visualization Method for Three Dimensional Data. International Archives of the Photogrammetry, Remote Sensing and Spatial Information Sciences, XXXVII-B2, 1071-1076. [Fuente](<https://www.isprs.org/proceedings/XXXVII/congress/2_pdf/11_ThS-6/08.pdf>)
@@ -1027,6 +1431,14 @@ Chiba, Tatsuro; Kaneta, Shin-ichi; Suzuki, Yusuke (2008). Red Relief Image Map: 
 <a id="ref-rrim"></a>
 
 Chiba, Tatsuro; Kaneta, Shin-ichi; Ohashi, Makoto (2019). Digital Terrain Representation Methods and Red Relief Image Map, A New Visualization Approach. Proceedings of the ICA, 2, 1-3. [DOI 10.5194/ica-proc-2-17-2019](<https://doi.org/10.5194/ica-proc-2-17-2019>)
+
+<a id="ref-saga2015"></a>
+
+Conrad, O.; Bechtel, B.; Bock, M.; Dietrich, H.; Fischer, E.; Gerlitz, L.; Wehberg, J.; Wichmann, V.; Böhner, J. (2015). System for Automated Geoscientific Analyses (SAGA) v. 2.1.4. Geoscientific Model Development, 8, 1991–2007. [DOI 10.5194/gmd-8-1991-2015](<https://doi.org/10.5194/gmd-8-1991-2015>)
+
+<a id="ref-dereu2013"></a>
+
+De Reu, J.; Bourgeois, J.; Bats, M.; Zwertvaegher, A.; Gelorini, V.; De Smedt, P.; Chu, W.; Antrop, M.; De Maeyer, P.; Finke, P.; Van Meirvenne, M.; Verniers, J.; Crombé, P. (2013). Application of the topographic position index to heterogeneous landscapes. Geomorphology, 186, 39–49. [DOI 10.1016/j.geomorph.2012.12.015](<https://doi.org/10.1016/j.geomorph.2012.12.015>)
 
 <a id="ref-pca"></a>
 
@@ -1036,9 +1448,17 @@ Devereux, B.J.; Amable, G.S.; Crow, P. (2008). Visualisation of LiDAR terrain mo
 
 Doneus, Michael (2013). Openness as Visualization Technique for Interpretative Mapping of Airborne Lidar Derived Digital Terrain Models. Remote Sensing, 5, 6427-6442. [DOI 10.3390/rs5126427](<https://doi.org/10.3390/rs5126427>)
 
+<a id="ref-dozierfrew"></a>
+
+Dozier, J.; Frew, J. (1990). Rapid calculation of terrain parameters for radiation modeling from digital elevation data. IEEE Transactions on Geoscience and Remote Sensing, 28, 963–969. [DOI 10.1109/36.58986](<https://doi.org/10.1109/36.58986>)
+
 <a id="ref-flor"></a>
 
 Florinsky, Igor V. (1998). Accuracy of local topographic variables derived from digital elevation models. International Journal of Geographical Information Science, 12, 47-62. [DOI 10.1080/136588198242003](<https://doi.org/10.1080/136588198242003>)
+
+<a id="ref-florinsky2016"></a>
+
+Florinsky, I. V. (2016). Digital Terrain Analysis in Soil Science and Geology. Academic Press, 2nd ed.. [Fuente](<https://shop.elsevier.com/books/digital-terrain-analysis-in-soil-science-and-geology/unknown/978-0-12-804632-6>)
 
 <a id="ref-mfd"></a>
 
@@ -1047,6 +1467,10 @@ Freeman, T.Graham (1991). Calculating catchment area with divergent flow based o
 <a id="ref-rough"></a>
 
 Grohmann, Carlos Henrique; Smith, Mike J.; Riccomini, Claudio (2011). Multiscale Analysis of Topographic Surface Roughness in the Midland Valley, Scotland. IEEE Transactions on Geoscience and Remote Sensing, 49, 1200-1213. [DOI 10.1109/tgrs.2010.2053546](<https://doi.org/10.1109/tgrs.2010.2053546>)
+
+<a id="ref-hergarten2014"></a>
+
+Hergarten, S.; Robl, J.; Stüwe, K. (2014). Extracting topographic swath profiles across curved geomorphic features. Earth Surface Dynamics, 2, 97–104. [DOI 10.5194/esurf-2-97-2014](<https://doi.org/10.5194/esurf-2-97-2014>)
 
 <a id="ref-hesse"></a>
 
@@ -1060,6 +1484,10 @@ Hesse, Ralf (2016). Visualisierung hochauflösender Digitaler Geländemodelle mi
 
 Horn, B.K.P. (1981). Hill shading and the reflectance map. Proceedings of the IEEE, 69, 14-47. [DOI 10.1109/proc.1981.11918](<https://doi.org/10.1109/proc.1981.11918>)
 
+<a id="ref-iwahashi"></a>
+
+Iwahashi, J.; Pike, R. J. (2007). Automated classifications of topography from DEMs by an unsupervised nested-means algorithm and a three-part geometric signature. Geomorphology, 86, 409–440. [DOI 10.1016/j.geomorph.2006.09.012](<https://doi.org/10.1016/j.geomorph.2006.09.012>)
+
 <a id="ref-geom"></a>
 
 Jasiewicz, Jarosław; Stepinski, Tomasz F. (2013). Geomorphons — a pattern recognition approach to classification and mapping of landforms. Geomorphology, 182, 147-156. [DOI 10.1016/j.geomorph.2012.11.005](<https://doi.org/10.1016/j.geomorph.2012.11.005>)
@@ -1067,6 +1495,18 @@ Jasiewicz, Jarosław; Stepinski, Tomasz F. (2013). Geomorphons — a pattern rec
 <a id="ref-grass"></a>
 
 Jasiewicz, Jarek; Stepinski, Tomek (2026). r.geomorphon. GRASS 8.6 Documentation. [Fuente](<https://grass.osgeo.org/grass-stable/manuals/r.geomorphon.html>)
+
+<a id="ref-jenness2004"></a>
+
+Jenness, J. S. (2004). Calculating landscape surface area from digital elevation models. Wildlife Society Bulletin, 32, 829–839. [DOI 10.2193/0091-7648(2004)032[0829:CLSAFD]2.0.CO;2](<https://doi.org/10.2193/0091-7648(2004)032[0829:CLSAFD]2.0.CO;2>)
+
+<a id="ref-kennelly2006"></a>
+
+Kennelly, P. J.; Stewart, A. J. (2006). A uniform sky illumination model to enhance shading of terrain and urban areas. Cartography and Geographic Information Science, 33, 21–36. [DOI 10.1559/152304006777323118](<https://doi.org/10.1559/152304006777323118>)
+
+<a id="ref-kennelly2008"></a>
+
+Kennelly, P. J. (2008). Terrain maps displaying hill-shading with curvature. Geomorphology, 102, 567–577. [DOI 10.1016/j.geomorph.2008.05.046](<https://doi.org/10.1016/j.geomorph.2008.05.046>)
 
 <a id="ref-guide"></a>
 
@@ -1076,9 +1516,17 @@ Kokalj, Žiga; Hesse, Ralf (2017). Airborne laser scanning raster data visualiza
 
 Kokalj, Žiga; Somrak, Maja (2019). Why Not a Single Image? Combining Visualizations to Facilitate Fieldwork and On-Screen Mapping. Remote Sensing, 11, 747. [DOI 10.3390/rs11070747](<https://doi.org/10.3390/rs11070747>)
 
+<a id="ref-sara"></a>
+
+Köthe, R.; Lehmeier, F. (1996). SARA – System zur Automatischen Relief-Analyse. University of Göttingen, manual (2nd ed.), as cited by SAGA. [Fuente](<https://saga-gis.sourceforge.io/saga_tool_doc/9.10.0/ta_morphometry_1.html>)
+
 <a id="ref-mstp"></a>
 
 Lindsay, J.B.; Cockburn, J.M.H.; Russell, H.A.J. (2015). An integral image approach to performing multi-scale topographic position analysis. Geomorphology, 245, 51-61. [DOI 10.1016/j.geomorph.2015.05.025](<https://doi.org/10.1016/j.geomorph.2015.05.025>)
+
+<a id="ref-mark1992"></a>
+
+Mark, R. K. (1992). Multidirectional, oblique-weighted, shaded-relief image of the Island of Hawaii. U.S. Geological Survey Open-File Report, 92-422. [Fuente](<https://pubs.usgs.gov/of/1992/of92-422/>)
 
 <a id="ref-sti"></a>
 
@@ -1100,6 +1548,18 @@ O'Callaghan, John F.; Mark, David M. (1984). The extraction of drainage networks
 
 Orengo, Hector A.; Petrie, Cameron A. (2018). Multi‐scale relief model (MSRM): a new algorithm for the visualization of subtle topographic change of variable size in digital elevation models. Earth Surface Processes and Landforms, 43, 1361-1369. [DOI 10.1002/esp.4317](<https://doi.org/10.1002/esp.4317>)
 
+<a id="ref-passalacqua2010"></a>
+
+Passalacqua, P.; Do Trung, T.; Foufoula-Georgiou, E.; Sapiro, G.; Dietrich, W. E. (2010). A geometric framework for channel network extraction from lidar: Nonlinear diffusion and geodesic paths. Journal of Geophysical Research: Earth Surface, 115, F01002. [DOI 10.1029/2009JF001254](<https://doi.org/10.1029/2009JF001254>)
+
+<a id="ref-perona_malik"></a>
+
+Perona, P.; Malik, J. (1990). Scale-space and edge detection using anisotropic diffusion. IEEE Transactions on Pattern Analysis and Machine Intelligence, 12, 629–639. [DOI 10.1109/34.56205](<https://doi.org/10.1109/34.56205>)
+
+<a id="ref-pike1971"></a>
+
+Pike, R. J.; Wilson, S. E. (1971). Elevation-relief ratio, hypsometric integral, and geomorphic area-altitude analysis. Geological Society of America Bulletin, 82, 1079–1084. [DOI 10.1130/0016-7606(1971)82[1079:ERHIAG]2.0.CO;2](<https://doi.org/10.1130/0016-7606(1971)82[1079:ERHIAG]2.0.CO;2>)
+
 <a id="ref-quinn"></a>
 
 Quinn, P.; Beven, K.; Chevallier, P.; Planchon, O. (1991). The prediction of hillslope flow paths for distributed hydrological modelling using digital terrain models. Hydrological Processes, 5, 59-79. [DOI 10.1002/hyp.3360050106](<https://doi.org/10.1002/hyp.3360050106>)
@@ -1112,9 +1572,17 @@ Riley, Shawn J.; DeGloria, Stephen D.; Elliot, Robert (1999). A Terrain Ruggedne
 
 Sappington, J. Mark; Longshore, Kathleen M.; Thompson, Daniel B. (2007). Quantifying Landscape Ruggedness for Animal Habitat Analysis: A Case Study Using Bighorn Sheep in the Mojave Desert. The Journal of Wildlife Management, 71, 1419-1426. [DOI 10.2193/2005-723](<https://doi.org/10.2193/2005-723>)
 
+<a id="ref-strahler1952"></a>
+
+Strahler, A. N. (1952). Hypsometric (area-altitude) analysis of erosional topography. Geological Society of America Bulletin, 63, 1117–1142. [DOI 10.1130/0016-7606(1952)63[1117:HAAGOE]2.0.CO;2](<https://doi.org/10.1130/0016-7606(1952)63[1117:HAAGOE]2.0.CO;2>)
+
 <a id="ref-strahler"></a>
 
 Strahler, Arthur N. (1957). Quantitative analysis of watershed geomorphology. Eos, Transactions American Geophysical Union, 38, 913-920. [DOI 10.1029/tr038i006p00913](<https://doi.org/10.1029/tr038i006p00913>)
+
+<a id="ref-telbisz2013"></a>
+
+Telbisz, T.; Kovács, G.; Székely, B.; Szabó, J. (2013). Topographic swath profile analysis: a generalization and sensitivity evaluation of a digital terrain analysis tool. Zeitschrift für Geomorphologie, 57, 485–513. [DOI 10.1127/0372-8854/2013/0110](<https://doi.org/10.1127/0372-8854/2013/0110>)
 
 <a id="ref-wang"></a>
 
@@ -1127,6 +1595,10 @@ Weiss, Andrew D. (2001). Topographic Position and Landforms Analysis. ESRI User 
 <a id="ref-wilson"></a>
 
 Wilson, Margaret F. J.; O’Connell, Brian; Brown, Colin; Guinan, Janine C.; Grehan, Anthony J. (2007). Multiscale Terrain Analysis of Multibeam Bathymetry Data for Habitat Mapping on the Continental Slope. Marine Geodesy, 30, 3-35. [DOI 10.1080/01490410701295962](<https://doi.org/10.1080/01490410701295962>)
+
+<a id="ref-wood1996"></a>
+
+Wood, J. D. (1996). The geomorphological characterisation of digital elevation models. PhD thesis, University of Leicester. [Fuente](<https://www.staff.city.ac.uk/~jwo/landserf/landserf180/thesis/>)
 
 <a id="ref-yoko"></a>
 

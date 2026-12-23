@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from pymorphodem.cli.commands import add_relief_options
+from pymorphodem.cli.commands import add_mstp_rgb_command, add_relief_options, run_mstp_rgb_command
 from pymorphodem.methods import METHODS
 from pymorphodem.api import compute_rrim_batch
 from pymorphodem.benchmark import run_benchmark_batch
@@ -24,17 +24,18 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
+    add_mstp_rgb_command(sub)
     compute_batch = sub.add_parser("compute-batch", help="Run many DEM files")
     compute_batch.add_argument("--dem-dir", required=True, type=Path)
     compute_batch.add_argument("--out-dir", required=True, type=Path)
     compute_batch.add_argument("--pattern", default="*")
     compute_batch.add_argument("--recursive", action="store_true")
     compute_batch.add_argument("--method", choices=_METHODS, default="rrim_baseline")
-    compute_batch.add_argument("--window", type=int, default=9)
+    compute_batch.add_argument("--window", type=int, help="Odd pixel window (11 for local HI, texture and Iwahashi-Pike, 9 otherwise)")
     compute_batch.add_argument("--flatness-deg", type=float, default=1.0, help="Geomorphon flatness angle in degrees")
     compute_batch.add_argument("--geomorphon-skip", type=int, default=0, help="Geomorphon inner ray steps to skip")
-    compute_batch.add_argument("--scales", help="Comma-separated windows (MSRM and MSTP: 5,11,21; multiscale RRIM: 5,15,45)")
-    compute_batch.add_argument("--azimuth", type=float, help="Azimuth in degrees (ASVF and VAT: 315; other methods: 45)")
+    compute_batch.add_argument("--scales", help="Comma-separated windows (MSRM and MSTP: 5,11,21; TPI landforms: 5,21; multiscale RRIM: 5,15,45)")
+    compute_batch.add_argument("--azimuth", type=float, help="Azimuth in degrees (DAH: 202.5; ASVF and VAT: 315; other methods: 45)")
     add_relief_options(compute_batch)
     compute_batch.add_argument("--directional-weight", type=float, default=0.6)
     compute_batch.add_argument("--anisotropy-weight", type=float, default=0.3)
@@ -62,9 +63,12 @@ def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
 
+    if args.command == "mstp-rgb":
+        return run_mstp_rgb_command(args)
+
     if args.command == "compute-batch":
         azimuth = args.azimuth
-        if azimuth is None and args.method not in {"anisotropic_svf", "vat"}:
+        if azimuth is None and args.method not in {"anisotropic_svf", "vat", "diurnal_anisotropic_heat", "wind_exposition"}:
             azimuth = 45.0
         outputs, manifest = compute_rrim_batch(
             dem_dir=args.dem_dir,

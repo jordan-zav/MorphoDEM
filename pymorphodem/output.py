@@ -21,6 +21,10 @@ def atomic_product(function):
             raise ValueError("Input DEM and output raster must be different files")
         if any(Path(str(target)+suffix).exists() for suffix in (".msk", ".ovr", ".aux.xml")):
             raise ValueError("Output has existing raster sidecars; choose a new output filename")
+        write_qml = bound.arguments.get("write_qml", False)
+        style = target.with_suffix(".qml")
+        if write_qml and style.resolve() in {source.resolve(), target.resolve()}:
+            raise ValueError("QML sidecar must differ from the input DEM and output raster")
         checkpoint()
         target.parent.mkdir(parents=True, exist_ok=True)
         staged = target.with_name(f".{target.stem}.{uuid.uuid4().hex}.partial{target.suffix}")
@@ -41,5 +45,7 @@ def atomic_product(function):
         sidecar.write_text(json.dumps(metadata,indent=2,allow_nan=False),encoding="utf-8")
         os.replace(staged, target)
         os.replace(sidecar, Path(str(target)+".meta.json"))
+        if write_qml:
+            os.replace(staged.with_suffix(".qml"), style)
         return target
     return execute

@@ -1,7 +1,7 @@
 """Small shared raster interface: Rasterio outside QGIS, native GDAL in QGIS.
 
 No interpreter dependencies are installed or GDAL global settings changed.
-The GDAL adapter implements only the single-band window operations used here.
+The GDAL adapter implements window operations and RGB dataset masks.
 """
 from __future__ import annotations
 
@@ -74,6 +74,8 @@ class GDALRaster:
             if profile.get("tiled"):
                 options += ["TILED=YES", f"BLOCKXSIZE={profile.get('blockxsize', 256)}",
                             f"BLOCKYSIZE={profile.get('blockysize', 256)}"]
+            if profile.get("photometric") == "RGB":
+                options.append("PHOTOMETRIC=RGB")
             self.ds = gdal.GetDriverByName("GTiff").Create(
                 str(path), profile["width"], profile["height"], profile.get("count", 1),
                 gdal_array.NumericTypeCodeToGDALTypeCode(dtype), options=options,
@@ -117,15 +119,16 @@ class GDALRaster:
                 self.ds.FlushCache()
             self.ds = None
 
-    def read(self, band=1, *, window=None, masked=False):
+    def read(self, band=1, *, window=None, masked=False, out_shape=None):
         area = window or RasterWindow(0, 0, self.width, self.height)
         args = tuple(int(v) for v in area)
         raster_band = self.ds.GetRasterBand(band)
-        array = raster_band.ReadAsArray(*args)
+        buffer = {} if out_shape is None else dict(buf_xsize=out_shape[1], buf_ysize=out_shape[0])
+        array = raster_band.ReadAsArray(*args, **buffer)
         if array is None:
             raise RuntimeError("GDAL failed to read the requested raster window")
         if masked:
-            mask = raster_band.GetMaskBand().ReadAsArray(*args) == 0
+            mask = raster_band.GetMaskBand().ReadAsArray(*args, **buffer) == 0
             nodata = raster_band.GetNoDataValue()
             if nodata is not None:
                 mask |= np.isnan(array) if np.isnan(nodata) else array == nodata
@@ -138,6 +141,22 @@ class GDALRaster:
         code = self.ds.GetRasterBand(band).WriteArray(array, x, y)
         if code not in (0, None):
             raise RuntimeError("GDAL failed to write the raster window")
+
+    def write_mask(self, valid, *, window=None):
+        from osgeo import gdal
+        band = self.ds.GetRasterBand(1)
+        if not band.GetMaskFlags() & gdal.GMF_PER_DATASET:
+            previous = gdal.GetThreadLocalConfigOption("GDAL_TIFF_INTERNAL_MASK")
+            try:
+                gdal.SetThreadLocalConfigOption("GDAL_TIFF_INTERNAL_MASK", "YES")
+                if self.ds.CreateMaskBand(gdal.GMF_PER_DATASET) != 0:
+                    raise RuntimeError("GDAL failed to create an internal validity mask")
+            finally:
+                gdal.SetThreadLocalConfigOption("GDAL_TIFF_INTERNAL_MASK", previous)
+        x, y = (window.col_off, window.row_off) if window else (0, 0)
+        code = band.GetMaskBand().WriteArray(valid.astype(np.uint8) * 255, x, y)
+        if code not in (0, None):
+            raise RuntimeError("GDAL failed to write the validity mask")
 
     def block_windows(self, band=1):
         width, height = self.ds.GetRasterBand(band).GetBlockSize()

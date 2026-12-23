@@ -13,9 +13,9 @@ def local_stat(values: np.ndarray, window: int, statistic: str, *, use_rust: boo
         raise ValueError("window must be an integer >= 3")
     window += int(window % 2 == 0)
     arr = np.asarray(values, dtype=np.float32 if use_rust else np.float64)
-    if statistic not in {"mean", "std", "relief"}:
+    if statistic not in {"mean", "std", "relief", "hypsometric_integral"}:
         raise ValueError("Unknown local statistic")
-    if use_rust and np.isfinite(arr).all():
+    if use_rust and statistic != "hypsometric_integral" and np.isfinite(arr).all():
         try:
             from pymorphodem import morphodem_core_rs
         except ImportError:
@@ -36,6 +36,11 @@ def local_stat(values: np.ndarray, window: int, statistic: str, *, use_rust: boo
             out[row] = np.mean(blocks, axis=(-2, -1), dtype=np.float64)
         elif statistic == "std":
             out[row] = np.std(blocks, axis=(-2, -1), dtype=np.float64)
+        elif statistic == "hypsometric_integral":
+            low = np.min(blocks, axis=(-2, -1))
+            span = np.max(blocks, axis=(-2, -1)) - low
+            out[row] = np.where(span == 0, 0.5, np.nan)
+            np.divide(np.mean(blocks, axis=(-2, -1)) - low, span, out=out[row], where=span > 0)
         else:
             out[row] = np.max(blocks, axis=(-2, -1)) - np.min(blocks, axis=(-2, -1))
     return out

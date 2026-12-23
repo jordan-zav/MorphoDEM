@@ -1,40 +1,42 @@
 """Dockable DEM product workflow, inspired by TerraWorkbench's panel structure."""
 from __future__ import annotations
-from .compat import can_cancel, raster_filter
-from .ui_labels import ui
+from .compat import can_cancel, distance_meters, raster_filter
+from .ui_labels import WORKBENCH_GUIDE, ui
 
 from datetime import datetime
 import json
+import math
 from pathlib import Path
 import uuid
 import weakref
 
 from qgis.PyQt import sip
 from qgis.PyQt.QtCore import Qt
-from qgis.PyQt.QtGui import QColor, QIcon
+from qgis.PyQt.QtGui import QIcon
 from qgis.PyQt.QtWidgets import (
-    QComboBox, QDockWidget, QDoubleSpinBox, QFileDialog, QFormLayout,
+    QCheckBox, QComboBox, QDockWidget, QDoubleSpinBox, QFileDialog, QFormLayout,
     QGroupBox, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem,
     QMessageBox, QProgressBar, QPushButton, QScrollArea, QSpinBox, QTabWidget,
     QTextBrowser, QVBoxLayout, QWidget,
 )
 from qgis.core import (
     QgsApplication, QgsProject, QgsRasterLayer,
-    QgsSettings, QgsTask, QgsPalettedRasterRenderer,
+    QgsSettings, QgsTask,
 )
 from qgis.gui import QgsMapLayerComboBox
 
+from .relief_parameters import RELIEF_FIELDS, method_fields
 from .suite_imports import ensure_suite_importable
 
 ensure_suite_importable()
-from pymorphodem.methods import (
-    HYDROLOGY_METHODS as HYDROLOGY, METHODS, RELIEF_DESCRIPTIONS,
+from .styling import apply_perceptual_style  # noqa: E402
+from pymorphodem.methods import (  # noqa: E402
+    GLOBAL_METHODS, METHODS, RELIEF_DESCRIPTIONS,
     RELIEF_METHODS, WINDOW_METHODS,
 )
-from pymorphodem.recipes import RELIEF_PARAMETERS
-from pymorphodem.catalogue import CATEGORIES, method_label as catalogue_label
-from .relief_parameters import RELIEF_FIELDS
-from pymorphodem.recipes import (
+from pymorphodem.catalogue import CATEGORIES, method_label as catalogue_label  # noqa: E402
+from pymorphodem.presets import PRESETS, build_preset_products  # noqa: E402
+from pymorphodem.recipes import (  # noqa: E402
     create_recipe, execute_recipe, normalize_recipe,
     load_recipe as load_recipe_file, save_recipe as save_recipe_file,
 )
@@ -43,10 +45,16 @@ PREFIX = "morphodem_rrim_suite:"
 
 
 ALL_METHODS = "All methods"
+PRESET_LABELS = {
+    "archaeology_microrelief": "Archaeological microrelief",
+    "structural_lineaments": "Structural lineaments",
+    "landforms_slopes": "Landforms and slopes",
+    "regional_geomorphology": "Regional geomorphology",
+}
 
 
 def method_label(method):
-    return ui(catalogue_label(method))
+    return ui("Multi-scale topographic position RGB" if method == "mstp_rgb" else catalogue_label(method))
 
 
 def validate_recipe(data):
@@ -144,16 +152,26 @@ class MorphoDEMDock(QDockWidget):
         parameters = QGroupBox(ui("3 · Parameters"))
         parameter_form = QFormLayout(parameters)
         self.parameter_form = parameter_form
-        self.window = QSpinBox(); self.window.setRange(3, 4095); self.window.setSingleStep(2); self.window.setValue(9)
+        self.window = QSpinBox()
+        self.window.setRange(3, 4095)
+        self.window.setSingleStep(2)
+        self.window.setValue(9)
         self.scales = QLineEdit("5,15,45")
         self.azimuth = QLineEdit("45")
-        self.tile_size = QSpinBox(); self.tile_size.setRange(0, 8192); self.tile_size.setSingleStep(256); self.tile_size.setValue(512)
-        self.flatness = QDoubleSpinBox(); self.flatness.setRange(0.000001, 89.999999); self.flatness.setDecimals(6); self.flatness.setValue(1)
-        self.skip = QSpinBox(); self.skip.setRange(0, 2046)
+        self.tile_size = QSpinBox()
+        self.tile_size.setRange(0, 8192)
+        self.tile_size.setSingleStep(256)
+        self.tile_size.setValue(512)
+        self.flatness = QDoubleSpinBox()
+        self.flatness.setRange(0.000001, 89.999999)
+        self.flatness.setDecimals(6)
+        self.flatness.setValue(1)
+        self.skip = QSpinBox()
+        self.skip.setRange(0, 2046)
         for label, widget in ((ui("Window (pixels)"), self.window), ("Scales (pixels)", self.scales),
                               ("Azimuth(s), degrees", self.azimuth), (ui("Block size; 0 = whole DEM"), self.tile_size),
                               ("Geomorphon flatness (°)", self.flatness), ("Inner steps to skip", self.skip)):
-            parameter_form.addRow(label, widget)
+            parameter_form.addRow(ui(label), widget)
         self.relief_widgets = {}
         for key, (_, label, value_type, default, minimum) in RELIEF_FIELDS.items():
             if value_type is str:
@@ -170,13 +188,17 @@ class MorphoDEMDock(QDockWidget):
                 widget.setRange(lower, upper)
                 widget.setValue(default)
             self.relief_widgets[key] = widget
-            parameter_form.addRow(label, widget)
+            parameter_form.addRow(ui(label), widget)
         self.weights = {}
         for name, value in (("directional_weight", .5), ("anisotropy_weight", .35),
                             ("roughness_weight", .25), ("structural_weight", .15)):
-            spin = QDoubleSpinBox(); spin.setRange(0, 1); spin.setDecimals(3); spin.setSingleStep(.05); spin.setValue(value)
+            spin = QDoubleSpinBox()
+            spin.setRange(0, 1)
+            spin.setDecimals(3)
+            spin.setSingleStep(.05)
+            spin.setValue(value)
             self.weights[name] = spin
-            parameter_form.addRow(name.replace("_", " ").capitalize(), spin)
+            parameter_form.addRow(ui(name.replace("_", " ").title()), spin)
         product_layout.addWidget(parameters)
         add = QPushButton(ui("Add product"))
         add.clicked.connect(self.add_product)
@@ -184,6 +206,17 @@ class MorphoDEMDock(QDockWidget):
         note = QLabel(ui("Every product uses the original DEM. This list is not a chain of filters."))
         note.setWordWrap(True)
         product_layout.addWidget(note)
+        preset_row = QHBoxLayout()
+        self.preset_combo = QComboBox()
+        self.preset_combo.setAccessibleName(ui("Product preset"))
+        for preset_id in PRESETS:
+            self.preset_combo.addItem(ui(PRESET_LABELS[preset_id]), preset_id)
+        self.preset_button = QPushButton(ui("Load preset"))
+        self.preset_button.setToolTip(ui("Replace the product list with the selected preset."))
+        self.preset_button.clicked.connect(self.load_preset)
+        preset_row.addWidget(self.preset_combo, 1)
+        preset_row.addWidget(self.preset_button)
+        product_layout.addLayout(preset_row)
         self.product_list = QListWidget()
         self.product_list.setMinimumHeight(100)
         self.product_list.setMaximumHeight(140)
@@ -191,7 +224,9 @@ class MorphoDEMDock(QDockWidget):
         row = QHBoxLayout()
         for label, callback in ((ui("Remove selected"), self.remove_selected), (ui("Load recipe"), self.load_recipe),
                                 (ui("Save recipe"), self.save_recipe)):
-            button = QPushButton(label); button.clicked.connect(callback); row.addWidget(button)
+            button = QPushButton(label)
+            button.clicked.connect(callback)
+            row.addWidget(button)
         product_layout.addLayout(row)
         product_layout.addStretch()
         scroll.setWidget(products)
@@ -199,24 +234,20 @@ class MorphoDEMDock(QDockWidget):
         self.log = QTextBrowser()
         self.tabs.addTab(self.log, ui("Run log"))
         guide = QTextBrowser()
-        guide.setHtml("<h3>DEM → terrain products → QGIS layers</h3><p>Add a projected, single-band DEM to the project. "
-                      "Select methods and parameters, then run. Outputs and metadata go to a new run folder.</p>"
-                      "<p>Horizontal and vertical units must match. Windows are in pixels. NoData is preserved.</p>"
-                      "<p>RRIM variants are experimental compositions, not independently validated reproductions of classic RRIM. "
-                      "Hydrology is an additional toolset and currently uses the whole DEM in memory.</p>"
-                      "<p>Runs use a background QGIS task. Cancellation is cooperative at tile, direction "
-                      "and hydrology checkpoints. Completed outputs and logs are retained; incomplete files "
-                      "are not loaded as results. Full-grid calculations have a configurable memory preflight.</p>"
-                      "<p>Processing tools also work with QGIS batch jobs and Model Designer. "
-                      "Use the classic RRIM generator and RGB composer for the existing colour workflow.</p>")
+        guide.setHtml(ui(WORKBENCH_GUIDE))
         self.tabs.addTab(guide, ui("Guide"))
         output = QGroupBox(ui("4 · Outputs"))
         output_layout = QVBoxLayout(output)
         directory_row = QHBoxLayout()
         self.output_dir = QLineEdit(QgsSettings().value("MorphoDEM/output_directory", QgsProject.instance().homePath(), type=str))
-        browse = QPushButton(ui("Browse…")); browse.clicked.connect(self.browse_output)
-        directory_row.addWidget(self.output_dir); directory_row.addWidget(browse)
+        browse = QPushButton(ui("Browse…"))
+        browse.clicked.connect(self.browse_output)
+        directory_row.addWidget(self.output_dir)
+        directory_row.addWidget(browse)
         output_layout.addLayout(directory_row)
+        self.apply_style = QCheckBox(ui("Apply perceptual styling"))
+        self.apply_style.setChecked(True)
+        output_layout.addWidget(self.apply_style)
         self.progress = QProgressBar()
         output_layout.addWidget(self.progress)
         actions = QHBoxLayout()
@@ -225,7 +256,8 @@ class MorphoDEMDock(QDockWidget):
         self.cancel_button = QPushButton(ui("Cancel after current product"))
         self.cancel_button.setEnabled(False)
         self.cancel_button.clicked.connect(self.cancel_run)
-        actions.addWidget(self.run_button); actions.addWidget(self.cancel_button)
+        actions.addWidget(self.run_button)
+        actions.addWidget(self.cancel_button)
         output_layout.addLayout(actions)
         layout.addWidget(output)
         self.setWidget(body)
@@ -238,7 +270,9 @@ class MorphoDEMDock(QDockWidget):
         if category_id:
             methods = next(methods for cid, _label, methods in CATEGORIES if cid == category_id)
         else:
-            methods = sorted(METHODS, key=method_label)
+            methods = sorted((*METHODS, "mstp_rgb"), key=method_label)
+        if category_id == "relief_visualization":
+            methods = (*methods, "mstp_rgb")
         for method in methods:
             self.method.addItem(method_label(method), method)
 
@@ -249,7 +283,7 @@ class MorphoDEMDock(QDockWidget):
         from pymorphodem.references import (
             METHODS_REFERENCE,
             method_help,
-            short_citation,
+            short_citation, tool_help,
         )
 
         from .suite_imports import spanish_help
@@ -257,6 +291,9 @@ class MorphoDEMDock(QDockWidget):
         if method in RELIEF_METHODS and method not in METHODS_REFERENCE:
             self.method_info.setText(RELIEF_DESCRIPTIONS[method])
             self.method_info.setToolTip("")
+        elif method == "mstp_rgb":
+            self.method_info.setText(method_label(method))
+            self.method_info.setToolTip(tool_help(method, spanish_help()))
         elif method:
             es = spanish_help()
             entry = METHODS_REFERENCE[method]
@@ -266,11 +303,11 @@ class MorphoDEMDock(QDockWidget):
             self.method_info.clear()
             self.method_info.setToolTip("")
         widgets = {
-            self.window: method in WINDOW_METHODS - {"local_dominance", "msrm"},
+            self.window: method in WINDOW_METHODS - {"local_dominance", "msrm"} and "window" not in method_fields(method),
             self.scales: method.endswith("multiscale"),
-            self.azimuth: method.startswith("rrim_anisotropic") or "structural" in method or method == "rrim_plus",
-            self.tile_size: method not in HYDROLOGY | {"hillshade_pca"},
-            **{widget: key in RELIEF_PARAMETERS.get(method, {}) for key, widget in self.relief_widgets.items()},
+            self.azimuth: method.startswith("rrim_anisotropic") or method.startswith("rrim_structural") or method == "rrim_plus",
+            self.tile_size: method not in GLOBAL_METHODS or method.startswith("rrim_"),
+            **{widget: key in method_fields(method).values() for key, widget in self.relief_widgets.items()},
             self.flatness: method.startswith("geomorphon"),
             self.skip: method.startswith("geomorphon"),
             **{widget: (method.startswith("rrim_anisotropic") if key == "directional_weight" else method == "rrim_plus")
@@ -296,10 +333,16 @@ class MorphoDEMDock(QDockWidget):
                       flatness_deg=self.flatness.value(), geomorphon_skip=self.skip.value(),
                       **{key: widget.value() for key, widget in self.weights.items()})
         method = self.method.currentData()
-        for key in RELIEF_PARAMETERS.get(method, {}):
-            widget = self.relief_widgets[key]
-            params[key] = ([int(token) for token in widget.text().split(",") if token.strip()]
-                           if key == "scales" else widget.value())
+        if method == "mstp_rgb":
+            params = {"tile_size": self.tile_size.value()}
+        for key, field in method_fields(method).items():
+            widget = self.relief_widgets[field]
+            if field == "wind_azimuth":
+                params[key] = widget.text().strip() or None
+            elif RELIEF_FIELDS[field][2] is str:
+                params[key] = [int(token) for token in widget.text().split(",") if token.strip()]
+            else:
+                params[key] = widget.value()
         product = dict(method=method, parameters=params)
         validate_recipe(dict(format="morphodem-workbench", version=1, products=[product]))
         return product
@@ -307,18 +350,31 @@ class MorphoDEMDock(QDockWidget):
     def append_product(self, product):
         method = product["method"]
         label = method_label(method)
-        if method in WINDOW_METHODS - {"local_dominance", "msrm"}:
-            label += f" · window {product['parameters']['window']} px"
+        if method in WINDOW_METHODS - {"local_dominance", "msrm", "hypsometric_integral"}:
+            label += f" · {ui('Window')} {product['parameters']['window']} px"
         item = QListWidgetItem(label)
         item.setData(Qt.ItemDataRole.UserRole, product)
         item.setToolTip(json.dumps(product["parameters"], indent=2))
         self.product_list.addItem(item)
 
+    def load_preset(self):
+        layer = self.layer_combo.currentLayer()
+        pixel_size = None
+        if layer is not None:
+            crs = layer.crs()
+            if crs.mapUnits() == distance_meters() and crs.toWkt().startswith(("PROJCRS[", "PROJCS[")):
+                pixel_size = math.sqrt(layer.rasterUnitsPerPixelX() * layer.rasterUnitsPerPixelY())
+                if not math.isfinite(pixel_size) or pixel_size <= 0:
+                    pixel_size = None
+        preset_id = self.preset_combo.currentData()
+        self.set_recipe(create_recipe(build_preset_products(preset_id, pixel_size),
+                                      input_assumptions={"pixel_size_m": pixel_size}))
+
     def add_product(self):
         try:
             self.append_product(self.current_product())
         except Exception as error:
-            QMessageBox.warning(self, "MorphoDEM parameters", str(error))
+            QMessageBox.warning(self, ui("MorphoDEM parameters"), str(error))
 
     def remove_selected(self):
         self.product_list.takeItem(self.product_list.currentRow())
@@ -329,23 +385,23 @@ class MorphoDEMDock(QDockWidget):
     def save_recipe(self):
         try:
             data = self.recipe()
-            path, _ = QFileDialog.getSaveFileName(self, "Save product recipe", "morphodem_recipe.json", "JSON (*.json)")
+            path, _ = QFileDialog.getSaveFileName(self, ui("Save product recipe"), "morphodem_recipe.json", "JSON (*.json)")
             if path:
                 save_recipe_file(data, path)
         except Exception as error:
-            QMessageBox.warning(self, "MorphoDEM recipe", str(error))
+            QMessageBox.warning(self, ui("MorphoDEM recipe"), str(error))
 
     def load_recipe(self):
-        path, _ = QFileDialog.getOpenFileName(self, "Load product recipe", "", "JSON (*.json)")
+        path, _ = QFileDialog.getOpenFileName(self, ui("Load product recipe"), "", "JSON (*.json)")
         if not path:
             return
         try:
             self.set_recipe(load_recipe_file(path))
         except Exception as error:
-            QMessageBox.warning(self, "MorphoDEM recipe", str(error))
+            QMessageBox.warning(self, ui("MorphoDEM recipe"), str(error))
 
     def browse_output(self):
-        directory = QFileDialog.getExistingDirectory(self, "Output directory", self.output_dir.text())
+        directory = QFileDialog.getExistingDirectory(self, ui("Output directory"), self.output_dir.text())
         if directory:
             self.output_dir.setText(directory)
 
@@ -379,11 +435,12 @@ class MorphoDEMDock(QDockWidget):
             products = recipe["products"]
             root = self.output_dir.text().strip()
             if not root:
-                raise ValueError("Choose an output directory.")
+                raise ValueError(ui("Choose an output directory."))
             QgsSettings().setValue("MorphoDEM/output_directory", root)
             self.task = ProductTask(source, root, products, self, recipe=recipe)
             self.task.progressChanged.connect(lambda value: self.progress.setValue(int(value)))
-            self.run_button.setEnabled(False); self.cancel_button.setEnabled(True)
+            self.run_button.setEnabled(False)
+            self.cancel_button.setEnabled(True)
             self.progress.setValue(0)
             self.log.append(ui("Starting independent DEM products…"))
             self.tabs.setCurrentIndex(1)
@@ -394,20 +451,16 @@ class MorphoDEMDock(QDockWidget):
     def cancel_run(self):
         if self.task is not None:
             self.task.cancel()
-            self.log.append("Cancellation requested; stopping at the next safe checkpoint.")
+            self.log.append(ui("Cancellation requested. Processing stops at the next safe checkpoint."))
 
     def task_finished(self, task, result):
         for output in task.outputs:
             layer = self.iface.addRasterLayer(output["path"], method_label(output["method"]))
-            if layer and layer.isValid() and output["method"] == "geomorphons":
-                labels = ["Flat", "Peak", "Ridge", "Shoulder", "Spur", "Slope", "Hollow", "Footslope", "Valley", "Pit"]
-                colors = ["#cccccc", "#a50026", "#d73027", "#f46d43", "#fdae61", "#ffffbf", "#abd9e9", "#74add1", "#4575b4", "#313695"]
-                classes = [QgsPalettedRasterRenderer.Class(i + 1, QColor(color), label)
-                           for i, (label, color) in enumerate(zip(labels, colors))]
-                layer.setRenderer(QgsPalettedRasterRenderer(layer.dataProvider(), 1, classes))
-                layer.triggerRepaint()
+            if layer and self.apply_style.isChecked():
+                apply_perceptual_style(layer, output["method"])
             self.log.append(ui("Added: ") + output["path"])
-        self.log.append((ui("Complete") if result else "Failed: " + task.error if task.error else "Cancelled") +
+        self.log.append((ui("Complete") if result else ui("Failed: ") + task.error if task.error else ui("Cancelled")) +
                         f" · {len(task.outputs)} {ui('products')} · {task.run_directory}")
         self.task = None
-        self.run_button.setEnabled(True); self.cancel_button.setEnabled(False)
+        self.run_button.setEnabled(True)
+        self.cancel_button.setEnabled(False)

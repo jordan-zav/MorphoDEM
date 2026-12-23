@@ -4,14 +4,14 @@
 
 ## Plataforma probada
 
-- En Windows se probó el ZIP en QGIS 3.44.12 (Qt 5.15.13) y 4.4.1 (Qt 6.11.3), ambos con Python 3.12. Con perfiles aislados y sin pantalla se comprobaron el registro de 64 algoritmos en ocho grupos, el panel en español y ocho ejecuciones sobre un MDE sintético de 65 × 65 celdas. El rango declarado es 3.28–4.99. Las demás versiones no se probaron.
+- La prueba del ZIP en Windows abarca QGIS 3.44.12 (Qt 5) y QGIS 4.4.1 (Qt 6) fuera de pantalla con perfiles aislados. En cada versión se comprueban 89 herramientas en ocho grupos, 75 métodos monobanda sobre una malla proyectada rectangular con NoData, máscaras internas de MSTP RGB y mezcla de relieve RGB, y perfiles en franja sobre una línea vectorial reproyectada. La prueba también cubre cinco familias de renderizadores, cuatro preajustes y 89 etiquetas en español. Rango declarado de 3.28 a 4.99.
 - El paquete de Python se prueba en Windows y Ubuntu con Python 3.10, 3.11 y 3.12. Los núcleos opcionales en Rust se compilan y prueban en la integración continua, pero no forman parte de la wheel publicada.
 
 ## Comparaciones de referencia
 
 - La pendiente coincide con las diferencias centrales de GDAL con un margen de 0,00002 grados en MDE públicos.
 - Los geomorfones básicos coinciden con r.geomorphon de GRASS GIS en todas las celdas interiores comparadas con horizontes completos, en nueve combinaciones de radio, pasos omitidos y planitud sobre tres relieves públicos.
-- Los 53 métodos con nombre coinciden con el núcleo de matrices compartido en grillas sintéticas con NoData y píxeles rectangulares.
+- Se comparó la ejecución en grilla completa y por bloques de los catorce métodos locales de 1.3.0 con píxeles rectangulares y NoData. Los ensayos sintéticos comprueban el comportamiento numérico en las superficies probadas. La interpretación de campo requiere evidencia independiente.
 
 Estas comprobaciones son comparaciones acotadas. No establecen la exactitud en campo ni la equivalencia con otro software en todas las configuraciones.
 
@@ -27,3 +27,8 @@ Estas comprobaciones son comparaciones acotadas. No establecen la exactitud en c
 - **Cancelación.** Las ejecuciones se detienen en puntos seguros entre bloques, direcciones y pasos hidrológicos, por lo que una operación nativa puede terminar antes de que la ejecución responda. Las salidas interrumpidas nunca reemplazan rásteres completos. Los archivos intermedios del RRIM clásico y las carpetas reservadas por recetas quedan en disco; no hay limpieza ni reanudación automáticas.
 
 La memoria y el procesamiento por bloques se describen en [Escalabilidad](SCALABILITY.es.md); la fórmula y las referencias de cada método, en [Métodos](METHODS.es.md).
+
+Los umbrales de Iwahashi–Pike dependen de la escena. La altura de divisoria y RSP dependen de la conectividad D8 y el umbral de contribución. La sombra proyectada solo contempla el horizonte dentro del radio configurado y las discontinuidades NoData invalidan el rayo.
+
+- La exposición al viento estima abrigo y exposición topográficos desde horizontes discretos. El viento real depende de condiciones atmosféricas y superficiales adicionales al MDE.
+- El perfil en franja usa centros de celdas elegibles y omite intervalos vacíos. El ancho, el paso y el trazado determinan la muestra. La API ráster lee el MDE completo. La mezcla de relieve RGB con contraste automático usa toda la malla. El límite fijo permite procesar por bloques con halo.

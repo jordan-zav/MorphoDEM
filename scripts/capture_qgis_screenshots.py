@@ -81,8 +81,8 @@ def capture(app, args, dem):
     project.setCrs(source.crs())
     canvas.setDestinationCrs(source.crs())
     dock.layer_combo.setLayer(source)
-    dock.output_dir.setText("out")
-    for method in ("multidirectional_hillshade", "slrm"):
+    dock.output_dir.setText("run_output")
+    for method in ("mdow_hillshade", "slrm"):
         dock.category.setCurrentIndex(dock.category.findData(CATEGORY_OF[method]))
         dock.method.setCurrentIndex(dock.method.findData(method))
         assert dock.method.currentData() == method
@@ -134,7 +134,7 @@ def capture(app, args, dem):
     registry = QgsApplication.processingRegistry()
     tree = QgsProcessingToolboxTreeView(registry=registry)
     tree.setHeaderHidden(True)
-    tree.resize(465, 395)
+    tree.resize(560, 730)
     tree.show()
     model = tree.model()
 
@@ -148,7 +148,7 @@ def capture(app, args, dem):
     tree.expand(provider)
     from qgis_plugin.ui_labels import ui
 
-    expanded = {ui("Landforms"), ui("Slope and aspect")}
+    expanded = {ui("Landforms"), ui("Relief visualization")}
     for group in children(provider):
         if group.data() in expanded:
             tree.expand(group)
@@ -207,8 +207,6 @@ def main():
     os.environ.update(
         QT_QPA_PLATFORM="offscreen",
         QGIS_CUSTOM_CONFIG_PATH=str(profile),
-        TEMP=str(work),
-        TMP=str(work),
     )
     shutil.copyfile(args.dem, work / "input.tif")
     os.chdir(work)

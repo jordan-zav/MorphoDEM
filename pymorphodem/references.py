@@ -35,6 +35,187 @@ def hydrology_guidance(es=False, *, style="html"):
 
 
 SOURCES = {
+    "perona_malik": {
+        "authors": "Perona, P.; Malik, J.", "year": 1990,
+        "title": "Scale-space and edge detection using anisotropic diffusion",
+        "container": "IEEE Transactions on Pattern Analysis and Machine Intelligence",
+        "volume": "12", "pages": "629–639", "doi": "10.1109/34.56205",
+        "url": "https://doi.org/10.1109/34.56205",
+    },
+    "passalacqua2010": {
+        "authors": "Passalacqua, P.; Do Trung, T.; Foufoula-Georgiou, E.; Sapiro, G.; Dietrich, W. E.",
+        "year": 2010, "title": "A geometric framework for channel network extraction from lidar: Nonlinear diffusion and geodesic paths",
+        "container": "Journal of Geophysical Research: Earth Surface", "volume": "115", "pages": "F01002",
+        "doi": "10.1029/2009JF001254", "url": "https://doi.org/10.1029/2009JF001254",
+    },
+    "wood1996": {
+        "authors": "Wood, J. D.", "year": 1996, "title": "The geomorphological characterisation of digital elevation models",
+        "container": "PhD thesis, University of Leicester", "volume": "", "pages": "", "doi": "",
+        "url": "https://www.staff.city.ac.uk/~jwo/landserf/landserf180/thesis/",
+    },
+    "florinsky2016": {
+        "authors": "Florinsky, I. V.", "year": 2016, "title": "Digital Terrain Analysis in Soil Science and Geology",
+        "container": "Academic Press, 2nd ed.", "volume": "", "pages": "", "doi": "",
+        "url": "https://shop.elsevier.com/books/digital-terrain-analysis-in-soil-science-and-geology/unknown/978-0-12-804632-6",
+    },
+    "boehner_antonic": {
+        "authors": "Böhner, J.; Antonić, O.", "year": 2009,
+        "title": "Land-surface parameters specific to topo-climatology",
+        "container": "Developments in Soil Science", "volume": "33", "pages": "195–226",
+        "doi": "10.1016/S0166-2481(08)00008-1", "url": "https://doi.org/10.1016/S0166-2481(08)00008-1",
+    },
+    "telbisz2013": {
+        "authors": "Telbisz, T.; Kovács, G.; Székely, B.; Szabó, J.", "year": 2013,
+        "title": "Topographic swath profile analysis: a generalization and sensitivity evaluation of a digital terrain analysis tool",
+        "container": "Zeitschrift für Geomorphologie", "volume": "57", "pages": "485–513",
+        "doi": "10.1127/0372-8854/2013/0110", "url": "https://doi.org/10.1127/0372-8854/2013/0110",
+    },
+    "hergarten2014": {
+        "authors": "Hergarten, S.; Robl, J.; Stüwe, K.", "year": 2014,
+        "title": "Extracting topographic swath profiles across curved geomorphic features",
+        "container": "Earth Surface Dynamics", "volume": "2", "pages": "97–104",
+        "doi": "10.5194/esurf-2-97-2014", "url": "https://esurf.copernicus.org/articles/2/97/2014/",
+    },
+    "bigun1987": {
+        "authors": 'Bigün, J.; Granlund, G. H.',
+        "year": 1987,
+        "title": 'Optimal orientation detection of linear symmetry',
+        "container": 'Proceedings of the First IEEE International Conference on Computer Vision',
+        "volume": '',
+        "pages": '433–438',
+        "doi": '',
+        "url": 'https://www2.hh.se/staff/josef/publ/publications/bigun87london.pdf',
+    },
+    "boehnerselige": {
+        "authors": 'Böhner, J.; Selige, T.',
+        "year": 2006,
+        "title": 'Spatial prediction of soil attributes using terrain analysis and climate regionalisation',
+        "container": 'Göttinger Geographische Abhandlungen',
+        "volume": '115',
+        "pages": '13–28',
+        "doi": '',
+        "url": 'https://mediatum.ub.tum.de/doc/1304675/document.pdf',
+    },
+    "iwahashi": {
+        "authors": 'Iwahashi, J.; Pike, R. J.',
+        "year": 2007,
+        "title": 'Automated classifications of topography from DEMs by an unsupervised nested-means algorithm and a three-part geometric signature',
+        "container": 'Geomorphology',
+        "volume": '86',
+        "pages": '409–440',
+        "doi": '10.1016/j.geomorph.2006.09.012',
+        "url": 'https://pubs.usgs.gov/publication/70029913',
+    },
+    "mark1992": {
+        "authors": 'Mark, R. K.',
+        "year": 1992,
+        "title": 'Multidirectional, oblique-weighted, shaded-relief image of the Island of Hawaii',
+        "container": 'U.S. Geological Survey Open-File Report',
+        "volume": '92-422',
+        "pages": '',
+        "doi": '',
+        "url": 'https://pubs.usgs.gov/of/1992/of92-422/',
+    },
+    "kennelly2008": {
+        "authors": 'Kennelly, P. J.',
+        "year": 2008,
+        "title": 'Terrain maps displaying hill-shading with curvature',
+        "container": 'Geomorphology',
+        "volume": '102',
+        "pages": '567–577',
+        "doi": '10.1016/j.geomorph.2008.05.046',
+        "url": 'https://doi.org/10.1016/j.geomorph.2008.05.046',
+    },
+    "dozierfrew": {
+        "authors": 'Dozier, J.; Frew, J.',
+        "year": 1990,
+        "title": 'Rapid calculation of terrain parameters for radiation modeling from digital elevation data',
+        "container": 'IEEE Transactions on Geoscience and Remote Sensing',
+        "volume": '28',
+        "pages": '963–969',
+        "doi": '10.1109/36.58986',
+        "url": 'https://doi.org/10.1109/36.58986',
+    },
+    "jenness2004": {
+        "authors": 'Jenness, J. S.',
+        "year": 2004,
+        "title": 'Calculating landscape surface area from digital elevation models',
+        "container": 'Wildlife Society Bulletin',
+        "volume": '32',
+        "pages": '829–839',
+        "doi": '10.2193/0091-7648(2004)032[0829:CLSAFD]2.0.CO;2',
+        "url": 'https://www.fs.usda.gov/rm/pubs_other/rmrs_2004_jenness_j001.pdf',
+    },
+    "sara": {
+        "authors": "Köthe, R.; Lehmeier, F.",
+        "year": 1996,
+        "title": "SARA – System zur Automatischen Relief-Analyse",
+        "container": "University of Göttingen, manual (2nd ed.), as cited by SAGA",
+        "volume": "",
+        "pages": "",
+        "doi": "",
+        "url": "https://saga-gis.sourceforge.io/saga_tool_doc/9.10.0/ta_morphometry_1.html",
+    },
+    "saga2015": {
+        "authors": "Conrad, O.; Bechtel, B.; Bock, M.; Dietrich, H.; Fischer, E.; Gerlitz, L.; Wehberg, J.; Wichmann, V.; Böhner, J.",
+        "year": 2015,
+        "title": "System for Automated Geoscientific Analyses (SAGA) v. 2.1.4",
+        "container": "Geoscientific Model Development",
+        "volume": "8",
+        "pages": "1991–2007",
+        "doi": "10.5194/gmd-8-1991-2015",
+        "url": "https://doi.org/10.5194/gmd-8-1991-2015",
+    },
+    "strahler1952": {
+        "authors": "Strahler, A. N.",
+        "year": 1952,
+        "title": "Hypsometric (area-altitude) analysis of erosional topography",
+        "container": "Geological Society of America Bulletin",
+        "volume": "63",
+        "pages": "1117–1142",
+        "doi": "10.1130/0016-7606(1952)63[1117:HAAGOE]2.0.CO;2",
+        "url": "https://doi.org/10.1130/0016-7606(1952)63[1117:HAAGOE]2.0.CO;2",
+    },
+    "pike1971": {
+        "authors": "Pike, R. J.; Wilson, S. E.",
+        "year": 1971,
+        "title": "Elevation-relief ratio, hypsometric integral, and geomorphic area-altitude analysis",
+        "container": "Geological Society of America Bulletin",
+        "volume": "82",
+        "pages": "1079–1084",
+        "doi": "10.1130/0016-7606(1971)82[1079:ERHIAG]2.0.CO;2",
+        "url": "https://doi.org/10.1130/0016-7606(1971)82[1079:ERHIAG]2.0.CO;2",
+    },
+    "boehner2009": {
+        "authors": "Böhner, J.; Antonić, O.",
+        "year": 2009,
+        "title": "Land-surface parameters specific to topo-climatology",
+        "container": "Developments in Soil Science",
+        "volume": "33",
+        "pages": "195–226",
+        "doi": "10.1016/S0166-2481(08)00008-1",
+        "url": "https://doi.org/10.1016/S0166-2481(08)00008-1",
+    },
+    "dereu2013": {
+        "authors": "De Reu, J.; Bourgeois, J.; Bats, M.; Zwertvaegher, A.; Gelorini, V.; De Smedt, P.; Chu, W.; Antrop, M.; De Maeyer, P.; Finke, P.; Van Meirvenne, M.; Verniers, J.; Crombé, P.",
+        "year": 2013,
+        "title": "Application of the topographic position index to heterogeneous landscapes",
+        "container": "Geomorphology",
+        "volume": "186",
+        "pages": "39–49",
+        "doi": "10.1016/j.geomorph.2012.12.015",
+        "url": "https://doi.org/10.1016/j.geomorph.2012.12.015",
+    },
+    "kennelly2006": {
+        "authors": "Kennelly, P. J.; Stewart, A. J.",
+        "year": 2006,
+        "title": "A uniform sky illumination model to enhance shading of terrain and urban areas",
+        "container": "Cartography and Geographic Information Science",
+        "volume": "33",
+        "pages": "21–36",
+        "doi": "10.1559/152304006777323118",
+        "url": "https://doi.org/10.1559/152304006777323118",
+    },
     "zt": {
         "authors": "Zevenbergen, Lyle W.; Thorne, Colin R.",
         "year": 1987,
@@ -546,7 +727,7 @@ for _kind, _description, _text, _math in [
         _join(_GRID, (f"Output {_units}.", f"Salida {_units}.")),
         "zt flor",
         _CURV
-        if _kind == "gaussian"
+        if _kind in {"gaussian", "mean"}
         else _join(
             _CURV,
             (
@@ -1344,6 +1525,278 @@ _add(
 )
 
 
+
+_add(
+    "convergence_index",
+    ("Measures whether neighbouring downhill directions point toward or away from the centre.",
+     "Mide si las direcciones descendentes vecinas apuntan hacia el centro o se alejan de él."),
+    "CI = (100/90) (mean(θᵢ) − 90°); θᵢ = angle(−∇zᵢ, neighbour→centre).",
+    r"CI=\frac{100}{90}\left(\frac{1}{8}\sum_{i=1}^{8}\frac{180}{\pi}\arccos\frac{-\nabla z_i\cdot\mathbf{v}_i}{\lVert\nabla z_i\rVert\lVert\mathbf{v}_i\rVert}-90\right)",
+    _join(_GRID, ("Eight adjacent cells. The vector vᵢ points from neighbour to centre in physical units. "
+                  "A finite flat neighbour contributes 90°. Replicate boundary gradients.",
+                  "Ocho celdas contiguas. El vector vᵢ va del vecino al centro en unidades físicas. "
+                  "Un vecino plano finito aporta 90°. Se replican los gradientes de borde.")),
+    "sara saga2015",
+    ("−100 for pure convergence, +100 for pure divergence. A missing centre or gradient sample invalidates the index. Two-pixel halo.",
+     "−100 en convergencia pura y +100 en divergencia pura. Un dato ausente en el centro o en el cálculo del gradiente invalida el índice. Halo de dos píxeles."),
+)
+_add(
+    "hypsometric_integral",
+    ("Moving-window elevation-relief ratio.", "Relación elevación-relieve en ventana móvil."),
+    "HI = (mean(z) − min(z)) / (max(z) − min(z)); 0.5 in finite flat windows.",
+    r"HI=\begin{cases}(\overline z-z_{\min})/(z_{\max}-z_{\min})&z_{\max}>z_{\min}\\1/2&z_{\max}=z_{\min}\end{cases}",
+    _join(_WINDOW, _EDGE, ("Default W = 11. Dimensionless, in [0, 1].",
+                           "W = 11 por defecto. Adimensional, en [0, 1].")),
+    "strahler1952 pike1971",
+    ("Describes the distribution of elevations within a neighbourhood. The halo is half the window.",
+     "Describe la distribución de cotas en una vecindad. El halo es la mitad de la ventana."),
+)
+_add(
+    "diurnal_anisotropic_heat",
+    ("Directional terrain exposure for a chosen maximum heat azimuth.",
+     "Exposición direccional del terreno para un azimut de máximo calentamiento."),
+    "DAH = cos(αmax − A) β; A = atan2(−gx, gy); β = atan(hypot(gx, gy)).",
+    r"\mathrm{DAH}=\cos(\alpha_{\max}-A)\,\beta,\quad A=\operatorname{atan2}(-g_x,g_y),\quad \beta=\arctan\sqrt{g_x^2+g_y^2}",
+    _join(_GRID, _GRAD, ("Clockwise azimuth from north, 202.5° by default. Output in radians.",
+                         "Azimut horario desde el norte, 202,5° por defecto. Resultado en radianes.")),
+    "boehner2009 saga2015",
+    ("Finite flats yield zero exactly. A missing gradient yields NoData. Use as an exposure proxy. One-pixel halo.",
+     "Los planos finitos valen cero exacto. Un gradiente ausente da NoData. Es un indicador de exposición. Halo de un píxel."),
+)
+_add(
+    "tpi_landforms",
+    ("Classifies slope position from local and broad standardized elevation differences.",
+     "Clasifica la posición de ladera con diferencias estandarizadas de cota a escala local y amplia."),
+    "DEV_W = (z − mean_W(z)) / SD_W(z); class determined by DEV bins at two scales and β > 5°.",
+    r"D_W=\begin{cases}(z-\overline z_W)/\sigma_W & \sigma_W>0\\0 & \sigma_W=0\end{cases},\qquad C=\begin{pmatrix}1&2&3\\4&5+\mathbf{1}_{\beta>5^\circ}&7\\8&9&10\end{pmatrix}_{b(D_{\rm small}),b(D_{\rm large})},\quad b(d)=\begin{cases}1&d\le -1\\2&-1<d<1\\3&d\ge1\end{cases}",
+    _join(_WINDOW, _EDGE, ("First and last odd scales, default 5 and 21 pixels. DEV uses population standard deviation.",
+                           "Primera y última escalas impares, 5 y 21 píxeles por defecto. DEV usa desviación estándar poblacional.")),
+    "weiss dereu2013",
+    ("Adapts the Weiss/Jenness (2006) classes using local DEV. Classes 1–10 are canyons, midslope drainages, upland drainages, "
+     "U-shaped valleys, plains, open slopes, upper slopes, local ridges, midslope ridges and mountain tops. Missing DEV or slope invalidates the result.",
+     "Adapta las clases de Weiss/Jenness (2006) con DEV local. Las clases 1–10 son cañones, drenajes de media ladera, drenajes de zonas altas, "
+     "valles en U, llanuras, laderas abiertas, laderas altas, crestas locales, crestas de media ladera y cimas. Se requiere DEV y pendiente válidos."),
+)
+_add(
+    "sky_illumination",
+    ("Approximates diffuse hemispherical illumination of sloping terrain.",
+     "Aproxima la iluminación hemisférica difusa sobre terreno inclinado."),
+    "Mean of positive sector terms cos(β) cos²(hᵢ) + sin(β) cos(θᵢ − A) (π/2 − hᵢ − sin(2hᵢ)/2), clipped to [0,1].",
+    r"I=\operatorname{clip}_{[0,1]}\left\{\frac{1}{n}\sum_{i=1}^n\max\left[0,\cos\beta\cos^2h_i+\sin\beta\cos(\theta_i-A)\left(\frac{\pi}{2}-h_i-\frac{\sin(2h_i)}{2}\right)\right]\right\},\quad h_i=\max(0,H_i)",
+    _join(_GRID, ("Horizons Hᵢ in radians at evenly spaced compass angles θᵢ (16 by default). Radius floor(W/2) pixels. "
+                  "β is slope and A is downhill aspect, both in radians.",
+                  "Horizontes Hᵢ en radianes en azimuts equidistantes θᵢ (16 por defecto). Radio de piso(W/2) píxeles. "
+                  "β es la pendiente y A la orientación descendente, ambas en radianes.")),
+    "kennelly2006 guide",
+    ("An unobstructed horizontal plane yields 1. Rays stop at NoData. If any direction has no valid sample, or the gradient is missing, the output is NoData.",
+     "Un plano horizontal despejado vale 1. Los rayos se detienen ante NoData. Si alguna dirección carece de muestra válida, o falta el gradiente, el resultado es NoData."),
+)
+
+
+_TENSOR = (
+    "Average the east and south gradient products in an odd window (9 pixels by default). One additional halo pixel for derivatives. Any NoData in the stencil propagates.",
+    "Promedia productos de los gradientes este y sur en una ventana impar (9 píxeles por defecto). Halo adicional de un píxel para derivadas. Se propaga NoData en el soporte.",
+)
+_add(
+    "structural_coherence",
+    ("Relative strength of the dominant local axis.", "Fuerza relativa del eje local dominante."),
+    "C = hypot(Jxx − Jyy, 2 Jxy) / (Jxx + Jyy).",
+    r"C=\frac{\sqrt{(J_{xx}-J_{yy})^2+4J_{xy}^2}}{J_{xx}+J_{yy}}",
+    _join(_GRID, _TENSOR),
+    "bigun1987 zt",
+    ("Dimensionless [0, 1]. Finite tensor trace ≤ 1e−12 gives 0.",
+     "Adimensional [0, 1]. Una traza finita ≤ 1e−12 da 0."),
+)
+_add(
+    "structural_orientation",
+    ("Axial strike of the local structure tensor.", "Rumbo axial del tensor de estructura local."),
+    "Strike = degrees(atan2(2 Jxy, Jxx − Jyy) / 2) mod 180.",
+    r"\theta=\left[\frac{90}{\pi}\operatorname{atan2}(2J_{xy},J_{xx}-J_{yy})\right]\bmod 180^\circ",
+    _join(_GRID, _TENSOR),
+    "bigun1987 zt",
+    ("Clockwise from north, [0°, 180°); N–S = 0°, NE–SW = 45°, E–W = 90°. "
+     "Trace ≤ 1e−12 or eigenvalue gap ≤ 1e−12 gives NoData.",
+     "Horario desde el norte, [0°, 180°); N–S = 0°, NE–SO = 45°, E–O = 90°. "
+     "Traza ≤ 1e−12 o diferencia de autovalores ≤ 1e−12 da NoData."),
+)
+_add(
+    "ridge_height",
+    ("Depth below the drainage network of the inverted DEM.", "Profundidad bajo la red de drenaje del MDE invertido."),
+    "Height below divide = HAND(−z).",
+    r"h_{\mathrm{divide}}=\operatorname{HAND}(-z)",
+    _join(_GRID, ("D8 contributing-cell threshold, default 50.", "Umbral de celdas contribuyentes D8, 50 por defecto.")),
+    "hand flood",
+    ("Zero on the inverted D8 network. Missing and disconnected cells are NoData. Uses filled elevations and a full-grid run.",
+     "Cero sobre la red D8 invertida. Las celdas ausentes o desconectadas quedan en NoData. Usa cotas rellenadas y el MDE completo."),
+)
+_add(
+    "relative_slope_position",
+    ("Relative position between the D8 drainage and divide networks.", "Posición relativa entre las redes D8 de cauces y divisorias."),
+    "RSP = h_valley / (h_valley + h_divide).",
+    r"\mathrm{RSP}=\frac{h_{\mathrm{valley}}}{h_{\mathrm{valley}}+h_{\mathrm{divide}}}",
+    _join(_GRID, ("Identical D8 contributing-cell thresholds for HAND and inverted HAND, default 50.",
+                  "Mismo umbral de contribución D8 para HAND y HAND invertido, 50 por defecto.")),
+    "boehnerselige hand",
+    ("D8 adaptation of relative slope position. Zero at drainage, one at divides and 0.5 when both heights vanish. "
+     "Either missing height gives NoData. Full-grid calculation.",
+     "Adaptación D8 de la posición relativa en ladera. Cero en el cauce, uno en la divisoria y 0,5 cuando ambas alturas valen cero. "
+     "Si falta cualquiera de las alturas, el resultado es NoData. Cálculo global."),
+)
+_TEXTURE = (
+    "Default W = 11 pixels. Replicated raster edges, strict NoData in both windows.",
+    "W = 11 píxeles por defecto. Bordes replicados y NoData estricto en ambas ventanas.",
+)
+_add(
+    "terrain_texture",
+    ("Local density of departures from a 3×3 median.", "Densidad local de diferencias respecto a una mediana 3×3."),
+    "T = mean_W(|z − median_3×3(z)| > 1e−9).",
+    r"T=\operatorname{mean}_W\left(\mathbf{1}_{|z-\operatorname{median}_{3\times3}(z)|>10^{-9}}\right)",
+    _join(_WINDOW, _TEXTURE),
+    "iwahashi guide",
+    ("Dimensionless [0, 1]. Halo floor(W/2) + 1.",
+     "Adimensional [0, 1]. Halo de piso(W/2) + 1."),
+)
+_add(
+    "iwahashi_pike",
+    ("Twelve scene-relative terrain classes based on slope, convexity and texture.",
+     "Doce clases relativas a la escena según pendiente, convexidad y textura."),
+    "C = mean_W(z > mean_3×3(z)); class = B + 2·[T ≤ mean(T)] + [C ≤ mean(C)], B ∈ {1, 5, 9}.",
+    r"C=\operatorname{mean}_W(\mathbf{1}_{z>\overline z_{3\times 3}}),\quad k=B+2\mathbf{1}_{T\le\overline T}+\mathbf{1}_{C\le\overline C}",
+    _join(_GRID, _TEXTURE, ("Slope above the valid scene mean is steep. Otherwise the remaining mean separates moderate (> mean) from gentle.",
+                           "La pendiente superior a la media válida de la escena es fuerte. La media restante separa moderada (> media) de suave.")),
+    "iwahashi guide",
+    ("For steep, codes 1, 2, 3, 4 mean fine/high, fine/low, coarse/high, coarse/low (texture/convexity). "
+     "For moderate, the same order is 5, 6, 7, 8. For gentle it is 9, 10, 11, 12. "
+     "Higher texture density means finer texture. Convexity and texture use valid scene means for all slope groups. "
+     "A flat scene is class 12. Full-grid MorphoDEM adaptation.",
+     "Para pendiente fuerte, 1, 2, 3, 4 indican fina/alta, fina/baja, gruesa/alta, gruesa/baja (textura/convexidad). "
+     "El mismo orden corresponde a 5, 6, 7, 8 en pendiente moderada y 9, 10, 11, 12 en suave. "
+     "Mayor densidad de textura equivale a textura más fina. La convexidad y la textura usan medias válidas globales en todos los grupos. "
+     "Una escena plana recibe la clase 12. Adaptación MorphoDEM de cálculo global."),
+)
+_add(
+    "mdow_hillshade",
+    ("Analytical hillshade with weights that favor oblique lighting.", "Sombreado analítico ponderado a favor de la luz oblicua."),
+    "MDOW = Σ wᵢ HSᵢ / Σ wᵢ; wᵢ = sin²(A−aᵢ).",
+    r"\mathrm{MDOW}=\frac{\sum_i w_i HS_i}{\sum_i w_i},\quad w_i=\sin^2(A-a_i)",
+    _join(_GRID, ("Azimuths 225°, 270°, 315° and 360°. Default altitude 45° and vertical factor 1.",
+                  "Azimuts 225°, 270°, 315° y 360°. Altura solar inicial de 45° y factor vertical 1.")),
+    "mark1992 kennelly2008",
+    ("This implementation uses local aspect and 45° by default. Mark used generalized aspect and 30°. Equal weights on flats. Brightness [0, 255]. One-pixel halo.",
+     "Esta implementación usa orientación local y 45° por defecto. Mark usó orientación generalizada y 30°. Pesos iguales en planos. Brillo [0, 255]. Halo de un píxel."),
+)
+_add(
+    "cast_shadow",
+    ("Direct beam incidence after testing terrain occlusion along the solar azimuth.",
+     "Incidencia directa del haz solar tras verificar la oclusión del terreno en su azimut."),
+    "I = clip(sin(a) cos(β) + cos(a) sin(β) cos(α−A), 0, 1) if h_sun ≤ a; otherwise 0.",
+    r"I=\mathbf{1}_{h_{\rm sun}\le a}\operatorname{clip}_{[0,1]}[\sin a\cos\beta+\cos a\sin\beta\cos(\alpha-A)]",
+    _join(_GRID, ("Solar azimuth α = 315°, altitude a = 45° and W = 9 by default. Physical azimuth with rectangular spacing.",
+                  "Azimut solar α = 315°, altura a = 45° y W = 9 por defecto. Azimut físico con píxeles rectangulares.")),
+    "dozierfrew mark1992",
+    ("The ray checks intersected cells within floor(W/2) pixels or the raster edge. A missing ray sample invalidates the output.",
+     "El rayo recorre las celdas interceptadas hasta piso(W/2) píxeles o el borde. Una muestra ausente en el rayo invalida el resultado."),
+)
+_add(
+    "jenness_surface_area",
+    ("Three-dimensional surface area divided by planimetric cell area.",
+     "Área superficial tridimensional dividida por el área planimétrica de la celda."),
+    "Ratio = Σᵢ sqrt(sᵢ(sᵢ−aᵢ)(sᵢ−bᵢ)(sᵢ−cᵢ)) / (dx dy).",
+    r"R=\frac{1}{dx\,dy}\sum_{i=1}^8\sqrt{s_i(s_i-a_i)(s_i-b_i)(s_i-c_i)}",
+    _join(_GRID, ("Eight triangles with halved edge lengths; s is their semiperimeter.",
+                  "Ocho triángulos con lados reducidos a la mitad; s es su semiperímetro.")),
+    "jenness2004 zt",
+    ("Ratio ≥ 1 and exactly 1 on horizontal planes. Outer raster edges and incomplete 3×3 stencils give NoData.",
+     "Razón ≥ 1 e igual a 1 en planos horizontales. El borde exterior y las vecindades 3×3 incompletas dan NoData."),
+)
+_add(
+    "unsphericity_curvature",
+    ("A measure of departure from equal principal curvatures.", "Mide cuánto difieren las curvaturas principales."),
+    "M = sqrt(max(H² − K, 0)).",
+    r"M=\sqrt{\max(H^2-K,0)}",
+    _join(_GRID, _GRAD),
+    "flor zt",
+    ("Inverse length, nonnegative. H is mean curvature and K Gaussian curvature. One-pixel halo, strict 3×3 NoData.",
+     "Inversa de longitud, no negativa. H es la curvatura media y K la gaussiana. Halo de un píxel y NoData estricto 3×3."),
+)
+_add(
+    "difference_curvature",
+    ("Profile curvature minus mean curvature.", "Curvatura de perfil menos curvatura media."),
+    "E = k_profile − H.",
+    r"E=k_{\mathrm{profile}}-H",
+    _join(_GRID, _GRAD),
+    "flor zt",
+    ("Inverse length. Below the slope threshold the profile term is zero. One-pixel halo, strict 3×3 NoData.",
+     "Inversa de longitud. Bajo el umbral de pendiente, el término de perfil es cero. Halo de un píxel y NoData estricto 3×3."),
+)
+_add(
+    "rotor",
+    ("Flow-line torsion for the shared terrain-derivative sign convention.",
+     "Torsión de las líneas de flujo con la convención común de signos de las derivadas."),
+    "rot = ((p² − q²)s − p q(r − t)) / g^(3/2).",
+    r"\mathrm{rot}=\frac{(p^2-q^2)s-pq(r-t)}{g^{3/2}}",
+    _join(_GRID, _GRAD),
+    "flor zt",
+    ("Inverse length. Finite squared gradients below 1e−6 yield zero. One-pixel halo, strict 3×3 NoData.",
+     "Inversa de longitud. Gradiente cuadrado finito menor que 1e−6 da cero. Halo de un píxel y NoData estricto 3×3."),
+)
+
+
+_add(
+    "dem_smoothing_pm",
+    ("Smooth high-frequency DEM noise while retaining sharp elevation steps.",
+     "Suaviza ruido de alta frecuencia del MDE y conserva saltos abruptos de cota."),
+    "z_next = z + 0.15 Σ δz / [1 + (δz / (d κ))²].",
+    r"z^{t+1}=z^t+0.15\sum_{j=1}^4\frac{\Delta z_j}{1+(\Delta z_j/(d_j\kappa))^2}",
+    ("Four cardinal neighbours, physical distance d, κ = max(10⁻⁶, 0.10 × z_factor). Output in elevation units.",
+     "Cuatro vecinos cardinales, distancia física d, κ = máx(10⁻⁶, 0,10 × z_factor). Salida en unidades de cota."),
+    "perona_malik passalacqua2010",
+    ("Steps and halo are max(2, min(window, 25)). The default slope threshold corresponds to 5.7°. No flux across missing cells or raster edges.",
+     "Pasos y halo iguales a máx(2, mín(ventana, 25)). El umbral por defecto corresponde a 5,7°. Sin flujo por NoData ni por el borde."),
+)
+for _key, _sign, _en, _es in (
+    ("maximal_curvature", "+", "Largest", "Mayor"),
+    ("minimal_curvature", "-", "Smallest", "Menor"),
+):
+    _add(
+        _key, (f"{_en} principal curvature of the surface.", f"{_es} curvatura principal de la superficie."),
+        f"k = H {_sign} M; M = sqrt(H² − K).", rf"k=H{_sign}M,\qquad M=\sqrt{{H^2-K}}",
+        _join(_GRID, ("H is mean curvature, K Gaussian curvature. Output in inverse length.",
+                     "H es la curvatura media y K la gaussiana. Salida en inversa de longitud.")),
+        "wood1996 florinsky2016",
+        ("One-pixel halo and strict 3×3 NoData. Zero on a valid plane. Stationary points retain curvature.",
+         "Halo de un píxel y NoData estricto 3×3. Cero en un plano válido. Los puntos estacionarios conservan su curvatura."),
+    )
+_add(
+    "surface_convexity",
+    ("Percentage of locally convex cells around each pixel.",
+     "Porcentaje de celdas localmente convexas alrededor de cada píxel."),
+    "C = 100 × mean_W(I[z > mean_3×3(z)]).",
+    r"C=100\operatorname{mean}_{W}\mathbf{1}_{z>\operatorname{mean}_{3\times3}(z)}",
+    ("Odd window W, 11 by default. Output percent [0, 100].",
+     "Ventana impar W, 11 por defecto. Salida porcentual [0, 100]."),
+    "iwahashi saga2015",
+    ("Continuous MorphoDEM measure. NoData anywhere in the support invalidates the cell. Halo W // 2 + 1 with replicated raster edges.",
+     "Medida continua de MorphoDEM. NoData en el soporte invalida la celda. Halo W // 2 + 1 con bordes replicados."),
+)
+_add(
+    "wind_exposition",
+    ("Topographic proxy for wind exposure around a site.",
+     "Indicador topográfico de exposición al viento alrededor de un sitio."),
+    "E = exp(Σ wᵢ[−atan(gₓ sin θᵢ − gᵧ cos θᵢ) + max(−hᵢ, 0) − max(hᵢ, 0)] / Σ wᵢ).",
+    r"E=\exp\frac{\sum_i w_i[-\arctan(g_x\sin\theta_i-g_y\cos\theta_i)+\max(-h_i,0)-\max(h_i,0)]}{\sum_iw_i}",
+    ("hᵢ is the signed horizon from north-clockwise rays of radius max(1, W // 2). Default 16 rays. "
+     "Use uniform weights or wᵢ = max(cos(θᵢ − azimuth), 0)² for wind arriving from an azimuth.",
+     "hᵢ es el horizonte con signo desde el norte en sentido horario y radio máx(1, W // 2). Por defecto, 16 rayos. "
+     "Pesos uniformes o wᵢ = máx(cos(θᵢ − acimut), 0)² para viento procedente del acimut."),
+    "boehner_antonic saga2015",
+    ("MorphoDEM proxy inspired by topoclimatic exposure. Positive horizons shelter and negative horizons increase exposure. "
+     "Flat unobstructed terrain equals 1. Rays stop at NoData and any such ray invalidates the pixel. Halo equals the radius.",
+     "Indicador de MorphoDEM basado en la exposición topoclimática. Horizontes positivos abrigan y negativos aumentan la exposición. "
+     "Una llanura sin obstáculos da 1. Cada rayo se detiene en NoData y ese píxel se invalida. Halo igual al radio."),
+)
+
+
 def citation_text(key):
     """Format a complete bibliographic record with a resolvable link."""
     ref = SOURCES[key]
@@ -1425,6 +1878,9 @@ def help_url(method=None, es=False):
 
 
 TOOL_LABELS = {
+    "swath_profile": "Swath topographic profile",
+    "relief_blend_rgb": "Multi-layer relief blend RGB",
+    "mstp_rgb": "Multi-scale topographic position RGB",
     "rrim_generator": "RRIM classic generator",
     "rrim_rgb_composer": "RRIM classic RGB composer",
     "mdem_curvature": "Curvature set (profile, plan, mean)",
@@ -1444,6 +1900,40 @@ _SETS = {
     "mdem_geomorphons_los": ("geomorphons", "geomorphon_ternary"),
 }
 _FIXED = {
+    "swath_profile": (
+        "telbisz2013", "hergarten2014",
+        ("Summarize elevation along the axis of a metric swath.",
+         "Resume la elevación a lo largo del eje de una franja métrica."),
+        "s = cumulative segment length + axial projection; relief = max(z) − min(z).",
+        ("Full width in metres. Step 0 uses the coarser pixel size. The first connected valid line is reprojected to the DEM. "
+         "Each finite cell centre is assigned once to its nearest eligible segment, with ties going to the first. "
+         "The UTF-8 CSV reports distance, count, quartiles, mean, range and population standard deviation for occupied bins.",
+         "Ancho total en metros. Paso 0 usa el píxel de mayor lado. La primera línea continua válida se reproyecta al MDE. "
+         "Cada centro finito se asigna una vez al segmento elegible más próximo, con desempate por orden de aparición. "
+         "El CSV UTF-8 incluye distancia, conteo, cuartiles, media, rango y desviación estándar poblacional por intervalo ocupado."),
+    ),
+    "relief_blend_rgb": (
+        "mark1992", "svf",
+        ("Publication RGB combining local residual, sky visibility and oblique-weighted hillshade.",
+         "RGB cartográfico que combina el residuo local, la visibilidad del cielo y el sombreado oblicuo ponderado."),
+        "RGB = round(ramp(SLRM) × (0.70 + 0.30 × scaled SVF) × (1 − w + w × MDOW/255)).",
+        ("Odd window 31 by default. Cool–neutral–warm palette with symmetric SLRM clip 2 elevation units. "
+         "Auto clip uses max(|P2|, |P98|) and the whole grid. SVF stretch from 0.65 to 1 and shade weight 0.35. "
+         "Fixed clip supports tiled processing. Output has an internal validity mask.",
+         "Ventana impar de 31 por defecto. Rampa fría–neutra–cálida con límite simétrico de SLRM de 2 unidades de cota. "
+         "El límite automático usa máx(|P2|, |P98|) y la malla completa. SVF se realza entre 0,65 y 1 y el peso del sombreado es 0,35. "
+         "Con límite fijo se procesa por bloques. La salida lleva máscara interna de validez."),
+    ),
+    "mstp_rgb": (
+        "mstp", "dereu2013",
+        ("Three-band GeoTIFF of signed standardized topographic position.",
+         "GeoTIFF de tres bandas de posición topográfica estandarizada con signo."),
+        "DEV = (z − mean(z))/SD(z); byte = round(128 + 127 × clip(DEV / cutoff, −1, 1)).",
+        ("RGB = broad (25,45,65), meso (9,15,21), local (3,5,7) in pixels. Each band takes the first DEV of greatest absolute magnitude. "
+         "Default cutoff 2.5. Valid bytes 1–255. A missing window may be skipped inside a group. All three groups need a valid DEV.",
+         "RGB = amplia (25,45,65), meso (9,15,21), local (3,5,7) en píxeles. Cada banda toma el primer DEV de mayor magnitud absoluta. "
+         "Límite 2,5 por defecto. Valores válidos 1–255. Se puede omitir una ventana inválida dentro de un grupo. Los tres grupos requieren DEV válido."),
+    ),
     "rrim_generator": (
         "chiba",
         "rrim",

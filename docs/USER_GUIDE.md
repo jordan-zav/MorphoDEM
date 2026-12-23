@@ -27,7 +27,9 @@ Octagon earthworks in Newark, Ohio. The simple local relief model (SLRM, 31-pixe
 
 ## Processing
 
-**Processing → Toolbox → MorphoDEM → Landforms → Geomorphons** opens the single-product dialog. Processing lists 53 individual methods and 11 fixed tools.
+**Processing → Toolbox → MorphoDEM → Landforms → Geomorphons** opens the single-product dialog. Processing lists 75 individual methods and 14 fixed tools (89 total), including MSTP RGB, Relief Blend RGB and Swath Profile.
+
+In Relief visualization, **Multi-scale topographic position RGB** creates a masked 8-bit RGB image. Red shows broad position, green meso position and blue local position. The Workbench also categorizes TPI landforms when adding the output layer.
 
 ![Landforms and Slope and aspect groups expanded](images/qgis_processing_toolbox.png)
 
@@ -111,3 +113,17 @@ Processing. Both methods require whole-grid hydrology.
 
 The local trend and signed scale selection follow [Hesse (2010)](https://doi.org/10.1002/arp.374)
 and [Lindsay et al. (2015)](https://doi.org/10.1016/j.geomorph.2015.05.025).
+
+## Presets and output styling
+
+Choose one of the four Workbench presets and click **Load preset** to replace the product list. Archaeological microrelief combines MDOW, SLRM, Local Dominance, VAT and sky-view factor. Structural lineaments combines MDOW, strike, coherence, anisotropic sky-view factor and unsphericity. Landforms and slopes combines slope, TPI landforms, geomorphons, convergence and RSP. Regional geomorphology combines MDOW, MSTP, VRM, local hypsometry, HAND and MFD wetness.
+
+A metric projected DEM scales target windows with its pixel size (geometric mean of both dimensions). Presets use odd windows of 3–101 pixels, with pixel defaults when the physical resolution is unavailable. **Apply perceptual styling** is on by default for finished QGIS layers. It uses discrete classes, zero-centred diverging colours, cyclic angles, grayscale for illumination or sequential colours. Continuous ranges use sampled P2–P98 where appropriate. Style changes affect display only.
+
+To open an externally generated result with the same symbology in QGIS, use --write-qml with compute, compute-batch or run-recipe, or call write_qml_style in Python. Keep the .qml beside the single-band GeoTIFF with the same base name. You can also load it from Layer Properties → Symbology → Style → Load Style.
+
+## Swath profiles and cartographic RGB
+
+Open **Swath topographic profile** under **Topographic position and roughness**. Supply a projected metre DEM, a vector line, a total swath width and an optional bin step. Processing reprojects the first valid connected line to the DEM and accumulates distance along its segments. The CSV includes occupied bins with count, quartiles, mean, extremes, population standard deviation and relief.
+
+Under **Relief visualization**, **Multi-layer relief blend RGB** modulates cool and warm SLRM colours by SVF and MDOW illumination. Use fixed SLRM contrast to process blocks. The GeoTIFF has three byte channels and an internal mask. **Multi-scale topographic position RGB** shows signed broad, meso and local scales separately. [CLI and Python examples](AUTOMATION.md)

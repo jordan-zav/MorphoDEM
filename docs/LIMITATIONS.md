@@ -4,14 +4,14 @@ English | [Español](LIMITATIONS.es.md)
 
 ## Tested platform
 
-- The ZIP was tested on Windows with QGIS 3.44.12 (Qt 5.15.13) and 4.4.1 (Qt 6.11.3), both with Python 3.12. Offscreen checks with isolated profiles covered registration of 64 algorithms in eight groups, the Spanish Workbench and eight runs on a synthetic 65 × 65 DEM. The declared range is 3.28–4.99. Other versions were not tested.
+- The Windows ZIP smoke covers QGIS 3.44.12 (Qt 5) and QGIS 4.4.1 (Qt 6) offscreen with isolated profiles. Each host checks 89 Processing tools in eight groups, 75 single-band methods on a projected rectangular grid with NoData, MSTP RGB and Relief Blend RGB internal masks, and Swath Profile on a reprojected vector line. The smoke also covers five renderer families, four presets and 89 Spanish tool labels. Declared range 3.28–4.99.
 - The Python package is tested on Windows and Ubuntu with Python 3.10, 3.11 and 3.12. The optional Rust kernels are built and tested in continuous integration but are not part of the published wheel.
 
 ## Reference comparisons
 
 - Slope agrees with GDAL central differences within 0.00002 degrees on public DEMs.
 - Basic geomorphons agree with GRASS GIS r.geomorphon on every compared interior cell with complete horizons, for nine radius, skip and flatness combinations on three public reliefs.
-- The 53 named methods match the shared array core on synthetic grids with NoData and rectangular pixels.
+- The fourteen local methods added in 1.3.0 have full-grid versus tiled checks with rectangular pixels and NoData. Synthetic checks establish numerical behaviour for the tested surfaces, and field interpretation requires independent evidence.
 
 These checks are bounded comparisons. They do not establish field accuracy or equivalence with other software in every configuration.
 
@@ -27,3 +27,8 @@ These checks are bounded comparisons. They do not establish field accuracy or eq
 - **Cancellation.** Runs stop at safe checkpoints between tiles, directions and hydrology steps, so a native operation may finish before the run responds. Interrupted outputs never replace completed rasters. Intermediate files of the classic RRIM and reserved recipe folders stay on disk; there is no automatic cleanup or resume.
 
 See [Scalability](SCALABILITY.md) for memory and block processing, and [Methods](METHODS.md) for the formula and references of every method.
+
+Iwahashi–Pike thresholds depend on the scene. Divide height and RSP depend on D8 connectivity and the contributing-cell threshold. Cast shadow considers terrain within the configured radius and NoData along a ray invalidates the result.
+
+- Wind exposition estimates terrain shelter and exposure from sampled horizons. Actual wind fields depend on atmospheric and surface conditions beyond the DEM.
+- Swath profiles sample eligible cell centres and omit empty bins. Width, step and line alignment govern the sample. The raster API reads the whole DEM. Relief Blend RGB with automatic contrast uses the whole grid. A fixed clip supports halo-based blocks.

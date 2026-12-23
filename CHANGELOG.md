@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.3.0 (2026-12-22)
+
+- Added headless QGIS QML symbology export with --write-qml on compute, compute-batch and run-recipe, and write_qml_style in Python.
+
+- Added convergence index, local hypsometric integral, diurnal anisotropic heat, ten-class TPI landforms and sky illumination.
+- Added the masked MSTP RGB compositor to Python, the CLI, recipes and QGIS.
+- Added the slope-first Python entry points compute_array, compute_raster and compute_batch. Existing RRIM entry points and saved Processing method indices retain their behaviour.
+- Added English and Spanish method-selection guides, direct Python examples and method references. Updated citation metadata and removed the unused scientific dependency extra.
+
+- Appended 12 methods covering structure tensors, divide height and relative slope position, texture and Iwahashi–Pike classification, MDOW and cast shadows, Jenness area ratio, unsphericity, difference curvature and rotor.
+- Appended Perona–Malik smoothing, maximal and minimal curvature, surface convexity and wind exposition. The catalogue has 75 methods and 89 Processing tools.
+- Added the metric swath-profile CSV and masked Relief Blend RGB tools in Python, the CLI and QGIS. Relief Blend RGB supports portable recipes and fixed-contrast blocks.
+- Added CLI version, method and preset discovery, recipe export and DEM inspection. Recaptured the QGIS Workbench and Processing interface in English and Spanish.
+- Added four resolution-aware product presets and optional automatic cartographic styling in the QGIS Workbench.
+
 ## 1.2.2
 
 - The classic RRIM generator no longer returns an empty slope for DEMs that declare no NoData and contain large flat areas at elevation 0, such as coastal DEMs with the sea at 0. QGIS native slope now receives a virtual copy of the DEM with an unused NoData value; the source DEM is not modified.
@@ -36,6 +51,6 @@
 
 ## 1.0.0
 
-- Shipped 53 terrain methods and 64 Processing tools with updated icons and bilingual documentation.
+- Shipped 53 terrain methods and 82 Processing tools with updated icons and bilingual documentation.
 - Added micro-relief visualizations, HAND and Strahler stream order.
 - Corrected plan curvature on nearly flat terrain and preserved the DEM mask in classic RRIM slope outputs.

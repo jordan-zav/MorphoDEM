@@ -16,12 +16,12 @@ import tempfile
 import numpy as np
 from pymorphodem.core.raster_backend import get_backend
 
-rasterio = get_backend()
-Window = rasterio.windows.Window
-
 from pymorphodem.core import rrim
 from pymorphodem.core.io import raster_cell_size
 from pymorphodem.core.terrain import _safe_gradient
+
+rasterio = get_backend()
+Window = rasterio.windows.Window
 
 
 class RasterStages:
@@ -114,6 +114,16 @@ class RasterStages:
 
 
 def relief_halo(method, *, window, scales, max_radius):
+    """Overlap for a local product before trimming each tile."""
+    if method == "convergence_index":
+        return 2
+    if method == "diurnal_anisotropic_heat":
+        return 1
+    if method == "tpi_landforms":
+        from pymorphodem.core.morphology import tpi_windows
+        return tpi_windows(scales)[1] // 2 + 1
+    if method == "sky_illumination":
+        return max(window // 2, 1)
     if method == "lrm_hesse":
         return window  # IDW radius, crossing endpoint, and Gaussian radius.
     if method == "mstp":
@@ -124,7 +134,6 @@ def relief_halo(method, *, window, scales, max_radius):
         ):
             raise ValueError("MSTP scales must contain exactly three odd integer windows >= 3")
         return max(windows) // 2
-    """Overlap for a local microrelief product before trimming each tile."""
     if method == "local_dominance":
         from pymorphodem.core.rvt import _integer
         _integer(max_radius, "max_radius", 1)

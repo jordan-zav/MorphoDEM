@@ -2,16 +2,25 @@
 name=MorphoDEM Workbench
 qgisMinimumVersion=3.28
 qgisMaximumVersion=4.99
-supportsQt6=True
-description=Relief, micro-relief and geomorphometry workbench for QGIS (53 methods, 64 Processing tools, NumPy and GDAL supplied by QGIS)
-about=MorphoDEM is a QGIS terrain and micro-relief workbench with 53 methods and 64 Processing algorithms using NumPy and GDAL supplied by QGIS. Raster > MorphoDEM > MorphoDEM opens the terrain panel.
+description=Relief, micro-relief and geomorphometry workbench for QGIS (75 methods, 89 Processing tools, NumPy and GDAL supplied by QGIS)
+about=MorphoDEM is a QGIS terrain and micro-relief workbench with 75 methods and 89 Processing algorithms using NumPy and GDAL supplied by QGIS. Raster > MorphoDEM > MorphoDEM opens the terrain panel.
     Supersedes QGIS-RRIM (now deprecated), which is integrated inside MorphoDEM with direct block-wise classic RRIM RGB generation.
-    Micro-relief visualization (RVT-inspired, pure NumPy): Local Dominance, Sky-View Factor (SVF), Anisotropic SVF, Hillshade PCA, Gaussian SLRM, Hesse LRM, MSRM, MSTP, VAT and Positive/Negative Openness.
-    Geomorphometry and landforms: Slope, Aspect, Northness/Eastness, Curvatures (Profile, Plan, Mean, Tangential, Gaussian), TPI, DEV, TRI, Riley TRI, VRM, Elevation Std, Local Relief, Surface Area Ratio and Geomorphons.
-    Basic morphological hydrology support: Priority-Flood depression filling, D8/MFD flow accumulation, TWI, SPI, STI, HAND and Strahler stream order.
-    Reproducible workflows: Dockable workbench with background tasks and reusable JSON recipes shared across QGIS, Python API and CLI (headless-ready for non-QGIS pipelines).
-    Tested platforms: QGIS 3.44.12 and 4.4.1 on Windows (declared range 3.28-4.99 is broader than tested). Seven legacy RRIM variants remain experimental visual composites. Global hydrology tools keep documented full-grid memory limits.
-changelog=1.2.2
+    Micro-relief and illumination include edge-preserving Perona-Malik smoothing, wind exposition, Local Dominance, Sky-View Factor (SVF), Anisotropic SVF, Sky Illumination, MDOW Hillshade, Hillshade PCA, Cast Shadows, Diurnal Anisotropic Heat (DAH), Gaussian SLRM, Hesse LRM, MSRM, MSTP, 3-band MSTP RGB, Relief Blend RGB, VAT and Positive/Negative/Differential Openness.
+    Geomorphometry, structure and landforms: Slope, Aspect, Northness/Eastness, Structural Strike Orientation (0-180 deg) and Coherence, Curvatures (Profile, Plan, Tangential, Mean, Gaussian, Maximal, Minimal, Unsphericity, Difference, Rotor), TPI, DEV, Convergence Index, Local Hypsometric Integral, TRI, Riley TRI, VRM, Terrain Texture, Surface Convexity, Jenness 3D Surface Area Ratio, Geomorphons, 10-class TPI Landforms and 12-class Iwahashi-Pike Landforms.
+    Morphological hydrology support: Priority-Flood depression filling, D8/MFD flow accumulation, TWI, SPI, STI, HAND, Height Below Nearest Divide, Relative Slope Position (RSP) and Strahler stream order.
+    Topographic swath profiling exports longitudinal elevation statistics to CSV from a projected line, including multi-segment routes.
+    Reproducible workflows include four scale-aware presets, automatic perceptual cartographic styling (categorized, symmetric divergent, angular cyclic, illumination gray and sequential ramps), background tasks and portable JSON recipes shared across QGIS, Python API and CLI.
+    Tested platforms: QGIS 3.44.12 (Qt 5) and QGIS 4.4.1 (Qt 6) on Windows (declared range 3.28-4.99 is broader than tested). Seven legacy RRIM variants remain experimental visual composites. Global hydrology tools keep documented full-grid memory limits.
+changelog=1.3.0
+    - Expanded catalogue to 75 terrain methods and 89 Processing tools in pure NumPy.
+    - Added structural strike orientation and coherence, MDOW hillshade, cast shadows, sky illumination, diurnal anisotropic heat (DAH), convergence index, local hypsometric integral, terrain texture, Jenness 3D surface area ratio, Florinsky curvatures (unsphericity, difference, rotor), ridge height, relative slope position (RSP), 10-class TPI landforms, 12-class Iwahashi-Pike landforms and a 3-band MSTP RGB compositor.
+    - Added edge-preserving smoothing, maximal and minimal curvature, surface convexity and wind exposition, plus Swath Profile CSV and Relief Blend RGB.
+    - Added version, methods, presets and inspect CLI commands, including portable preset recipe export.
+    - Export QGIS QML styles for single-band products from the CLI and Python API.
+    - Added automatic perceptual cartographic styling on layer load and four scale-aware workflow presets in the Workbench.
+    - Added ergonomic Python API entry points (compute_array, compute_raster, compute_batch, compute_mstp_rgb) and bilingual method-selection guides.
+    - Verified in both QGIS 3.44.12 (Qt 5) and QGIS 4.4.1 (Qt 6) on Windows.
+    1.2.2
     - Classic RRIM slope stays valid for DEMs that declare no NoData and contain flat areas at elevation 0.
     1.2.1
     - The classic RRIM generator now creates the normalized slope and differential openness layers by default.
@@ -40,7 +49,7 @@ changelog=1.2.2
     - Added reusable recipes shared by the workbench, Processing, Python API and CLI.
     0.5.0
     - Made QGIS the primary desktop interface with a dockable workbench, background tasks and styled results.
-version=1.2.2
+version=1.3.0
 author=Jordan Zavaleta
 email=jordanzav@gisgeo.dev
 repository=https://github.com/jordan-zav/MorphoDEM
@@ -53,3 +62,4 @@ icon=icon.png
 category=Raster
 tags=MorphoDEM,DEM,terrain,geomorphometry,relief visualization,RVT,RRIM,archaeology,geomorphons,hydrology
 license=GPL-3.0-or-later
+supportsQt6=True

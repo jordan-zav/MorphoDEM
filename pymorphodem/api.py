@@ -10,6 +10,12 @@ import numpy as np
 
 from pymorphodem._version import __version__
 from pymorphodem.methods import METHODS
+from pymorphodem.core.wave3_relief import dem_smoothing_pm, smoothing_steps, surface_convexity, wind_exposition
+from pymorphodem.core.structure_florinsky import maximal_curvature, minimal_curvature
+from pymorphodem.mstp_rgb import compute_mstp_rgb, compute_mstp_rgb_array
+from pymorphodem.output import atomic_product
+from pymorphodem.qml import qml_sidecar_path, write_qml_style
+
 from pymorphodem.core.hydrology import (
     fill_depressions, flow_accumulation_d8, twi_d8, d8_drainage_products,
     flow_accumulation_mfd, twi_mfd, spi_d8, sti_d8, hand, stream_order_strahler,
@@ -17,6 +23,17 @@ from pymorphodem.core.hydrology import (
 from pymorphodem.core.local_models import DEFAULT_MSTP_SCALES, lrm_hesse, mstp, slrm
 from pymorphodem.core.geomorphons import FORM_NAMES, geomorphon_components
 
+from pymorphodem.core.solar_relief import MDOW_AZIMUTHS, cast_shadow, mdow_hillshade
+from pymorphodem.core.structure_florinsky import (
+    difference_curvature, rotor, structural_coherence, structural_orientation, unsphericity_curvature,
+)
+from pymorphodem.core.surface_morphology import iwahashi_pike, jenness_surface_area, terrain_texture
+from pymorphodem.core.hydrology import relative_slope_position, ridge_height
+from pymorphodem.methods import default_window
+from pymorphodem.core.morphology import (
+    DEFAULT_DAH_AZIMUTH, convergence_index, diurnal_anisotropic_heat,
+    hypsometric_integral, sky_illumination, tpi_landforms, tpi_windows,
+)
 from pymorphodem.core.io import raster_cell_size, read_dem, write_raster
 from pymorphodem.core.rrim import (
     rrim_anisotropic,
@@ -59,12 +76,25 @@ from pymorphodem.core.terrain import (
 )
 
 
+__all__ = [
+    "write_qml_style",
+    "compute_array", "compute_raster", "compute_batch",
+    "compute_rrim_array", "compute_rrim", "compute_rrim_batch",
+    "compute_mstp_rgb_array", "compute_mstp_rgb",
+]
+
+
+def _default_azimuth(method):
+    return {"anisotropic_svf": 315.0, "vat": 315.0, "cast_shadow": 315.0,
+            "diurnal_anisotropic_heat": DEFAULT_DAH_AZIMUTH}.get(method, 0.0)
+
+
 def compute_rrim_array(
     dem: np.ndarray,
     *,
     method: str = "rrim_baseline",
     scales: Iterable[int] | None = None,
-    window: int = 9,
+    window: int | None = None,
     azimuth_deg: float | Iterable[float] | str | None = None,
     directional_weight: float = 0.5,
     anisotropy_weight: float = 0.35,
@@ -91,6 +121,15 @@ def compute_rrim_array(
     SLRM and Hesse LRM use a circular Gaussian derived from window. MSTP
     uses three odd windows (5, 11, 21 by default). HAND and Strahler use
     stream_threshold contributing cells, including the stream cell itself.
+    The default window is 9 pixels (11 for local HI, texture and Iwahashi–Pike).
+    Structural strike is an axial azimuth. MDOW uses altitude_deg and z_factor.
+    Cast shadows use window, one solar azimuth and altitude_deg. Ridge height
+    and RSP use the same stream_threshold convention as HAND.
+    DAH defaults to 202.5 degrees. TPI landforms uses the first and last
+    scales (5 and 21 by default). Sky illumination uses directions and window.
+    Perona–Malik uses window as its iteration count and z_factor for its
+    conductivity threshold. Wind exposition is omnidirectional by default.
+    Surface convexity defaults to an 11-pixel window.
     """
     dem = np.asarray(dem, dtype=np.float32).copy()
     if dem.ndim != 2 or not dem.size:
@@ -100,19 +139,25 @@ def compute_rrim_array(
         raise ValueError(f"Unknown method {method!r}; choose from {', '.join(METHODS)}")
     if len(cell_size) != 2 or not all(np.isfinite(v) and v > 0 for v in cell_size):
         raise ValueError("cell_size must contain positive finite (dy, dx)")
+    if window is None:
+        window = default_window(method)
     if not isinstance(window, (int, np.integer)) or window < 3:
         raise ValueError("window must be an integer >= 3")
-    window += int(window % 2 == 0)
+    if method != "dem_smoothing_pm":
+        window += int(window % 2 == 0)
     scales = None if scales is None else list(scales)
     if scales is not None:
         if any(not isinstance(s, (int, np.integer)) or s < 3 for s in scales):
             raise ValueError("scales must contain integers >= 3")
-        if method not in {"msrm", "mstp"}:
+        if method not in {"msrm", "mstp", "tpi_landforms"}:
             scales = [int(s) + int(s % 2 == 0) for s in scales]
     from pymorphodem.core.rrim import _parse_azimuths
-    relief_azimuth = method in {"anisotropic_svf", "vat"}
-    default_azimuth = 315.0 if relief_azimuth else 0.0
+    relief_azimuth = method in {"anisotropic_svf", "vat", "diurnal_anisotropic_heat", "cast_shadow"}
+    default_azimuth = _default_azimuth(method)
+    wind_omnidirectional = method == "wind_exposition" and azimuth_deg is None
     parsed_azimuths = _parse_azimuths(default_azimuth if azimuth_deg is None else azimuth_deg)
+    if method == "wind_exposition" and len(parsed_azimuths) != 1:
+        raise ValueError("wind_exposition requires a single azimuth")
     if relief_azimuth and len(parsed_azimuths) != 1:
         raise ValueError(f"{method} requires a single azimuth")
     if not all(np.isfinite(a) for a in parsed_azimuths):
@@ -186,6 +231,77 @@ def compute_rrim_array(
         metadata_params["anisotropy_weight"] = float(anisotropy_weight)
         metadata_params["roughness_weight"] = float(roughness_weight)
         metadata_params["structural_weight"] = float(structural_weight)
+    elif method == "convergence_index":
+        used_scales = [3]
+        out = convergence_index(dem, cell_size=cell_size)
+        metadata_params.update(window=3, units="index [-100, 100]")
+    elif method == "hypsometric_integral":
+        used_scales = [window]
+        out = hypsometric_integral(dem, window=window)
+        metadata_params["units"] = "dimensionless"
+    elif method == "diurnal_anisotropic_heat":
+        used_scales = [3]
+        out = diurnal_anisotropic_heat(dem, azimuth_deg=metadata_azimuth, cell_size=cell_size)
+        metadata_params.update(window=3, azimuth_deg=metadata_azimuth, units="radians")
+    elif method == "tpi_landforms":
+        used_scales = list(tpi_windows(scales))
+        out = tpi_landforms(dem, scales=used_scales, cell_size=cell_size)
+        metadata_params.update(scales=used_scales, slope_threshold_deg=5., dev_threshold=1.)
+    elif method == "sky_illumination":
+        used_scales = [window]
+        out = sky_illumination(dem, radius=window // 2, directions=directions, cell_size=cell_size)
+        metadata_params.update(radius_px=window // 2, directions=directions, nodata_ray_policy="stop",
+                               units="dimensionless")
+    elif method in {"structural_coherence", "structural_orientation", "terrain_texture", "iwahashi_pike"}:
+        used_scales = [window]
+        calculate = {
+            "structural_coherence": structural_coherence, "structural_orientation": structural_orientation,
+            "terrain_texture": terrain_texture, "iwahashi_pike": iwahashi_pike,
+        }[method]
+        geometry = {} if method == "terrain_texture" else {"cell_size": cell_size}
+        out = calculate(dem, window=window, **geometry)
+        metadata_params["units"] = {
+            "structural_orientation": "degrees_clockwise_from_north_axial",
+            "iwahashi_pike": "class_1_to_12",
+        }.get(method, "dimensionless")
+    elif method == "dem_smoothing_pm":
+        used_scales = [window]
+        out = dem_smoothing_pm(dem, window=window, cell_size=cell_size, z_factor=z_factor)
+        metadata_params.update(iterations=smoothing_steps(window), z_factor=z_factor, units="elevation")
+    elif method in {"maximal_curvature", "minimal_curvature"}:
+        used_scales = [3]
+        curvature = maximal_curvature if method == "maximal_curvature" else minimal_curvature
+        out = curvature(dem, cell_size=cell_size)
+        metadata_params.update(window=3, units="inverse_length")
+    elif method == "surface_convexity":
+        used_scales = [window]
+        out = surface_convexity(dem, window=window)
+        metadata_params.update(units="percent")
+    elif method == "wind_exposition":
+        used_scales = [window]
+        bearing = None if wind_omnidirectional else metadata_azimuth
+        out = wind_exposition(dem, window=window, directions=directions, azimuth_deg=bearing, cell_size=cell_size)
+        metadata_params.update(azimuth_deg=bearing, directions=directions, units="dimensionless",
+                               radius_px=max(1, window // 2), nodata_ray_policy="invalidate")
+    elif method == "mdow_hillshade":
+        used_scales = [3]
+        out = mdow_hillshade(dem, altitude_deg=altitude_deg, z_factor=z_factor, cell_size=cell_size)
+        metadata_params.update(window=3, azimuth_deg=list(MDOW_AZIMUTHS), altitude_deg=float(altitude_deg),
+                               z_factor=float(z_factor), units="brightness_0_to_255")
+    elif method == "cast_shadow":
+        used_scales = [window]
+        out = cast_shadow(dem, window=window, azimuth_deg=metadata_azimuth,
+                          altitude_deg=altitude_deg, cell_size=cell_size)
+        metadata_params.update(azimuth_deg=metadata_azimuth, altitude_deg=float(altitude_deg),
+                               radius_px=window // 2, nodata_ray_policy="strict", units="dimensionless")
+    elif method in {"jenness_surface_area", "unsphericity_curvature", "difference_curvature", "rotor"}:
+        used_scales = [3]
+        calculate = {
+            "jenness_surface_area": jenness_surface_area, "unsphericity_curvature": unsphericity_curvature,
+            "difference_curvature": difference_curvature, "rotor": rotor,
+        }[method]
+        out = calculate(dem, cell_size=cell_size)
+        metadata_params.update(window=3, units="dimensionless" if method == "jenness_surface_area" else "inverse_length")
     elif method == "slope":
         used_scales = [window]
         out = slope_deg(dem, cell_size=cell_size)
@@ -248,13 +364,15 @@ def compute_rrim_array(
         out = mstp(dem, scales=sizes)
         used_scales = [int(s) for s in sizes]
         metadata_params.update(scales=used_scales, selection="signed_max_absolute_dev_first_tie")
-    elif method in {"hand", "stream_order_strahler"}:
+    elif method in {"hand", "stream_order_strahler", "ridge_height", "relative_slope_position"}:
         used_scales = []
-        calculate = hand if method == "hand" else stream_order_strahler
+        calculate = {"hand": hand, "stream_order_strahler": stream_order_strahler,
+                     "ridge_height": ridge_height, "relative_slope_position": relative_slope_position}[method]
         out = calculate(dem, cell_size=cell_size, stream_threshold=stream_threshold)
         metadata_params.update(stream_threshold=int(stream_threshold), routing="d8",
                                depression_filling="priority_flood", nodata_boundary="open",
-                               units="elevation" if method == "hand" else "strahler_order")
+                               units={"stream_order_strahler": "strahler_order",
+                                      "relative_slope_position": "dimensionless"}.get(method, "elevation"))
     elif method.startswith("curvature_") or method in {"northness", "eastness", "surface_area_ratio"}:
         calculate = {
             "curvature_profile": profile_curvature, "curvature_plan": plan_curvature,
@@ -384,9 +502,6 @@ def _write_debug_intermediates(
     return written
 
 
-from .output import atomic_product
-
-
 @atomic_product
 def compute_rrim(
     dem_path: str | Path,
@@ -394,7 +509,7 @@ def compute_rrim(
     *,
     method: str = "rrim_baseline",
     scales: Iterable[int] | None = None,
-    window: int = 9,
+    window: int | None = None,
     azimuth_deg: float | Iterable[float] | str | None = None,
     directional_weight: float = 0.5,
     anisotropy_weight: float = 0.35,
@@ -411,16 +526,21 @@ def compute_rrim(
     z_factor: float = 1.0,
     stream_threshold: int = 50,
     scratch_dir: str | Path | None = None,
+    write_qml: bool = False,
 ) -> Path:
-    """Write a terrain product and metadata using compute_rrim_array parameters."""
+    """Write a terrain product and metadata using compute_rrim_array parameters.
+
+    Set write_qml to generate a QGIS symbology sidecar beside the output.
+    """
+    if window is None:
+        window = default_window(method)
     if tile_size < 0:
         raise ValueError("tile_size must be >= 0")
     if Path(dem_path).resolve() == Path(out_path).resolve():
         raise ValueError("Input DEM and output raster must be different files")
-    if azimuth_deg is None:
-        azimuth_deg = 315.0 if method in {"anisotropic_svf", "vat"} else 0.0
-    from pymorphodem.core.rrim import _parse_azimuths
-    azimuth_deg = _parse_azimuths(azimuth_deg)
+    if azimuth_deg is not None or method != "wind_exposition":
+        from pymorphodem.core.rrim import _parse_azimuths
+        azimuth_deg = _parse_azimuths(_default_azimuth(method) if azimuth_deg is None else azimuth_deg)
     scales = None if scales is None else list(scales)
     if debug_dir is not None and tile_size > 0:
         raise ValueError("Debug intermediates require tile_size=0")
@@ -528,6 +648,11 @@ def compute_rrim(
     out_path_obj = Path(out_path)
     sidecar = out_path_obj.with_suffix(out_path_obj.suffix + ".meta.json")
     sidecar.write_text(json.dumps(metadata, indent=2, allow_nan=False), encoding="utf-8")
+    if write_qml:
+        if tile_size > 0:
+            write_qml_style(method, out_path_obj, raster_path=out_path_obj)
+        else:
+            write_qml_style(method, out_path_obj, data=out)
     return out_path_obj
 
 
@@ -539,7 +664,7 @@ def compute_rrim_batch(
     pattern: str = "*",
     recursive: bool = True,
     scales: Iterable[int] | None = None,
-    window: int = 9,
+    window: int | None = None,
     azimuth_deg: float | Iterable[float] | str | None = None,
     directional_weight: float = 0.5,
     anisotropy_weight: float = 0.35,
@@ -556,8 +681,12 @@ def compute_rrim_batch(
     z_factor: float = 1.0,
     stream_threshold: int = 50,
     scratch_dir: str | Path | None = None,
+    write_qml: bool = False,
 ) -> tuple[list[Path], Path]:
-    """Apply compute_rrim parameters to each DEM and write a batch manifest."""
+    """Apply compute_rrim parameters to each DEM and write a batch manifest.
+
+    Set write_qml to generate a QGIS symbology sidecar for each output.
+    """
     source_dir = Path(dem_dir)
     target_dir = Path(out_dir)
     source_resolved, target_resolved = source_dir.resolve(), target_dir.resolve()
@@ -600,10 +729,81 @@ def compute_rrim_batch(
             min_radius=min_radius, max_radius=max_radius, directions=directions,
             altitude_deg=altitude_deg, z_factor=z_factor, stream_threshold=stream_threshold,
             scratch_dir=scratch_dir,
+            write_qml=write_qml,
         )
         written.append(produced)
-        manifest.append({"input": str(dem_path), "output": str(produced)})
+        item = {"input": str(dem_path), "output": str(produced)}
+        if write_qml:
+            item["style"] = str(qml_sidecar_path(produced))
+        manifest.append(item)
 
     manifest_path = target_dir / "compute_batch_manifest.json"
     manifest_path.write_text(json.dumps({"items": manifest}, indent=2), encoding="utf-8")
     return written, manifest_path
+
+
+def inspect_dem(dem_path: str | Path) -> dict[str, Any]:
+    """Read exact single-band statistics and estimate the hydrology working set.
+
+    Cell size is (dy, dx) in source CRS units. Suggested odd pixel windows
+    use the coarser pixel dimension for projected metre grids. Missing or
+    nonfinite values are excluded; undefined statistics are returned as None.
+    """
+    from pymorphodem.core.execution import guard_full_grid, memory_limit_mb
+
+    from pymorphodem.core.raster_backend import get_backend
+
+    with get_backend().open(dem_path) as dataset:
+        if dataset.count != 1:
+            raise ValueError("DEM must have exactly one raster band")
+        width, height = dataset.width, dataset.height
+        guard_full_grid((height, width), bytes_per_cell=24)
+        crs = dataset.crs
+        projected = bool(crs is not None and crs.is_projected)
+        metric = projected and np.isclose(crs.linear_units_factor[1], 1.0)
+        a, b, _, d, e, _ = dataset.transform[:6]
+        dy, dx = float(np.hypot(b, e)), float(np.hypot(a, d))
+        values = dataset.read(1, masked=True).astype(np.float64).compressed()
+        nodata = dataset.nodata
+    values = values[np.isfinite(values)]
+    valid_count = int(values.size)
+    stats = np.percentile(values, (0, 2, 50, 98, 100)).tolist() if valid_count else [None] * 5
+    estimate = width * height * 512 / 1024**2
+    limit = memory_limit_mb()
+    windows = {str(metres): max(3, 2 * round(metres / max(dy, dx) / 2) + 1)
+               for metres in (10, 30, 100, 300)} if metric and max(dy, dx) > 0 else {}
+    return dict(width=width, height=height, crs=crs.to_string() if crs is not None else None,
+                is_projected=projected, cell_size=[dy, dx], is_square_pixels=bool(np.isclose(dy, dx)),
+                nodata=float(nodata) if nodata is not None and np.isfinite(nodata) else None,
+                valid_count=valid_count, nodata_fraction=1 - valid_count / (width * height),
+                min=stats[0], p2=stats[1], median=stats[2], p98=stats[3], max=stats[4],
+                estimated_hydrology_mb=estimate, memory_limit_mb=limit,
+                hydrology_within_limit=estimate <= limit, suggested_windows_px=windows)
+
+
+def compute_array(dem: np.ndarray, *, method: str = "slope", **parameters) -> tuple[np.ndarray, list[int], dict[str, Any]]:
+    """Compute a single-band product. Return (array, used pixel scales, metadata).
+
+    Accepts all compute_rrim_array options, including cell_size=(dy, dx).
+    """
+    return compute_rrim_array(dem, method=method, **parameters)
+
+
+def compute_raster(dem_path: str | Path, out_path: str | Path, *, method: str = "slope",
+                   write_qml: bool = False, **parameters) -> Path:
+    """Write a single-band GeoTIFF and metadata. Return the output path.
+
+    Set write_qml=True for a QGIS sidecar. Accepts all compute_rrim options,
+    including tile_size for block processing.
+    """
+    return compute_rrim(dem_path, out_path, method=method, write_qml=write_qml, **parameters)
+
+
+def compute_batch(dem_dir: str | Path, out_dir: str | Path, *, method: str = "slope",
+                  write_qml: bool = False, **parameters) -> tuple[list[Path], Path]:
+    """Apply one method to a directory of DEMs. Return output paths and manifest.
+
+    Set write_qml=True for one QGIS sidecar per GeoTIFF. Accepts all
+    compute_rrim_batch options, including pattern and recursive.
+    """
+    return compute_rrim_batch(dem_dir, out_dir, method=method, write_qml=write_qml, **parameters)

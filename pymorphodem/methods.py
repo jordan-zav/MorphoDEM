@@ -18,7 +18,18 @@ METHODS = (
     "dev", "elevation_std", "surface_area_ratio", "openness_difference", "spi_d8", "sti_d8",
     "local_dominance", "anisotropic_svf", "hillshade_pca", "msrm", "vat",
     "slrm", "lrm_hesse", "mstp", "hand", "stream_order_strahler",
+    "convergence_index", "hypsometric_integral", "diurnal_anisotropic_heat",
+    "tpi_landforms", "sky_illumination",
+    "structural_coherence", "structural_orientation", "ridge_height", "relative_slope_position",
+    "terrain_texture", "iwahashi_pike", "mdow_hillshade", "cast_shadow", "jenness_surface_area",
+    "unsphericity_curvature", "difference_curvature", "rotor",
+    "dem_smoothing_pm", "maximal_curvature", "minimal_curvature", "surface_convexity", "wind_exposition",
 )
+
+def default_window(method: str) -> int:
+    """Default focal window in pixels for the selected method."""
+    return 11 if method in {"hypsometric_integral", "terrain_texture", "iwahashi_pike", "surface_convexity"} else 9
+
 
 RELIEF_LABELS = {
     "local_dominance": "Local Dominance",
@@ -44,12 +55,15 @@ HYDROLOGY_METHODS = frozenset({
     "fill_depressions", "flow_accumulation_d8", "twi_d8",
     "flow_direction_d8", "drainage_basins_d8", "flow_length_d8",
     "flow_accumulation_mfd", "twi_mfd", "spi_d8", "sti_d8", "hand", "stream_order_strahler",
+    "ridge_height", "relative_slope_position",
 })
 
-GLOBAL_METHODS = HYDROLOGY_METHODS | {"hillshade_pca"} | frozenset(m for m in METHODS if m.startswith("rrim_"))
+GLOBAL_METHODS = HYDROLOGY_METHODS | {"hillshade_pca", "iwahashi_pike"} | frozenset(m for m in METHODS if m.startswith("rrim_"))
 
 WINDOW_METHODS = frozenset({
     "local_dominance", "anisotropic_svf", "msrm", "vat", "slrm", "lrm_hesse",
     "tpi", "tri", "local_relief", "wetness_proxy", "positive_openness",
     "negative_openness", "sky_view_factor", "openness_difference", "vrm", "dev", "elevation_std",
+    "hypsometric_integral", "sky_illumination", "dem_smoothing_pm", "surface_convexity", "wind_exposition",
+    "structural_coherence", "structural_orientation", "terrain_texture", "iwahashi_pike", "cast_shadow",
 }) | frozenset(m for m in METHODS if m.startswith(("rrim_", "geomorphon")))

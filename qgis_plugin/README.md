@@ -4,7 +4,9 @@
 
 English | [Español](README.es.md)
 
-MorphoDEM Workbench is a QGIS plugin for relief visualization, micro-relief and geomorphometry: 53 terrain methods and 64 Processing tools. It runs on the NumPy and GDAL libraries supplied by QGIS and installs nothing else. The interface follows the QGIS language, English or Spanish.
+MorphoDEM Workbench is a QGIS plugin for relief visualization, micro-relief and geomorphometry: 75 terrain methods and 89 Processing tools. It runs on the NumPy and GDAL libraries supplied by QGIS and installs nothing else. The interface follows the QGIS language, English or Spanish.
+
+In Relief visualization, **Multi-scale topographic position RGB** creates a masked 8-bit RGB image. Red shows broad position, green meso position and blue local position. The Workbench also categorizes TPI landforms when adding the output layer.
 
 ## Installation
 
@@ -52,3 +54,11 @@ The tools work in Processing batch mode and in the Model Designer. Tool identifi
 - [Automation: recipes, Python API and CLI](https://github.com/jordan-zav/MorphoDEM/blob/main/docs/AUTOMATION.md), also included in this ZIP as AUTOMATION.md together with recipe.schema.json and examples
 - [Tested scope and limitations](https://github.com/jordan-zav/MorphoDEM/blob/main/docs/LIMITATIONS.md)
 - [Issue tracker](https://github.com/jordan-zav/MorphoDEM/issues)
+
+## Presets and output styling
+
+Choose one of the four Workbench presets and click **Load preset** to replace the product list. Archaeological microrelief combines MDOW, SLRM, Local Dominance, VAT and sky-view factor. Structural lineaments combines MDOW, strike, coherence, anisotropic sky-view factor and unsphericity. Landforms and slopes combines slope, TPI landforms, geomorphons, convergence and RSP. Regional geomorphology combines MDOW, MSTP, VRM, local hypsometry, HAND and MFD wetness.
+
+A metric projected DEM scales target windows with its pixel size (geometric mean of both dimensions). Presets use odd windows of 3–101 pixels, with pixel defaults when the physical resolution is unavailable. **Apply perceptual styling** is on by default for finished QGIS layers. It uses discrete classes, zero-centred diverging colours, cyclic angles, grayscale for illumination or sequential colours. Continuous ranges use sampled P2–P98 where appropriate. Style changes affect display only.
+
+**Swath topographic profile** writes elevation statistics along a connected vector line to CSV. **Multi-layer relief blend RGB** combines SLRM, sky-view factor and MDOW hillshade in a masked GeoTIFF. [CLI automation](AUTOMATION.md)

@@ -85,7 +85,7 @@ class MorphoDEMGUI(tk.Tk):
     def _build_common_method_controls(self, parent: ttk.Frame, start_row: int) -> dict[str, tk.Variable]:
         method_var = tk.StringVar(value=METHOD_NAMES[0])
         scales_var = tk.StringVar()
-        window_var = tk.StringVar(value="9")
+        window_var = tk.StringVar()
         azimuth_var = tk.StringVar()
         directional_weight_var = tk.StringVar(value="0.6")
         anisotropy_weight_var = tk.StringVar(value="0.3")
@@ -112,7 +112,7 @@ class MorphoDEMGUI(tk.Tk):
         for i, (label, var) in enumerate(
             [
                 ("Scales (blank: method default)", scales_var),
-                ("Window", window_var),
+                ("Window (blank: method default)", window_var),
                 ("Azimuth (blank: method default)", azimuth_var),
                 ("Directional Weight", directional_weight_var),
                 ("Anisotropy Weight", anisotropy_weight_var),
@@ -187,14 +187,14 @@ class MorphoDEMGUI(tk.Tk):
             method = self._selected_method_key(controls["method"].get())
             scales = controls["scales"].get().strip()
             azimuth = controls["azimuth"].get().strip()
-            if not azimuth and method not in {"anisotropic_svf", "vat"}:
+            if not azimuth and method not in {"anisotropic_svf", "vat", "diurnal_anisotropic_heat", "wind_exposition"}:
                 azimuth = "45"
             result = compute_rrim(
                 dem_path=dem_var.get(),
                 out_path=out_var.get(),
                 method=method,
                 scales=self._parse_scales(scales) if scales else None,
-                window=int(controls["window"].get()),
+                window=int(controls["window"].get()) if controls["window"].get().strip() else None,
                 azimuth_deg=self._parse_azimuth(azimuth) if azimuth else None,
                 directional_weight=float(controls["directional_weight"].get()),
                 anisotropy_weight=float(controls["anisotropy_weight"].get()),
@@ -235,7 +235,7 @@ class MorphoDEMGUI(tk.Tk):
             method = self._selected_method_key(controls["method"].get())
             scales = controls["scales"].get().strip()
             azimuth = controls["azimuth"].get().strip()
-            if not azimuth and method not in {"anisotropic_svf", "vat"}:
+            if not azimuth and method not in {"anisotropic_svf", "vat", "diurnal_anisotropic_heat", "wind_exposition"}:
                 azimuth = "45"
             outputs, manifest = compute_rrim_batch(
                 dem_dir=dem_dir_var.get(),
@@ -244,7 +244,7 @@ class MorphoDEMGUI(tk.Tk):
                 pattern=pattern_var.get(),
                 recursive=recursive_var.get(),
                 scales=self._parse_scales(scales) if scales else None,
-                window=int(controls["window"].get()),
+                window=int(controls["window"].get()) if controls["window"].get().strip() else None,
                 azimuth_deg=self._parse_azimuth(azimuth) if azimuth else None,
                 directional_weight=float(controls["directional_weight"].get()),
                 anisotropy_weight=float(controls["anisotropy_weight"].get()),

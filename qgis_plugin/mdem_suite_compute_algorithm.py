@@ -117,7 +117,7 @@ class MDEMSuiteComputeAlgorithm(LocalizedAlgorithm):
             out_path=output,
             method=method,
             scales=relief.pop("scales", scales),
-            window=window,
+            window=relief.pop("window", window),
             azimuth_deg=relief.pop("azimuth_deg", azimuth),
             directional_weight=directional_weight,
             anisotropy_weight=anisotropy_weight,

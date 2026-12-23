@@ -27,7 +27,9 @@ Terraplenes del octógono de Newark, Ohio. El modelo simple de relieve local (SL
 
 ## Processing
 
-**Procesos → Caja de herramientas → MorphoDEM → Formas del terreno → Geomorfones** abre el diálogo individual. Processing reúne 53 métodos individuales y 11 herramientas fijas.
+**Procesos → Caja de herramientas → MorphoDEM → Formas del terreno → Geomorfones** abre el diálogo individual. Processing reúne 75 métodos individuales y 14 herramientas fijas (89 en total), entre ellas MSTP RGB, mezcla de relieve RGB y perfil topográfico en franja.
+
+En Visualización del relieve, **Posición topográfica multiescala RGB** crea una imagen RGB de 8 bits con máscara. Rojo representa la posición amplia, verde la media y azul la local. El panel también categoriza las geoformas TPI al añadir la capa.
 
 ![Grupos Formas del terreno y Pendiente y orientación desplegados](images/qgis_processing_toolbox_es.png)
 
@@ -92,3 +94,17 @@ Local Dominance, ASVF, Hillshade PCA y VAT usan 16 direcciones por defecto. ASVF
 HAND y Strahler aplican Priority-Flood con un umbral inicial de 50 celdas contribuyentes, incluida la propia celda. El parámetro es stream_threshold en Python y recetas, --stream-threshold en compute y compute-batch y STREAM_THRESHOLD en Processing.
 
 La tendencia local y la selección de escala siguen a [Hesse (2010)](https://doi.org/10.1002/arp.374) y [Lindsay et al. (2015)](https://doi.org/10.1016/j.geomorph.2015.05.025).
+
+## Preajustes y estilo de salida
+
+Elige uno de los cuatro preajustes del panel y pulsa **Cargar preajuste** para reemplazar la lista de productos. Microrrelieve arqueológico combina MDOW, SLRM, dominancia local, VAT y factor de visión del cielo. Lineamientos estructurales combina MDOW, rumbo, coherencia, factor de visión anisótropo y no esfericidad. Geoformas y laderas combina pendiente, geoformas TPI, geomorfones, convergencia y RSP. Geomorfología regional combina MDOW, MSTP, VRM, hipsometría local, HAND y humedad MFD.
+
+Un MDE proyectado en metros ajusta las ventanas objetivo según la media geométrica de ambos lados del píxel. Los preajustes usan ventanas impares de 3–101 píxeles y valores iniciales en píxeles cuando no se conoce la resolución física. **Aplicar estilo cartográfico** está activado por defecto para las capas terminadas de QGIS. Usa categorías, rampas divergentes centradas en cero, ciclos angulares, grises para iluminación o rampas secuenciales. Los intervalos continuos usan P2–P98 muestrales cuando corresponde. El estilo solo modifica la visualización.
+
+Para abrir en QGIS con la misma simbología un resultado generado fuera del panel, usa --write-qml en compute, compute-batch o run-recipe, o llama a write_qml_style desde Python. Conserva el .qml junto al GeoTIFF monobanda y con el mismo nombre base. También puedes cargarlo desde Propiedades de la capa → Simbología → Estilo → Cargar estilo.
+
+## Perfiles en franja y mezcla cartográfica RGB
+
+Abre **Perfil topográfico en franja** en **Posición topográfica y rugosidad**. Selecciona un MDE proyectado en metros, una línea vectorial, el ancho total y un paso opcional. Processing reproyecta la primera línea continua válida al MDE y acumula distancia a lo largo de los segmentos. El CSV contiene los intervalos ocupados con conteo, cuartiles, media, extremos, desviación estándar poblacional y relieve.
+
+En **Visualización del relieve**, **Mezcla multicapa de relieve RGB** modula colores fríos y cálidos de SLRM con SVF y MDOW. Usa contraste de SLRM fijo para procesar por bloques. El GeoTIFF lleva tres bandas de 8 bits y máscara interna. **Posición topográfica multiescala RGB** muestra por separado las escalas amplia, media y local con signo. [Ejemplos de CLI y Python](AUTOMATION.es.md)

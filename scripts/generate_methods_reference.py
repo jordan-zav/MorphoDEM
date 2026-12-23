@@ -6,9 +6,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from pymorphodem.core.geomorphons import FORM_TABLE
-from pymorphodem.catalogue import CATEGORIES, TOOLS_GROUP, method_label
-from pymorphodem.references import (
+from pymorphodem.core.geomorphons import FORM_TABLE  # noqa: E402
+from pymorphodem.catalogue import CATEGORIES, TOOLS_GROUP, method_label  # noqa: E402
+from pymorphodem.methods import METHODS  # noqa: E402
+from pymorphodem.references import (  # noqa: E402
     _FIXED,
     _SETS,
     METHODS_REFERENCE,
@@ -31,8 +32,8 @@ def render(es=False):
         tr("# MorphoDEM terrain methods", "# Métodos de terreno de MorphoDEM"),
         tr("[Español](METHODS.es.md)", "[English](METHODS.md)"),
         tr(
-            "The seven Workbench groups below contain 53 methods. Processing also includes **",
-            "Los siete grupos del panel reúnen 53 métodos. Processing incluye además **",
+            f"The seven Workbench groups contain {len(METHODS)} single-band methods. Processing offers {len(METHODS) + len(TOOL_LABELS)} tools including MSTP RGB and **",
+            f"Los siete grupos del panel reúnen {len(METHODS)} métodos monobanda. Processing ofrece {len(METHODS) + len(TOOL_LABELS)} herramientas, entre ellas MSTP RGB y **",
         )
         + TOOLS_GROUP[1]
         + tr(
@@ -44,8 +45,8 @@ def render(es=False):
             "Cada ficha describe la [implementación en Python](../pymorphodem/api.py). La primera fuente identifica el método original o su base. La segunda aporta una implementación, revisión o componente relacionado. Las fórmulas y convenciones indicadas determinan el resultado de MorphoDEM.",
         ),
         tr(
-            "Here z is elevation, d is horizontal distance and L denotes length. Raster axes increase east and south. Physical calculations use a projected grid with compatible horizontal and vertical units. The API rounds even window widths up to the next odd integer. Defaults may differ across interfaces.",
-            "z es la cota, d la distancia horizontal y L una longitud. Los ejes del ráster crecen hacia el este y el sur. Los cálculos físicos usan una malla proyectada con unidades horizontales y verticales compatibles. La API eleva los anchos pares de ventana al siguiente impar. Los valores iniciales pueden variar entre interfaces.",
+            "Here z is elevation, d is horizontal distance and L denotes length. Raster axes increase east and south. Physical calculations use a projected grid with compatible horizontal and vertical units. The API rounds even focal window widths up to the next odd integer. The Perona–Malik window counts diffusion iterations. Defaults may differ across interfaces.",
+            "z es la cota, d la distancia horizontal y L una longitud. Los ejes del ráster crecen hacia el este y el sur. Los cálculos físicos usan una malla proyectada con unidades horizontales y verticales compatibles. La API eleva los anchos pares de ventanas focales al siguiente impar. La ventana de Perona–Malik cuenta iteraciones de difusión. Los valores iniciales pueden variar entre interfaces.",
         ),
         " · ".join(
             f"[{label}](#group-{i})" for i, (_, label, _) in enumerate(CATEGORIES, 1)
@@ -72,6 +73,17 @@ def render(es=False):
                 source = "rvt"
             if key in {"mstp", "slrm", "lrm_hesse"}:
                 source = "local_models"
+            if key in METHODS[53:58]:
+                source = "morphology"
+            if key in {"structural_coherence", "structural_orientation", "unsphericity_curvature",
+                       "difference_curvature", "rotor", "maximal_curvature", "minimal_curvature"}:
+                source = "structure_florinsky"
+            if key in {"terrain_texture", "iwahashi_pike", "jenness_surface_area"}:
+                source = "surface_morphology"
+            if key in {"mdow_hillshade", "cast_shadow"}:
+                source = "solar_relief"
+            if key in {"dem_smoothing_pm", "surface_convexity", "wind_exposition"}:
+                source = "wave3_relief"
             if key == "wetness_proxy":
                 source = "terrain"
 

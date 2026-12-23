@@ -46,7 +46,17 @@ from pymorphodem.core.terrain import (
 from pymorphodem.core.rvt import anisotropic_svf, hillshade_pca, local_dominance, msrm, vat
 from pymorphodem.core.local_models import slrm, lrm_hesse, mstp
 
+from pymorphodem.core.hydrology import relative_slope_position, ridge_height
+from pymorphodem.core.solar_relief import cast_shadow, mdow_hillshade
+from pymorphodem.core.structure_florinsky import (
+    difference_curvature, rotor, structural_coherence, structural_orientation, unsphericity_curvature,
+)
+from pymorphodem.core.surface_morphology import iwahashi_pike, jenness_surface_area, terrain_texture
+
 __all__ = [
+    "structural_coherence", "structural_orientation", "ridge_height", "relative_slope_position",
+    "terrain_texture", "iwahashi_pike", "mdow_hillshade", "cast_shadow", "jenness_surface_area",
+    "unsphericity_curvature", "difference_curvature", "rotor",
     "rrim_baseline",
     "rrim_multiscale",
     "rrim_anisotropic",

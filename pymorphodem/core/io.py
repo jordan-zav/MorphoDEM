@@ -23,6 +23,11 @@ def raster_cell_size(profile: dict[str, Any], *, method: str) -> tuple[float, fl
         "flow_accumulation_d8", "twi_d8", "spi_d8", "sti_d8", "hand", "stream_order_strahler",
         "geomorphons", "geomorphon_ternary",
         "local_dominance", "anisotropic_svf", "hillshade_pca", "vat",
+        "structural_coherence", "structural_orientation", "ridge_height", "relative_slope_position",
+        "iwahashi_pike", "mdow_hillshade", "cast_shadow", "jenness_surface_area",
+        "unsphericity_curvature", "difference_curvature", "rotor",
+        "maximal_curvature", "minimal_curvature", "dem_smoothing_pm", "wind_exposition", "relief_blend_rgb",
+        "convergence_index", "diurnal_anisotropic_heat", "tpi_landforms", "sky_illumination",
         "flow_direction_d8", "drainage_basins_d8", "flow_length_d8", "flow_accumulation_mfd", "twi_mfd",
     }
     if physical and (crs is None or not crs.is_projected):
