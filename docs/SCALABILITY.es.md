@@ -28,7 +28,17 @@ Con Rasterio, la evaluación por flujo solicita una caché de GDAL de 32 MiB. El
 
 La hidrología de MorphoDEM sirve de apoyo al análisis morfológico en mallas moderadas. Para cuencas grandes o análisis hidrológicos completos se recomienda usar [WhiteboxTools](https://github.com/jblindsay/whitebox-tools), [GRASS GIS](https://grass.osgeo.org/grass-stable/manuals/r.watershed.html) (r.watershed, r.fill.dir, r.stream.*), [SAGA GIS](https://saga-gis.sourceforge.io/en/index.html) o [TauDEM](https://hydrology.usu.edu/taudem/taudem5/).
 
-Las herramientas hidrológicas cargan la grilla completa. Antes de calcular, una estimación conservadora de 512 bytes por celda se compara con un presupuesto de 1024 MiB por defecto, configurable con MORPHODEM_MEMORY_LIMIT_MB. Una ejecución rechazada no pasa a procesarse por bloques. Antes de aumentar el presupuesto conviene revisar la RAM disponible; la estimación no es un límite exacto de la memoria residente. Durante el relleno de depresiones y el cálculo del drenaje hay puntos de cancelación, y los productos interrumpidos nunca reemplazan una salida completa.
+Las herramientas hidrológicas y el sombreado por componentes principales (PCA) cargan la grilla completa. Antes de calcular, una estimación conservadora de memoria de trabajo (512 bytes por celda para hidrología) se compara con un presupuesto de 1024 MiB por defecto, configurable con MORPHODEM_MEMORY_LIMIT_MB. Una ejecución rechazada no pasa a procesarse por bloques. Antes de aumentar el presupuesto conviene revisar la RAM disponible; la estimación no es un límite exacto de la memoria residente.
+
+En el **Panel de MorphoDEM en QGIS**, si se supera este presupuesto aparece un diálogo interactivo con un gráfico de barras apiladas que muestra la RAM usada actual, la memoria estimada del proceso y la RAM libre restante, permitiendo aprobar un límite mayor para esa ejecución o para toda la sesión actual y reintentar de inmediato.
+
+Para subir el límite manualmente desde **QGIS → Complementos → Consola de Python** (solo durante la sesión actual):
+
+    import os; os.environ["MORPHODEM_MEMORY_LIMIT_MB"] = "4096"
+
+Para configurarlo de forma permanente en QGIS, abre **Configuración → Opciones → Sistema → Entorno**, añade la variable `MORPHODEM_MEMORY_LIMIT_MB` con valor `4096` y reinicia QGIS. En equipos con poca RAM conviene preferir productos por bloques como Sombreado multidireccional o Sombreado MDOW.
+
+Durante el relleno de depresiones y el cálculo del drenaje hay puntos de cancelación, y los productos interrumpidos nunca reemplazan una salida completa.
 
 | Método | Convención |
 | --- | --- |

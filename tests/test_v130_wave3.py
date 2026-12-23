@@ -166,7 +166,8 @@ def test_cli_and_inspector(tmp_path, capsys):
     assert set(report["suggested_windows_px"]) == {"10", "30", "100", "300"}
     with pytest.raises(SystemExit) as version:
         main(["-V"])
-    assert version.value.code == 0 and capsys.readouterr().out.strip() == "morphodem 1.3.0"
+    from pymorphodem import __version__
+    assert version.value.code == 0 and capsys.readouterr().out.strip() == f"morphodem {__version__}"
     assert main(["methods", "--json"]) == 0
     rows = json.loads(capsys.readouterr().out)
     assert tuple(row["id"] for row in rows) == METHODS

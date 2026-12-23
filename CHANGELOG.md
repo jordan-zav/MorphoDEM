@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.1 (2026-12-23)
+
+- Added cross-platform system RAM telemetry (`pymorphodem.core.memory.get_system_memory_mib`, pure stdlib) and structured `MemoryBudgetExceededError` (subclass of `MemoryError`).
+- Added an interactive RAM limit dialog in the QGIS Workbench (`qgis_plugin/memory_dialog.py`, Qt 5 and Qt 6, EN/ES) displaying a stacked horizontal bar chart of used, estimated and remaining free RAM, a spinbox for the new limit, a session-remember checkbox and an **Allow and run** button.
+- Added a "Save to temporary folder (no folder needed)" checkbox in the QGIS Workbench Outputs panel (`QgsProcessingUtils.tempFolder()`), so users can generate temporary layers without picking an output directory.
+- Documented the QGIS Python Console one-liner and permanent environment variable setting in `docs/SCALABILITY.md` and `docs/SCALABILITY.es.md`.
+
 ## 1.3.0 (2026-12-22)
 
 - Added headless QGIS QML symbology export with --write-qml on compute, compute-batch and run-recipe, and write_qml_style in Python.

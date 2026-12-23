@@ -6,6 +6,7 @@ from .ui_labels import WORKBENCH_GUIDE, ui
 from datetime import datetime
 import json
 import math
+import os
 from pathlib import Path
 import uuid
 import weakref
@@ -20,7 +21,7 @@ from qgis.PyQt.QtWidgets import (
     QTextBrowser, QVBoxLayout, QWidget,
 )
 from qgis.core import (
-    QgsApplication, QgsProject, QgsRasterLayer,
+    QgsApplication, QgsProcessingUtils, QgsProject, QgsRasterLayer,
     QgsSettings, QgsTask,
 )
 from qgis.gui import QgsMapLayerComboBox
@@ -30,6 +31,8 @@ from .suite_imports import ensure_suite_importable
 
 ensure_suite_importable()
 from .styling import apply_perceptual_style  # noqa: E402
+from .memory_dialog import MemoryBudgetDialog  # noqa: E402
+from pymorphodem.core.memory import MemoryBudgetExceededError, get_system_memory_mib  # noqa: E402
 from pymorphodem.methods import (  # noqa: E402
     GLOBAL_METHODS, METHODS, RELIEF_DESCRIPTIONS,
     RELIEF_METHODS, WINDOW_METHODS,
@@ -63,23 +66,35 @@ def validate_recipe(data):
 
 
 class ProductTask(QgsTask):
-    def __init__(self, source, output_root, products, receiver, recipe=None):
+    def __init__(self, source, output_root, products, receiver, recipe=None, limit_mb_override=None):
         super().__init__("MorphoDEM — DEM products", can_cancel())
         self.source, self.output_root, self.products = source, output_root, products
         self.recipe = normalize_recipe(recipe) if recipe is not None else create_recipe(products)
         self.receiver = weakref.ref(receiver)
-        self.outputs, self.error = [], ""
+        self.limit_mb_override = limit_mb_override
+        self.outputs, self.error, self.memory_error = [], "", None
         self.run_directory = None
 
     def run(self):
+        previous_limit = os.environ.get("MORPHODEM_MEMORY_LIMIT_MB")
         try:
+            if self.limit_mb_override is not None:
+                os.environ["MORPHODEM_MEMORY_LIMIT_MB"] = str(self.limit_mb_override)
             stamp = datetime.now().strftime("%Y%m%d_%H%M%S") + "_" + uuid.uuid4().hex[:8]
             self.run_directory = Path(self.output_root) / ("morphodem_" + stamp)
             execute_recipe(self.recipe, dem_path=self.source, out_dir=self.run_directory,
                            cancelled=self.isCanceled, progress=self.setProgress)
+        except MemoryBudgetExceededError as error:
+            self.memory_error = error
+            self.error = str(error)
         except Exception as error:
             self.error = str(error)
         finally:
+            if self.limit_mb_override is not None:
+                if previous_limit is None:
+                    os.environ.pop("MORPHODEM_MEMORY_LIMIT_MB", None)
+                else:
+                    os.environ["MORPHODEM_MEMORY_LIMIT_MB"] = previous_limit
             if self.run_directory is not None:
                 manifest = dict(format="morphodem-run", schema_version="1.0", input_dem=self.source,
                                 recipe=self.recipe, outputs=self.outputs,
@@ -240,11 +255,15 @@ class MorphoDEMDock(QDockWidget):
         output_layout = QVBoxLayout(output)
         directory_row = QHBoxLayout()
         self.output_dir = QLineEdit(QgsSettings().value("MorphoDEM/output_directory", QgsProject.instance().homePath(), type=str))
-        browse = QPushButton(ui("Browse…"))
-        browse.clicked.connect(self.browse_output)
+        self.output_dir.setPlaceholderText(ui("Leave blank for QGIS temporary folder"))
+        self.browse_button = QPushButton(ui("Browse…"))
+        self.browse_button.clicked.connect(self.browse_output)
         directory_row.addWidget(self.output_dir)
-        directory_row.addWidget(browse)
+        directory_row.addWidget(self.browse_button)
         output_layout.addLayout(directory_row)
+        self.use_temp_output = QCheckBox(ui("Save to temporary folder (no folder needed)"))
+        self.use_temp_output.toggled.connect(self._toggle_temp_output)
+        output_layout.addWidget(self.use_temp_output)
         self.apply_style = QCheckBox(ui("Apply perceptual styling"))
         self.apply_style.setChecked(True)
         output_layout.addWidget(self.apply_style)
@@ -419,6 +438,22 @@ class MorphoDEMDock(QDockWidget):
             self.append_product(product)
         self.recipe_context = {key: normalized[key] for key in ("input_assumptions", "metadata")}
 
+    def _toggle_temp_output(self, checked):
+        self.output_dir.setEnabled(not checked)
+        self.browse_button.setEnabled(not checked)
+
+    def _start_task(self, source, root, products, recipe, limit_mb_override=None):
+        self.task = ProductTask(
+            source, root, products, self, recipe=recipe, limit_mb_override=limit_mb_override
+        )
+        self.task.progressChanged.connect(lambda value: self.progress.setValue(int(value)))
+        self.run_button.setEnabled(False)
+        self.cancel_button.setEnabled(True)
+        self.progress.setValue(0)
+        self.log.append(ui("Starting independent DEM products…"))
+        self.tabs.setCurrentIndex(1)
+        QgsApplication.taskManager().addTask(self.task)
+
     def run_products(self):
         try:
             if self.task is not None:
@@ -434,17 +469,13 @@ class MorphoDEMDock(QDockWidget):
             recipe = self.recipe()
             products = recipe["products"]
             root = self.output_dir.text().strip()
-            if not root:
-                raise ValueError(ui("Choose an output directory."))
-            QgsSettings().setValue("MorphoDEM/output_directory", root)
-            self.task = ProductTask(source, root, products, self, recipe=recipe)
-            self.task.progressChanged.connect(lambda value: self.progress.setValue(int(value)))
-            self.run_button.setEnabled(False)
-            self.cancel_button.setEnabled(True)
-            self.progress.setValue(0)
-            self.log.append(ui("Starting independent DEM products…"))
-            self.tabs.setCurrentIndex(1)
-            QgsApplication.taskManager().addTask(self.task)
+            if self.use_temp_output.isChecked() or not root:
+                root = str(Path(QgsProcessingUtils.tempFolder()) / "morphodem_tmp")
+                Path(root).mkdir(parents=True, exist_ok=True)
+                self.log.append(ui("Temporary outputs created in QGIS session temp folder."))
+            else:
+                QgsSettings().setValue("MorphoDEM/output_directory", root)
+            self._start_task(source, root, products, recipe)
         except Exception as error:
             QMessageBox.warning(self, "MorphoDEM", str(error))
 
@@ -464,3 +495,19 @@ class MorphoDEMDock(QDockWidget):
         self.task = None
         self.run_button.setEnabled(True)
         self.cancel_button.setEnabled(False)
+        if not result and getattr(task, "memory_error", None) is not None:
+            dialog = MemoryBudgetDialog(
+                task.memory_error, memory_info=get_system_memory_mib(), parent=self
+            )
+            exec_fn = getattr(dialog, "exec", None) or dialog.exec_()
+            dialog_code = getattr(type(dialog), "DialogCode", None)
+            accepted_code = dialog_code.Accepted if dialog_code is not None else 1
+            if exec_fn() == accepted_code:
+                new_limit = dialog.approved_limit_mb()
+                if dialog.remember_for_session():
+                    os.environ["MORPHODEM_MEMORY_LIMIT_MB"] = str(new_limit)
+                self.log.append(f"{ui('RAM limit raised to ')}{new_limit} MiB")
+                self._start_task(
+                    task.source, task.output_root, task.products, task.recipe,
+                    limit_mb_override=new_limit,
+                )

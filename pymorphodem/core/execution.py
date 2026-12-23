@@ -3,6 +3,8 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 import os
 
+from .memory import MemoryBudgetExceededError
+
 _cancelled = ContextVar("morphodem_cancelled", default=None)
 
 
@@ -33,17 +35,25 @@ def memory_limit_mb():
 def guard_full_grid(shape, *, bytes_per_cell=512, hydrology=False):
     """Conservative working-set estimate, not an out-of-core hydrology claim."""
     limit_mb = memory_limit_mb()
-    estimated = int(shape[0]) * int(shape[1]) * bytes_per_cell
+    rows, cols = int(shape[0]), int(shape[1])
+    estimated = rows * cols * bytes_per_cell
+    estimated_mib = estimated / 1024**2
     if estimated > limit_mb * 1024**2:
         advice = (
             " For large catchments or full hydrological analysis, use WhiteboxTools, "
             "GRASS GIS (r.watershed, r.fill.dir, r.stream.*), SAGA GIS or TauDEM."
             if hydrology else ""
         )
-        raise MemoryError(
-            f"Full-grid working-set estimate {estimated / 1024**2:.1f} MiB exceeds "
+        raise MemoryBudgetExceededError(
+            f"Full-grid working-set estimate {estimated_mib:.1f} MiB exceeds "
             f"MORPHODEM_MEMORY_LIMIT_MB={limit_mb:g}. Use windowed products or a smaller DEM. "
-            f"Raise the limit only after checking available RAM.{advice}"
+            f"Raise the limit only after checking available RAM.{advice}",
+            estimated_mib=estimated_mib,
+            limit_mib=limit_mb,
+            rows=rows,
+            cols=cols,
+            bytes_per_cell=bytes_per_cell,
+            hydrology=hydrology,
         )
     checkpoint()
 

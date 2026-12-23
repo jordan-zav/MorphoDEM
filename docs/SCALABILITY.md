@@ -28,7 +28,17 @@ With Rasterio, streamed evaluation requests a 32 MiB GDAL cache. The native GDAL
 
 MorphoDEM hydrology supports morphological interpretation on moderate grids. For large catchments or full hydrological analysis, use [WhiteboxTools](https://github.com/jblindsay/whitebox-tools), [GRASS GIS](https://grass.osgeo.org/grass-stable/manuals/r.watershed.html) (r.watershed, r.fill.dir, r.stream.*), [SAGA GIS](https://saga-gis.sourceforge.io/en/index.html) or [TauDEM](https://hydrology.usu.edu/taudem/taudem5/).
 
-Hydrology tools load the whole grid. Before computing, a conservative estimate of 512 bytes per cell is compared with a budget of 1024 MiB by default, configurable through MORPHODEM_MEMORY_LIMIT_MB. A rejected run is not converted to block processing. Available RAM should be checked before raising the budget; the estimate is not an exact limit on resident memory. Cancellation checkpoints run during depression filling and routing, and interrupted products never replace a completed output.
+Hydrology tools and Hillshade PCA load the whole grid. Before computing, a conservative working-set estimate (512 bytes per cell for hydrology) is compared with a budget of 1024 MiB by default, configurable through MORPHODEM_MEMORY_LIMIT_MB. A rejected run is not converted to block processing. Available RAM should be checked before raising the budget; the estimate is not an exact limit on resident memory.
+
+In the **QGIS Workbench**, exceeding this budget opens an interactive RAM dialog showing a stacked bar chart of currently used system RAM, the estimated working-set and remaining free RAM, with an option to raise the limit for the run or current QGIS session and retry immediately.
+
+To raise the limit manually from **QGIS → Plugins → Python Console** (current session only):
+
+    import os; os.environ["MORPHODEM_MEMORY_LIMIT_MB"] = "4096"
+
+To set it permanently in QGIS, open **Settings → Options → System → Environment**, add `MORPHODEM_MEMORY_LIMIT_MB` with value `4096` and restart QGIS. For low-RAM computers, prefer windowed products such as Multidirectional hillshade or MDOW hillshade.
+
+Cancellation checkpoints run during depression filling and routing, and interrupted products never replace a completed output.
 
 | Method | Convention |
 | --- | --- |
