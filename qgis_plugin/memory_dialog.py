@@ -222,6 +222,11 @@ class MemoryBudgetDialog(QDialog):
         self.status_label.setWordWrap(True)
         layout.addWidget(self.status_label)
 
+        # Optional collapsible advanced section (progressive disclosure)
+        self.advanced_panel = QWidget(self)
+        adv_layout = QVBoxLayout(self.advanced_panel)
+        adv_layout.setContentsMargins(0, 6, 0, 0)
+
         form = QFormLayout()
         form.addRow(ui("Grid size:"), QLabel(f"{memory_error.rows:,} × {memory_error.cols:,} px"))
         form.addRow(ui("Estimated working-set:"), QLabel(f"<b>{_format_mem(memory_error.estimated_mib)}</b>"))
@@ -231,19 +236,18 @@ class MemoryBudgetDialog(QDialog):
             form.addRow(ui("Total system RAM:"), QLabel(_format_mem(float(memory_info["total_mib"]))))
             form.addRow(ui("Available RAM now:"), QLabel(_format_mem(float(memory_info["available_mib"]))))
             form.addRow(ui("Projected free RAM:"), self.after_label)
-        layout.addLayout(form)
+        adv_layout.addLayout(form)
 
         rec = recommended_limit_mib(memory_error.estimated_mib, memory_error.limit_mib)
-        self.limit_spin = QSpinBox(self)
+        self.limit_spin = QSpinBox(self.advanced_panel)
         self.limit_spin.setRange(int(ceil(memory_error.estimated_mib)), 1_048_576)
         self.limit_spin.setSingleStep(256)
         self.limit_spin.setSuffix(" MiB")
         self.limit_spin.setValue(max(rec, int(ceil(memory_error.estimated_mib))))
         spin_row = QFormLayout()
         spin_row.addRow(ui("New limit for this run:"), self.limit_spin)
-        layout.addLayout(spin_row)
+        adv_layout.addLayout(spin_row)
 
-        # Quick preset buttons updating the graphic dynamically
         presets_row = QHBoxLayout()
         min_needed = int(ceil(memory_error.estimated_mib))
         for label, value in (
@@ -252,19 +256,16 @@ class MemoryBudgetDialog(QDialog):
             ("4 GiB", 4096),
             ("8 GiB", 8192),
         ):
-            btn = QPushButton(label, self)
+            btn = QPushButton(label, self.advanced_panel)
             btn.setEnabled(value >= min_needed)
             btn.clicked.connect(lambda _checked=False, v=value: self.limit_spin.setValue(v))
             presets_row.addWidget(btn)
         presets_row.addStretch(1)
-        layout.addLayout(presets_row)
-
-        self.limit_spin.valueChanged.connect(self._on_limit_changed)
-        self._on_limit_changed(self.limit_spin.value())
+        adv_layout.addLayout(presets_row)
 
         self.remember_check = QCheckBox(ui("Remember this limit for the current QGIS session"))
         self.remember_check.setChecked(True)
-        layout.addWidget(self.remember_check)
+        adv_layout.addWidget(self.remember_check)
 
         tip = QLabel(
             ui("Tip: for low-RAM PCs, windowed products such as Multidirectional hillshade or "
@@ -272,18 +273,40 @@ class MemoryBudgetDialog(QDialog):
         )
         tip.setWordWrap(True)
         tip.setStyleSheet("color: #475569; font-size: 9pt;")
-        layout.addWidget(tip)
+        adv_layout.addWidget(tip)
+
+        self.advanced_panel.setVisible(False)
+        layout.addWidget(self.advanced_panel)
+
+        self.limit_spin.valueChanged.connect(self._on_limit_changed)
+        self._on_limit_changed(self.limit_spin.value())
 
         buttons = QHBoxLayout()
+        self.advanced_btn = QPushButton(ui("Advanced options…"), self)
+        self.advanced_btn.clicked.connect(self._toggle_advanced)
+        buttons.addWidget(self.advanced_btn)
         buttons.addStretch(1)
         cancel_btn = QPushButton(ui("Cancel"), self)
         cancel_btn.clicked.connect(self.reject)
-        allow_btn = QPushButton(ui("Allow and run"), self)
-        allow_btn.setDefault(True)
-        allow_btn.clicked.connect(self.accept)
+        safe_gib = self.limit_spin.value() / 1024.0
+        self.allow_btn = QPushButton(f"{ui('Allow safe limit')} ({safe_gib:.1f} GiB)", self)
+        self.allow_btn.setDefault(True)
+        self.allow_btn.clicked.connect(self.accept)
         buttons.addWidget(cancel_btn)
-        buttons.addWidget(allow_btn)
+        buttons.addWidget(self.allow_btn)
         layout.addLayout(buttons)
+
+    def _toggle_advanced(self):
+        expanded = not self.advanced_panel.isVisible()
+        self.advanced_panel.setVisible(expanded)
+        self.advanced_btn.setText(
+            ui("Hide advanced options") if expanded else ui("Advanced options…")
+        )
+        self.allow_btn.setText(
+            ui("Allow and run") if expanded else
+            f"{ui('Allow safe limit')} ({self.limit_spin.value() / 1024.0:.1f} GiB)"
+        )
+        self.adjustSize()
 
     def _on_limit_changed(self, value):
         val = float(value)

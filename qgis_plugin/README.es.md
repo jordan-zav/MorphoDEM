@@ -21,7 +21,7 @@ El plugin declara QGIS 3.28–4.99 y está probado en QGIS 3.44.12 y 4.4.1 para 
 1. **MDE de entrada**: un MDE de una banda en un SRC proyectado cuyas unidades horizontales y de elevación coincidan.
 2. **Productos del terreno**: se elige un grupo y un método. La línea informativa muestra una descripción breve y su referencia.
 3. **Parámetros**: se ajustan los parámetros del método y se pulsa **Añadir producto**. Cada producto conserva sus propios parámetros y se calcula a partir del MDE original; la lista no es una cadena de filtros.
-4. **Salidas**: se elige una carpeta y se pulsa **Ejecutar y añadir capas**. Cada ejecución crea su propia carpeta y las capas terminadas se añaden al proyecto.
+4. **Salidas**: elige una carpeta (o déjala vacía / marca **Guardar en carpeta temporal** para usar la carpeta temporal de la sesión de QGIS) y pulsa **Ejecutar y añadir capas**. Cada corrida dentro de una carpeta de trabajo crea su propia subcarpeta con fecha/hora, GeoTIFF y manifiestos JSON. Usa **Abrir carpeta de última corrida** en la pestaña **Registro** para inspeccionarla.
 
 **Guardar receta** y **Cargar receta** guardan y reutilizan la lista de productos como JSON portable. La pestaña **Registro** anota las salidas y los errores.
 
@@ -44,7 +44,7 @@ Las herramientas funcionan en el modo por lotes de Processing y en el Modelador 
 ## A tener en cuenta
 
 - Las siete variantes de RRIM son composiciones visuales experimentales. El **Generador del RRIM clásico** y el **Compositor RGB del RRIM clásico** reproducen el flujo clásico.
-- Las herramientas hidrológicas cargan todo el MDE. Una comprobación de memoria detiene las ejecuciones estimadas por encima de 1024 MiB, valor configurable con la variable de entorno MORPHODEM_MEMORY_LIMIT_MB.
+- Las herramientas hidrológicas y Hillshade PCA cargan todo el MDE. Una comprobación de memoria detiene las ejecuciones estimadas por encima de 1024 MiB, valor configurable con la variable de entorno MORPHODEM_MEMORY_LIMIT_MB. En el panel Workbench aparece un diálogo interactivo con gráfico de RAM disponible vs. estimada y tope seguro para aprobar más memoria en un clic (o desplegar **Opciones avanzadas…** para MiB manuales, presets y persistencia de sesión). Ver [Escalabilidad](https://github.com/jordan-zav/MorphoDEM/blob/main/docs/SCALABILITY.es.md).
 - No se aplica conversión de unidades verticales.
 
 ## Documentación

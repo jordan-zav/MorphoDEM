@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.2 (2026-12-23)
+
+- Simplified the QGIS Workbench RAM dialog with progressive disclosure: compact default view with live stacked RAM bar chart, safe-ceiling marker, and three buttons (**Allow safe limit**, **Cancel**, **Advanced options…**).
+- Added an **Open last run folder** button in the Workbench **Run log** tab to open the timestamped run folder (`recipe_run_manifest.json` and `workflow.json`).
+- Wrapped the remaining Workbench DEM validation errors in `ui(...)` for full automatic English/Spanish coverage.
+- Synced bilingual plugin README and scalability documentation.
+
 ## 1.3.1 (2026-12-23)
 
 - Added cross-platform system RAM telemetry (`pymorphodem.core.memory.get_system_memory_mib`, pure stdlib) and structured `MemoryBudgetExceededError` (subclass of `MemoryError`).

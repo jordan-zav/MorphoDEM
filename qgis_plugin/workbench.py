@@ -12,8 +12,8 @@ import uuid
 import weakref
 
 from qgis.PyQt import sip
-from qgis.PyQt.QtCore import Qt
-from qgis.PyQt.QtGui import QIcon
+from qgis.PyQt.QtCore import Qt, QUrl
+from qgis.PyQt.QtGui import QDesktopServices, QIcon
 from qgis.PyQt.QtWidgets import (
     QCheckBox, QComboBox, QDockWidget, QDoubleSpinBox, QFileDialog, QFormLayout,
     QGroupBox, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem,
@@ -123,6 +123,7 @@ class MorphoDEMDock(QDockWidget):
     def __init__(self, iface):
         super().__init__("MorphoDEM", iface.mainWindow())
         self.iface, self.task = iface, None
+        self.last_run_directory = None
         self.recipe_context = {}
         self.setObjectName("MorphoDEMTerrainWorkbench")
         self.setMinimumWidth(360)
@@ -246,8 +247,16 @@ class MorphoDEMDock(QDockWidget):
         product_layout.addStretch()
         scroll.setWidget(products)
         self.tabs.addTab(scroll, ui("Products"))
+        log_tab = QWidget()
+        log_layout = QVBoxLayout(log_tab)
+        log_layout.setContentsMargins(0, 0, 0, 0)
         self.log = QTextBrowser()
-        self.tabs.addTab(self.log, ui("Run log"))
+        log_layout.addWidget(self.log)
+        self.open_folder_button = QPushButton(ui("Open last run folder"))
+        self.open_folder_button.setEnabled(False)
+        self.open_folder_button.clicked.connect(self.open_last_run_folder)
+        log_layout.addWidget(self.open_folder_button)
+        self.tabs.addTab(log_tab, ui("Run log"))
         guide = QTextBrowser()
         guide.setHtml(ui(WORKBENCH_GUIDE))
         self.tabs.addTab(guide, ui("Guide"))
@@ -460,12 +469,12 @@ class MorphoDEMDock(QDockWidget):
                 return
             layer = self.layer_combo.currentLayer()
             if layer is None or not layer.isValid():
-                raise ValueError("Select a valid single-band DEM from the project.")
+                raise ValueError(ui("Select a valid single-band DEM from the project."))
             if layer.crs().isGeographic() or not layer.crs().isValid():
-                raise ValueError("Reproject the DEM to a suitable projected CRS first.")
+                raise ValueError(ui("Reproject the DEM to a suitable projected CRS first."))
             source = layer.source()
             if layer.providerType() != "gdal":
-                raise ValueError("Export the selected layer to a local DEM GeoTIFF first.")
+                raise ValueError(ui("Export the selected layer to a local DEM GeoTIFF first."))
             recipe = self.recipe()
             products = recipe["products"]
             root = self.output_dir.text().strip()
@@ -484,7 +493,14 @@ class MorphoDEMDock(QDockWidget):
             self.task.cancel()
             self.log.append(ui("Cancellation requested. Processing stops at the next safe checkpoint."))
 
+    def open_last_run_folder(self):
+        if self.last_run_directory is not None and Path(self.last_run_directory).exists():
+            QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.last_run_directory)))
+
     def task_finished(self, task, result):
+        if task.run_directory is not None and Path(task.run_directory).exists():
+            self.last_run_directory = Path(task.run_directory)
+            self.open_folder_button.setEnabled(True)
         for output in task.outputs:
             layer = self.iface.addRasterLayer(output["path"], method_label(output["method"]))
             if layer and self.apply_style.isChecked():
