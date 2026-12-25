@@ -71,4 +71,3 @@ icon=icon.png
 category=Raster
 tags=MorphoDEM,DEM,terrain,geomorphometry,relief visualization,RVT,RRIM,archaeology,geomorphons,hydrology
 license=GPL-3.0-or-later
-supportsQt6=True
